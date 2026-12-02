@@ -42,6 +42,8 @@ header{display:flex;flex-direction:column;gap:.9rem;margin-bottom:.3rem}
 h1{font:600 1.8rem/1.1 Spectral,Georgia,serif;margin:0;letter-spacing:-.01em}
 /* ad banner: one slot below the content, only on reading pages (never Tuner, Metronome or quiz questions) */
 .adbox{margin:1.6rem 0 .4rem;padding-top:.6rem;border-top:1px solid var(--line);min-height:60px}
+.adbox.adcard{margin:.4rem 0 1.2rem;border:1px solid var(--line);border-radius:14px;padding:.7rem .8rem;background:var(--surface)}
+.adthanks{margin:.5rem 0 0;font-size:.82rem;color:var(--muted)}
 .adbox .adlbl{display:block;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:.3rem}
 .tabs{order:-1;display:grid;grid-template-columns:repeat(9,1fr);gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:3px}
 .tabs a{display:flex;flex-direction:column;align-items:center;gap:.15rem;color:var(--muted);text-decoration:none;font-weight:600;font-size:.74rem;padding:.4rem .1rem;border-radius:10px;-webkit-tap-highlight-color:transparent}
@@ -592,6 +594,11 @@ input[type=search]{width:100%;font:inherit;color:var(--ink);background:var(--sur
 
   <section id="viewAbout" hidden>
     <p class="about-lead">A pocket companion for musicians: everything you reach for in the practice room, at rehearsal and on the gig, in one place.</p>
+    <aside class="adbox adcard" id="adAbout" aria-label="Advertisement">
+      <span class="adlbl">Advertisement</span>
+      <ins class="adslot" style="display:block" data-ad-client="ca-pub-4954033461429781" data-ad-slot="6673908806" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <p class="adthanks">Viewing ads helps keep Nusical free for every musician. Thank you!</p>
+    </aside>
     <div class="whatsnew" id="whatsNew"></div>
     <div class="donate">
       <h2>Free for every musician</h2>
@@ -760,7 +767,7 @@ input[type=search]{width:100%;font:inherit;color:var(--ink);background:var(--sur
 
   <aside class="adbox" id="adBox" hidden aria-label="Advertisement">
     <span class="adlbl">Advertisement</span>
-    <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4954033461429781" data-ad-slot="6673908806" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <ins class="adslot" style="display:block" data-ad-client="ca-pub-4954033461429781" data-ad-slot="6673908806" data-ad-format="auto" data-full-width-responsive="true"></ins>
   </aside>
 </main>
 
@@ -4118,10 +4125,13 @@ function updateAd(){
   const show = ['notes', 'chords', 'scales', 'terms', 'fingering', 'videos'].includes(v) || (v === 'quiz' && window.quizDone);
   box.hidden = !show;
   // AdSense needs the slot to be visible with a width when it is filled, so fill it the first time it shows.
-  if(show && !window.adFilled && document.querySelector('script[src*="adsbygoogle.js"]')){
-    window.adFilled = true;
-    requestAnimationFrame(() => { try{ (window.adsbygoogle = window.adsbygoogle || []).push({}); }catch(e){} });
-  }
+  const hasAds = !!document.querySelector('script[src*="adsbygoogle.js"]');
+  // AdSense fills the next unfilled <ins class="adsbygoogle"> on the page, so a slot only gets that class
+  // when it is on screen; otherwise a hidden slot would be filled first and stay blank.
+  const fill = ins => requestAnimationFrame(() => { ins.classList.add('adsbygoogle'); try{ (window.adsbygoogle = window.adsbygoogle || []).push({}); }catch(e){} });
+  if(show && !window.adFilled && hasAds){ window.adFilled = true; fill(box.querySelector('ins')); }
+  // About has its own ad card above the newest release
+  if(v === 'about' && !window.adAboutFilled && hasAds){ window.adAboutFilled = true; fill($('adAbout').querySelector('ins')); }
 }
 
 /* ---------- release notes: the newest is featured on About, the rest are listed below ---------- */
