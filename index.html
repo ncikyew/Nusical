@@ -40,6 +40,9 @@ header{display:flex;flex-direction:column;gap:.9rem;margin-bottom:.3rem}
 .appbar .about-link svg{width:18px;height:18px}
 .tagline{color:var(--muted);font-size:.88rem;margin:0 0 .8rem}
 h1{font:600 1.8rem/1.1 Spectral,Georgia,serif;margin:0;letter-spacing:-.01em}
+/* ad banner: one slot below the content, only on reading pages (never Tuner, Metronome or quiz questions) */
+.adbox{margin:1.6rem 0 .4rem;padding-top:.6rem;border-top:1px solid var(--line);min-height:60px}
+.adbox .adlbl{display:block;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:.3rem}
 .tabs{order:-1;display:grid;grid-template-columns:repeat(9,1fr);gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:3px}
 .tabs a{display:flex;flex-direction:column;align-items:center;gap:.15rem;color:var(--muted);text-decoration:none;font-weight:600;font-size:.74rem;padding:.4rem .1rem;border-radius:10px;-webkit-tap-highlight-color:transparent}
 .tabs a:hover{color:var(--ink)}
@@ -505,7 +508,7 @@ input[type=search]{width:100%;font:inherit;color:var(--ink);background:var(--sur
   .sig-out{grid-column:1 / -1}
 }
 </style>
-<!-- Google tag (gtag.js) for Google Analytics (Netlify copy only; leave out of the claude.ai artifact). 
+<!-- Google tag (gtag.js) for Google Analytics (Netlify copy only; leave out of the claude.ai artifact).
      Page views are sent per tab from the app code, so the automatic one is off. -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-2BGMDTN6J7"></script>
 <script>
@@ -754,6 +757,11 @@ input[type=search]{width:100%;font:inherit;color:var(--ink);background:var(--sur
       <p class="legend">Tip: the tuner hears the drone too, so stop the tuner or wear headphones while you play along.</p>
     </div>
   </section>
+
+  <aside class="adbox" id="adBox" hidden aria-label="Advertisement">
+    <span class="adlbl">Advertisement</span>
+    <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4954033461429781" data-ad-slot="6673908806" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </aside>
 </main>
 
 <script>
@@ -1016,6 +1024,7 @@ function route(){
   $('interval').hidden = solo;
   if(v==='scales') renderScale();
   if(v==='videos') openVideos(); else pauseVideo();
+  window.curView = v; updateAd();
   $('title').textContent = {notes:'Transpose', chords:'Chords', scales:'Scales', terms:'Terms', metronome:'Metronome', tuner:'Tuner', fingering:'Instrument', quiz:'Quiz', videos:'Videos', about:'About'}[v];
   if(window.lastTracked !== v){ window.lastTracked = v; track('page_view', {page_title: 'Nusical – ' + $('title').textContent, page_location: location.href, page_path: '/' + v}); }
   $('tagline').textContent = {
@@ -3676,7 +3685,7 @@ const quizTitle = () => quiz.mode==='grade' ? `Grade ${quiz.g}` : quiz.mode==='e
 function quizBest(){ try{ return JSON.parse(localStorage.getItem('quizBest') || '{}'); }catch(e){ return {}; } }
 function quizHome(){
   const best = quizBest();
-  $('quizRun').hidden = true; $('quizHome').hidden = false;
+  $('quizRun').hidden = true; window.quizDone = false; updateAd(); $('quizHome').hidden = false;
   $('qGrades').innerHTML = '';
   for(let g=1; g<=8; g++){
     const b = document.createElement('button');
@@ -3724,6 +3733,7 @@ function quizStart(){
   quiz.qs = quiz.mode==='ear' ? buildEarQuiz(quiz.ear) : quiz.mode==='topic' ? buildTopicQuiz(quiz.cat, quiz.lvl) : buildQuiz(quiz.g); quiz.i = 0; quiz.score = 0; quiz.wrong = [];
   track('quiz_start', quiz.mode==='ear' ? {ear: quiz.ear} : quiz.mode==='topic' ? {topic: quiz.cat, level: quiz.lvl} : {grade: quiz.g});
   $('quizHome').hidden = true; $('quizRun').hidden = false;
+  window.quizDone = false; updateAd();
   quizShow();
 }
 function quizShow(){
@@ -3769,6 +3779,7 @@ function quizAnswer(btn, o){
   f.scrollIntoView({block:'nearest', behavior:'smooth'});
 }
 function quizEnd(){
+  window.quizDone = true; setTimeout(updateAd, 0);
   const n = quiz.qs.length, s = quiz.score, best = quizBest();
   const key = quizKey(), newBest = best[key] === undefined || s > best[key];
   if(newBest){ best[key] = s; try{ localStorage.setItem('quizBest', JSON.stringify(best)); }catch(e){} }
@@ -4098,6 +4109,20 @@ let vTimer = 0;
 $('vSearch').addEventListener('input', () => { clearTimeout(vTimer); vTimer = setTimeout(() => { vid.q = $('vSearch').value; vid.shown = 20; renderVideos(); }, 150); });
 $('vComposer').addEventListener('change', () => { vid.composer = $('vComposer').value; vid.shown = 20; try{ localStorage.setItem('vidComposer', vid.composer); }catch(e){} renderVideos(); });
 $('vMore').addEventListener('click', () => { vid.shown += 20; renderVideos(); });
+
+/* ---------- ads: one AdSense banner, filled once, shown on reading pages only ---------- */
+// (no top-level const/let here: route() can run before this part of the script has loaded)
+function updateAd(){
+  const box = $('adBox'); if(!box) return;
+  const v = window.curView;
+  const show = ['notes', 'chords', 'scales', 'terms', 'fingering', 'videos'].includes(v) || (v === 'quiz' && window.quizDone);
+  box.hidden = !show;
+  // AdSense needs the slot to be visible with a width when it is filled, so fill it the first time it shows.
+  if(show && !window.adFilled && document.querySelector('script[src*="adsbygoogle.js"]')){
+    window.adFilled = true;
+    requestAnimationFrame(() => { try{ (window.adsbygoogle = window.adsbygoogle || []).push({}); }catch(e){} });
+  }
+}
 
 /* ---------- release notes: the newest is featured on About, the rest are listed below ---------- */
 // Add every change at the TOP: the newest is featured on About and every release is listed in the history.
