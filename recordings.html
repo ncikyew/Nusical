@@ -139,11 +139,24 @@ function partsFrom(text){
   }
   return out;
 }
+// Only real instrument names count as parts, so a line like "For more music resources…" is ignored.
+const INSTR = /\b(flute|piccolo|oboe|cor anglais|english horn|clarinet|bassoon|contrabassoon|saxophone|sax|recorder|horn|trumpet|cornet|trombone|tuba|euphonium|violin|viola|cello|violoncello|double bass|bass|harp|guitar|piano|pianoforte|harpsichord|organ|voice|soprano|alto|tenor|baritone|strings|continuo|orchestra|percussion|timpani|arpeggione)$/i;
+const isPart = p => INSTR.test(p.replace(/\s+\d+$/, '').trim());
+const validParts = list => list.length && list.every(isPart) ? list : null;
 function instrumentation(rest, desc){
   const m = rest.match(/^(.*?)\s+for\s+(.+)$/i);
-  if(m) return {piece:m[1].trim(), parts:partsFrom(m[2])};
-  const d = (desc || '').match(/(?:^|\n)\s*(?:instrumentation|scoring|scored for|for)\s*[:\-–]?\s*([^\n]+)/i);
-  return {piece:rest.trim(), parts:d ? partsFrom(d[1].replace(/\.$/, '')) : []};
+  if(m){ const p = validParts(partsFrom(m[2])); if(p) return {piece:m[1].trim(), parts:p}; }
+  for(const line of (desc || '').split(/\n/)){
+    const d = line.match(/^\s*(?:instrumentation|scoring|scored for|for)\s*[:\-–]?\s*(.+?)\.?\s*$/i);
+    const p = d && validParts(partsFrom(d[1]));
+    if(p) return {piece:rest.trim(), parts:p};
+  }
+  return {piece:rest.trim(), parts:[]};
+}
+// "Flute Concerto No. 1" → Flute; nothing named → the solo part
+function soloFromTitle(piece){
+  const m = piece.match(/\b(flute|piccolo|oboe|clarinet|bassoon|saxophone|horn|trumpet|trombone|tuba|violin|viola|cello|guitar|harp|recorder)\b/i);
+  return m ? cap(m[1].toLowerCase()) : 'Solo';
 }
 function parseVideo(v, playlists){
   let title = v.title.trim(), onTrack = null;
@@ -165,7 +178,7 @@ function youPlay(parts, onTrack){
 }
 function label(missing){
   if(!missing.length) return 'Play-along';
-  if(missing.length === 1) return 'Play ' + missing[0];
+  if(missing.length === 1) return missing[0] === 'Solo' ? 'Play the solo' : 'Play ' + missing[0];
   const base = missing.map(p => p.replace(/\s+\d+$/, ''));
   if(base.every(b => b === base[0])) return (missing.length === 2 ? 'Play both ' : 'Play all ') + base[0].toLowerCase() + 's';
   return 'Play ' + missing.slice(0, -1).join(', ') + ' & ' + missing[missing.length - 1];
@@ -206,8 +219,14 @@ function build(data){
   }
   pieces = [...byKey.values()];
   for(const g of pieces){
-    // no "for …" anywhere: build the parts list from what the tracks contain
-    if(!g.parts.length){ const s = new Set(); g.tracks.forEach(t => t.onTrack.forEach(x => s.add(x))); g.parts = [...s]; }
+    // no "for …" anywhere: parts = what the tracks contain, plus the solo they leave out
+    if(!g.parts.length){
+      const s = new Set(); g.tracks.forEach(t => t.onTrack.forEach(x => s.add(x)));
+      const solo = soloFromTitle(g.piece);
+      if(![...s].some(x => norm(x).startsWith(norm(solo)))) s.add(solo);
+      g.parts = [solo, ...[...s].filter(x => x !== solo)];
+      g.guessed = true;
+    }
     g.versions = [];
     if(g.full) g.versions.push({id:g.full.id, label:'Full piece', you:null, pa:false});
     // newest upload wins if two tracks leave out the same parts; order: one part, then more parts
@@ -250,7 +269,7 @@ function card(g){
     const you = v.you ? (v.you.length ? `You play: <b>${esc(v.you.join(' & '))}</b> · ${esc(v.on.join(' & '))} ${v.on.length > 1 ? 'are' : 'is'} on the track` : `On the track: ${esc(v.on.join(' & '))}`) : 'The full piece, with every part';
     player = `<div class="player"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0&playsinline=1&autoplay=1" title="${esc(g.composer + ' ' + g.piece + ': ' + v.label)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><p class="you">${you}</p>`;
   }
-  return `<article class="piece${isOpen ? ' open' : ''}"><h3 class="pt">${esc(g.piece)}</h3>${g.parts.length ? `<div class="pm">${esc(g.parts.join(', '))}</div>` : ''}${player}<div class="vers">${btns}</div>${v ? `<a class="yt" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">Open on YouTube</a>` : ''}</article>`;
+  return `<article class="piece${isOpen ? ' open' : ''}"><h3 class="pt">${esc(g.piece)}</h3>${g.parts.length && !g.parts.includes('Solo') ? `<div class="pm">${esc(g.parts.join(', '))}</div>` : ''}${player}<div class="vers">${btns}</div>${v ? `<a class="yt" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">Open on YouTube</a>` : ''}</article>`;
 }
 const onPick = e => {
   const b = e.target.closest('button[data-id]'); if(!b) return;
