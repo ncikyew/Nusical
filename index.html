@@ -545,7 +545,7 @@ input[type=search]{width:100%;font:inherit;color:var(--ink);background:var(--sur
       <a href="#tuner" id="tabTuner"><svg viewBox="0 0 24 24"><path d="M3.5 17a8.5 8.5 0 0 1 17 0M12 17l4-6.5M6 14l1 .6M18 14l-1 .6M12 8.5V9.7"/></svg><span>Tuner</span></a>
       <a href="#fingering" id="tabFinger"><svg viewBox="0 0 24 24"><rect x="2" y="9" width="20" height="6" rx="3"/><circle cx="8" cy="12" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="16" cy="12" r="1.1"/></svg><span>Instrument</span></a>
       <a href="#quiz" id="tabQuiz"><svg viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-4 4v-4H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M10 8.2a2 2 0 1 1 2.7 1.9c-.5.2-.7.6-.7 1.1v.3M12 13.6v.2"/></svg><span>Quiz</span></a>
-      <a href="#videos" id="tabVideos"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg><span>Videos</span></a>
+      <a href="recordings.html" id="tabVideos"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg><span>Videos</span></a>
     </nav>
   </header>
   <p class="tagline" id="tagline"></p>
@@ -1008,6 +1008,8 @@ $('notes').addEventListener('input',()=>{ padState.pick = null; render(); });
 function route(){
   // The score upload is switched off for now; old #score links fall back to the quiz.
   if(location.hash==='#score'){ location.replace('#quiz'); return; }
+  // Videos now live on their own page, listed by composer and piece
+  if(location.hash==='#videos'){ location.href = 'recordings.html'; return; }
   const v = ['#quiz','#chords','#scales','#terms','#metronome','#tuner','#fingering','#videos','#about'].includes(location.hash) ? location.hash.slice(1) : 'notes';
   for(const [k,sec,tab] of [['notes','viewNotes','tabNotes'],['quiz','viewQuiz','tabQuiz'],['chords','viewChords','tabChords'],['scales','viewScales','tabScales'],['terms','viewTerms','tabTerms'],['metronome','viewMetro','tabMetro'],['tuner','viewTuner','tabTuner'],['fingering','viewFinger','tabFinger'],['videos','viewVideos','tabVideos'],['about','viewAbout','tabAbout']]){
     $(sec).hidden = v!==k;
@@ -4138,6 +4140,7 @@ function updateAd(){
 // Add every change at the TOP: the newest is featured on About and every release is listed in the history.
 // Versions: a new feature bumps the middle number, a fix bumps the last.
 const RELEASES = [
+  {v:'1.13', date:'2026-12-03', title:'Recordings', text:'All the play-alongs in one place, by composer and piece.', notes:['Pick the full piece or the part you want to play','Videos play right on the page','New recordings appear by themselves'], go:'videos'},
   {v:'1.12', date:'2026-11-20', title:'Videos', text:'Watch Nusical’s YouTube videos in the app, and play along with piano accompaniment.', notes:['New videos appear by themselves as they’re uploaded','Search, or pick one of the channel’s playlists','Switch between the play-along and solo versions of a piece','Tune to the piece’s key with one tap'], go:'videos'},
   {v:'1.11.1', date:'2026-11-16', title:'Privacy policy', notes:['Added a privacy policy, linked at the bottom of About']},
   {v:'1.11', date:'2026-11-16', title:'Tips for your instrument', text:'The Fingering tab is now Instrument: pick your instrument once to see its practice tips and fingering charts.', notes:['Over 120 tips from teachers and method books for every woodwind, brass and string instrument','Filter by tone, air, technique, intonation, practice or care','Tips for your instrument first, then its family, then every instrument'], go:'fingering', then:() => { fView = 'tips'; renderFinger(); }},

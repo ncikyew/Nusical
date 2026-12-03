@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Recordings · Nusical</title>
+<meta name="description" content="Play-along recordings from Nusical, by composer and piece: full pieces and accompaniment tracks for each part.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-2BGMDTN6J7"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-2BGMDTN6J7');
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4954033461429781" crossorigin="anonymous"></script>
+<style>
+/* Same look as the Nusical app; one page listing the channel's recordings by composer, then piece. */
+:root{
+  --bg:#EEF1F4; --surface:#FFFFFF; --ink:#1C2333; --muted:#5A6475;
+  --line:#C9D0DA; --brass:#9A6E1C; --brass-soft:#F3E7CC; --navy:#12182B; --gold:#E8B75C;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#151A24; --surface:#1E2533; --ink:#E6E9EF; --muted:#9AA3B5;
+    --line:#333C4D; --brass:#D9A84A; --brass-soft:#3A3222; color-scheme:dark; }
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding-top:env(safe-area-inset-top,0px)}
+a{color:var(--brass)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+main{max-width:720px;margin:0 auto;padding:1rem 1rem 6.5rem}
+.appbar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding-bottom:.7rem;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:.5rem;text-decoration:none;color:var(--ink);font:600 1.3rem/1 Spectral,Georgia,serif}
+.brand svg{width:30px;height:30px;flex:none}
+.back{font-size:.85rem;font-weight:600;color:var(--brass);text-decoration:none;border:1px solid var(--brass);background:var(--brass-soft);border-radius:999px;padding:.3rem .8rem;white-space:nowrap}
+h1{font:600 1.8rem/1.15 Spectral,Georgia,serif;margin:1rem 0 .15rem}
+.lead{color:var(--muted);margin:0 0 .9rem;font-size:.95rem}
+.search{position:relative;display:block}
+.search svg{position:absolute;left:.8rem;top:50%;transform:translateY(-50%);width:17px;height:17px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;pointer-events:none}
+.search input{width:100%;font:inherit;font-size:.95rem;border:1px solid var(--line);border-radius:999px;padding:.55rem .9rem .55rem 2.3rem;background:var(--surface);color:var(--ink)}
+.jump{display:flex;gap:.4rem;flex-wrap:wrap;margin:.6rem 0 .2rem}
+.jump a{font-size:.82rem;font-weight:600;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:.2rem .8rem}
+.comp{margin-top:1.3rem;scroll-margin-top:1rem}
+.comp h2{display:flex;align-items:baseline;gap:.6rem;font:600 1.4rem/1.2 Spectral,Georgia,serif;margin:0 0 .55rem;padding-bottom:.35rem;border-bottom:2px solid var(--gold)}
+.comp h2 small{font:400 .8rem Figtree,sans-serif;color:var(--muted)}
+.piece{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.7rem .85rem;margin-bottom:.55rem}
+.piece.open{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass)}
+.pt{font-weight:600;line-height:1.3;margin:0;font-size:1rem}
+.pm{font-size:.8rem;color:var(--muted);margin-top:.1rem}
+.player{margin:.65rem 0 0;position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--navy)}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.you{font-size:.85rem;color:var(--muted);margin:.5rem 0 0}
+.you b{color:var(--ink)}
+.vers{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.55rem}
+.vers button{display:inline-flex;align-items:center;gap:.35rem;font-size:.84rem;font-weight:600;border-radius:999px;padding:.3rem .85rem;border:1px solid var(--line);background:var(--surface)}
+.vers button svg{width:12px;height:12px;fill:#E1251B;flex:none}
+.vers button.pa{border-color:var(--brass);background:var(--brass-soft);color:var(--brass)}
+.vers button[aria-pressed="true"]{background:var(--brass);border-color:var(--brass);color:#fff}
+.vers button[aria-pressed="true"] svg{fill:#fff}
+.yt{display:inline-block;margin-top:.5rem;font-size:.8rem;font-weight:600;color:#E1251B;text-decoration:none}
+.msg{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--brass);border-radius:12px;padding:.7rem .9rem;font-size:.92rem;margin:1rem 0}
+.adbox{margin:1.3rem 0;border:1px solid var(--line);border-radius:14px;padding:.7rem .8rem;background:var(--surface);min-height:60px}
+.adthanks{margin:0 0 .6rem;font-size:.82rem;color:var(--muted)}
+.adlbl{display:block;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:.3rem}
+.foot{color:var(--muted);font-size:.85rem;text-align:center;margin:1.6rem 0 0}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(9,1fr);background:var(--surface);border-top:1px solid var(--line);
+  padding:4px 2px calc(4px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:.15rem;color:var(--muted);text-decoration:none;font-weight:600;font-size:.52rem;padding:.35rem 0;letter-spacing:-.03em;-webkit-tap-highlight-color:transparent}
+.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs a[aria-current="page"]{color:var(--brass)}
+@media (min-width:521px){
+  .tabs{position:sticky;max-width:720px;margin:0 auto;border:1px solid var(--line);border-radius:14px 14px 0 0}
+  .tabs a{font-size:.72rem}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="appbar">
+    <a class="brand" href="index.html#notes" aria-label="Nusical home"><svg viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="265" fill="#E8B75C"/><g fill="#12182B"><rect x="204" y="530" width="124" height="308" rx="62"/><rect x="409" y="348" width="124" height="490" rx="62"/><rect x="614" y="162" width="124" height="676" rx="62"/><circle cx="810" cy="195" r="93"/></g></svg>Nusical</a>
+    <a class="back" href="index.html#notes">← Back to app</a>
+  </div>
+  <h1>Recordings</h1>
+  <p class="lead">Every play-along on the channel, by composer and piece. Pick the part you want to play and it plays right here.</p>
+  <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="q" placeholder="Search composer or piece" aria-label="Search composer or piece" autocomplete="off"></label>
+  <nav class="jump" id="jump" aria-label="Composers"></nav>
+  <div id="msg"></div>
+  <div id="list"></div>
+  <aside class="adbox" id="ad" aria-label="Advertisement">
+    <p class="adthanks">Viewing ads helps keep Nusical free for every musician. Thank you!</p>
+    <span class="adlbl">Advertisement</span>
+    <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4954033461429781" data-ad-slot="6673908806" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </aside>
+  <div id="list2"></div>
+  <p class="foot">New recordings appear here automatically when they’re uploaded.<br>
+    <a href="https://www.youtube.com/@nusical-music?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a> · <a href="privacy.html">Privacy</a></p>
+</main>
+    <nav class="tabs" aria-label="Features">
+      <a href="index.html#notes" id="tabNotes"><svg viewBox="0 0 24 24"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg><span>Transpose</span></a>
+      <a href="index.html#chords" id="tabChords"><svg viewBox="0 0 24 24"><ellipse cx="10" cy="18" rx="3" ry="2.2"/><ellipse cx="10" cy="12" rx="3" ry="2.2"/><ellipse cx="10" cy="6" rx="3" ry="2.2"/><path d="M13 18V3"/></svg><span>Chords</span></a>
+      <a href="index.html#scales" id="tabScales"><svg viewBox="0 0 24 24"><path d="M3 20h4.5v-4.5H12V11h4.5V6.5H21"/></svg><span>Scales</span></a>
+      <a href="index.html#terms" id="tabTerms"><svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 8h6"/></svg><span>Terms</span></a>
+      <a href="index.html#metronome" id="tabMetro"><svg viewBox="0 0 24 24"><path d="M10 3h4l4 18H6zM12 16l6-9M8.5 16h7"/></svg><span>Metronome</span></a>
+      <a href="index.html#tuner" id="tabTuner"><svg viewBox="0 0 24 24"><path d="M3.5 17a8.5 8.5 0 0 1 17 0M12 17l4-6.5M6 14l1 .6M18 14l-1 .6M12 8.5V9.7"/></svg><span>Tuner</span></a>
+      <a href="index.html#fingering" id="tabFinger"><svg viewBox="0 0 24 24"><rect x="2" y="9" width="20" height="6" rx="3"/><circle cx="8" cy="12" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="16" cy="12" r="1.1"/></svg><span>Instrument</span></a>
+      <a href="index.html#quiz" id="tabQuiz"><svg viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-4 4v-4H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M10 8.2a2 2 0 1 1 2.7 1.9c-.5.2-.7.6-.7 1.1v.3M12 13.6v.2"/></svg><span>Quiz</span></a>
+      <a href="recordings.html" id="tabVideos" aria-current="page"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg><span>Videos</span></a>
+    </nav>
+
+<script>
+/* ---------- reading the channel's titles ----------
+   "Köhler Blumen-Walzer Op. 87 for 2 Flutes & Piano"            → full piece
+   "[Flute 1, Piano] Köhler Blumen-Walzer Op. 87 for 2 Flutes …" → track has Flute 1 + Piano, so you play Flute 2
+   Composer: the playlist named after the composer if the title starts with it, else the first word.
+   Parts: from "for …" in the title, or an "Instrumentation:" / "for …" line in the description. */
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l14 8-14 8z"/></svg>';
+const norm = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const SINGULAR = {flutes:'Flute', oboes:'Oboe', clarinets:'Clarinet', bassoons:'Bassoon', horns:'Horn', violins:'Violin', violas:'Viola', cellos:'Cello',
+  trumpets:'Trumpet', saxophones:'Saxophone', pianos:'Piano', recorders:'Recorder', piccolos:'Piccolo', voices:'Voice', guitars:'Guitar'};
+const NUM = {one:1, two:2, three:3, four:4, five:5, six:6};
+const cap = w => w.charAt(0).toUpperCase() + w.slice(1);
+function partsFrom(text){
+  // "2 Flutes & Piano" → ["Flute 1", "Flute 2", "Piano"]
+  const out = [];
+  for(let item of text.split(/\s*(?:,|&|\+|\band\b|\/)\s*/i)){
+    item = item.trim().replace(/\(.*?\)/g, '').trim(); if(!item) continue;
+    let m = item.match(/^(\d+|one|two|three|four|five|six)\s+(.+)$/i), n = 1;
+    if(m){ n = +m[1] || NUM[m[1].toLowerCase()]; item = m[2]; }
+    const words = item.split(/\s+/), last = words.pop();
+    const inst = [...words.map(cap), SINGULAR[last.toLowerCase()] || cap(last)].join(' ');
+    if(n > 1) for(let i = 1; i <= n; i++) out.push(`${inst} ${i}`); else out.push(inst);
+  }
+  return out;
+}
+function instrumentation(rest, desc){
+  const m = rest.match(/^(.*?)\s+for\s+(.+)$/i);
+  if(m) return {piece:m[1].trim(), parts:partsFrom(m[2])};
+  const d = (desc || '').match(/(?:^|\n)\s*(?:instrumentation|scoring|scored for|for)\s*[:\-–]?\s*([^\n]+)/i);
+  return {piece:rest.trim(), parts:d ? partsFrom(d[1].replace(/\.$/, '')) : []};
+}
+function parseVideo(v, playlists){
+  let title = v.title.trim(), onTrack = null;
+  const pre = title.match(/^\[([^\]]+)\]\s*/);
+  if(pre){ onTrack = pre[1].split(/\s*,\s*/).map(s => s.trim()).filter(Boolean); title = title.slice(pre[0].length); }
+  let composer = null;
+  for(const p of playlists){
+    if(norm(title).startsWith(norm(p.name) + ' ')){ composer = p.name; title = title.slice(p.name.length).trim(); break; }
+  }
+  if(!composer){ const sp = title.indexOf(' '); composer = sp > 0 ? title.slice(0, sp) : 'Other'; title = sp > 0 ? title.slice(sp + 1) : title; }
+  const {piece, parts} = instrumentation(title.replace(/^[\s\-–—:·]+/, ''), v.desc);
+  return {id:v.id, composer, piece, parts, onTrack, date:v.date};
+}
+// What the player plays on a track = the piece's parts that aren't on it.
+function youPlay(parts, onTrack){
+  const on = onTrack.map(norm);
+  const has = p => on.includes(norm(p)) || (!/\d$/.test(p) && on.some(o => o.startsWith(norm(p) + ' ')));
+  return parts.filter(p => !has(p));
+}
+function label(missing){
+  if(!missing.length) return 'Play-along';
+  if(missing.length === 1) return 'Play ' + missing[0];
+  const base = missing.map(p => p.replace(/\s+\d+$/, ''));
+  if(base.every(b => b === base[0])) return (missing.length === 2 ? 'Play both ' : 'Play all ') + base[0].toLowerCase() + 's';
+  return 'Play ' + missing.slice(0, -1).join(', ') + ' & ' + missing[missing.length - 1];
+}
+
+/* ---------- data ---------- */
+let pieces = [], open = null;   // open = {key, id}
+async function load(){
+  let cache = null;
+  try{ cache = JSON.parse(localStorage.getItem('recCache') || 'null'); }catch(e){}
+  if(cache) build(cache);
+  if(cache && Date.now() - cache.at < 10*60e3) return;
+  if(!cache) $('msg').innerHTML = '<p class="msg">Loading recordings…</p>';
+  try{
+    const r = await fetch('/api/videos');
+    if(!r.ok) throw new Error('videos ' + r.status);
+    const d = await r.json();
+    const data = {at:Date.now(), list:d.list || [], composers:d.composers || []};
+    try{ localStorage.setItem('recCache', JSON.stringify(data)); }catch(e){}
+    build(data);
+  }catch(e){
+    $('msg').innerHTML = cache
+      ? '<p class="msg">Couldn’t check for new recordings just now, so this is the list from your last visit.</p>'
+      : '<p class="msg">Recordings can’t load right now. Check your connection, or <a href="https://www.youtube.com/@nusical-music/videos" target="_blank" rel="noopener">see them on YouTube</a>.</p>';
+  }
+}
+function build(data){
+  $('msg').innerHTML = '';
+  const playlists = (data.composers || []).map(c => ({name:c.name})).sort((a, b) => b.name.length - a.name.length);
+  const byKey = new Map();
+  for(const v of data.list){
+    const p = parseVideo(v, playlists);
+    const key = norm(p.composer) + '|' + norm(p.piece);
+    if(!byKey.has(key)) byKey.set(key, {key, composer:p.composer, piece:p.piece, parts:[], full:null, tracks:[]});
+    const g = byKey.get(key);
+    if(p.parts.length > g.parts.length) g.parts = p.parts;
+    if(p.onTrack) g.tracks.push(p); else if(!g.full || p.date > g.full.date) g.full = p;
+  }
+  pieces = [...byKey.values()];
+  for(const g of pieces){
+    // no "for …" anywhere: build the parts list from what the tracks contain
+    if(!g.parts.length){ const s = new Set(); g.tracks.forEach(t => t.onTrack.forEach(x => s.add(x))); g.parts = [...s]; }
+    g.versions = [];
+    if(g.full) g.versions.push({id:g.full.id, label:'Full piece', you:null, pa:false});
+    // newest upload wins if two tracks leave out the same parts; order: one part, then more parts
+    const byLabel = new Map();
+    for(const t of g.tracks.sort((a, b) => (b.date || '').localeCompare(a.date || ''))){
+      const miss = youPlay(g.parts, t.onTrack), lab = label(miss);
+      if(!byLabel.has(lab)) byLabel.set(lab, {id:t.id, label:lab, you:miss, on:t.onTrack, pa:true});
+    }
+    g.versions.push(...[...byLabel.values()].sort((a, b) => a.you.length - b.you.length || a.label.localeCompare(b.label, undefined, {numeric:true})));
+  }
+  pieces.sort((a, b) => a.composer.localeCompare(b.composer) || a.piece.localeCompare(b.piece, undefined, {numeric:true}));
+  render();
+}
+
+/* ---------- page ---------- */
+function render(){
+  const words = norm($('q').value).split(' ').filter(Boolean);
+  const shown = pieces.filter(g => { const hay = norm(g.composer + ' ' + g.piece + ' ' + g.parts.join(' ')); return words.every(w => hay.includes(w)); });
+  const comps = [...new Set(shown.map(g => g.composer))];
+  $('jump').innerHTML = comps.length > 1 ? comps.map(c => `<a href="#c-${norm(c).replace(/ /g, '-')}">${esc(c)}</a>`).join('') : '';
+  if(!shown.length && pieces.length) $('msg').innerHTML = '<p class="msg">No recordings match your search.</p>';
+  else if(pieces.length) $('msg').innerHTML = '';
+  // keep a playing video playing while the list redraws (e.g. typing in search)
+  const playing = document.querySelector('.player iframe');
+  const sec = c => {
+    const list = shown.filter(g => g.composer === c);
+    return `<section class="comp" id="c-${norm(c).replace(/ /g, '-')}"><h2>${esc(c)} <small>${list.length} piece${list.length > 1 ? 's' : ''}</small></h2>${list.map(card).join('')}</section>`;
+  };
+  // first composer above the ad, the rest below it; the ad itself never moves
+  $('list').innerHTML = comps.slice(0, 1).map(sec).join('');
+  $('list2').innerHTML = comps.slice(1).map(sec).join('');
+  const fresh = document.querySelector('.player iframe');
+  if(playing && fresh && playing.src === fresh.src) fresh.replaceWith(playing);
+}
+function card(g){
+  const isOpen = open && open.key === g.key, v = isOpen && g.versions.find(x => x.id === open.id);
+  const btns = g.versions.map(x => `<button type="button" class="${x.pa ? 'pa' : ''}" data-k="${esc(g.key)}" data-id="${x.id}" aria-pressed="${isOpen && x.id === open.id}">${PLAY}${esc(x.label)}</button>`).join('');
+  let player = '';
+  if(v){
+    const you = v.you ? (v.you.length ? `You play: <b>${esc(v.you.join(' & '))}</b> · ${esc(v.on.join(' & '))} ${v.on.length > 1 ? 'are' : 'is'} on the track` : `On the track: ${esc(v.on.join(' & '))}`) : 'The full piece, with every part';
+    player = `<div class="player"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0&playsinline=1&autoplay=1" title="${esc(g.composer + ' ' + g.piece + ': ' + v.label)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><p class="you">${you}</p>`;
+  }
+  return `<article class="piece${isOpen ? ' open' : ''}"><h3 class="pt">${esc(g.piece)}</h3>${g.parts.length ? `<div class="pm">${esc(g.parts.join(', '))}</div>` : ''}${player}<div class="vers">${btns}</div>${v ? `<a class="yt" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">Open on YouTube</a>` : ''}</article>`;
+}
+const onPick = e => {
+  const b = e.target.closest('button[data-id]'); if(!b) return;
+  const g = pieces.find(x => x.key === b.dataset.k), v = g.versions.find(x => x.id === b.dataset.id);
+  open = {key:b.dataset.k, id:b.dataset.id};
+  render();
+  const el = document.querySelector('.piece.open'); if(el) el.scrollIntoView({behavior:'smooth', block:'nearest'});
+  try{ gtag('event', 'recording_play', {composer:g.composer, piece:g.piece, version:v.label}); }catch(err){}
+};
+$('list').addEventListener('click', onPick); $('list2').addEventListener('click', onPick);
+let t = 0;
+$('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 150); });
+load();
+// one banner, filled once when the page opens
+try{ (window.adsbygoogle = window.adsbygoogle || []).push({}); }catch(e){ console.warn('AdSense:', e); }
+</script>
+</body>
+</html>
