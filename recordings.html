@@ -39,6 +39,12 @@ main{max-width:720px;margin:0 auto;padding:1rem 1rem 6.5rem}
 .brand svg{width:30px;height:30px;flex:none}
 .back{font-size:.85rem;font-weight:600;color:var(--brass);text-decoration:none;border:1px solid var(--brass);background:var(--brass-soft);border-radius:999px;padding:.3rem .8rem;white-space:nowrap}
 h1{font:600 1.8rem/1.15 Spectral,Georgia,serif;margin:1rem 0 .15rem}
+.titlerow{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:1rem 0 .15rem}
+.titlerow h1{margin:0}
+.sub{display:inline-flex;align-items:center;gap:.4rem;background:#E1251B;color:#fff;text-decoration:none;font-weight:700;font-size:.88rem;border-radius:999px;padding:.42rem .95rem .42rem .7rem;white-space:nowrap;box-shadow:0 2px 6px rgba(225,37,27,.25)}
+.sub svg{width:20px;height:20px}
+.sub svg rect{fill:#fff}
+.sub:hover{background:#C41E16}
 .lead{color:var(--muted);margin:0 0 .9rem;font-size:.95rem}
 .search{position:relative;display:block}
 .search svg{position:absolute;left:.8rem;top:50%;transform:translateY(-50%);width:17px;height:17px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;pointer-events:none}
@@ -85,14 +91,14 @@ h1{font:600 1.8rem/1.15 Spectral,Georgia,serif;margin:1rem 0 .15rem}
     <a class="brand" href="index.html#notes" aria-label="Nusical home"><svg viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="265" fill="#E8B75C"/><g fill="#12182B"><rect x="204" y="530" width="124" height="308" rx="62"/><rect x="409" y="348" width="124" height="490" rx="62"/><rect x="614" y="162" width="124" height="676" rx="62"/><circle cx="810" cy="195" r="93"/></g></svg>Nusical</a>
     <a class="back" href="index.html#notes">← Back to app</a>
   </div>
-  <h1>Recordings</h1>
+  <div class="titlerow"><h1>Recordings</h1>
+    <a class="sub" href="https://www.youtube.com/@nusical-music?sub_confirmation=1" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9v6l5-3z" fill="#E1251B"/></svg>Subscribe</a></div>
   <p class="lead">Every play-along on the channel, by composer and piece. Pick the part you want to play and it plays right here.</p>
   <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="q" placeholder="Search composer or piece" aria-label="Search composer or piece" autocomplete="off"></label>
   <nav class="jump" id="jump" aria-label="Composers"></nav>
   <div id="msg"></div>
   <div id="list"></div>
   <aside class="adbox" id="ad" aria-label="Advertisement">
-    <p class="adthanks">Viewing ads helps keep Nusical free for every musician. Thank you!</p>
     <span class="adlbl">Advertisement</span>
     <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4954033461429781" data-ad-slot="6673908806" data-ad-format="auto" data-full-width-responsive="true"></ins>
   </aside>

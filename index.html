@@ -595,7 +595,6 @@ input[type=search]{width:100%;font:inherit;color:var(--ink);background:var(--sur
   <section id="viewAbout" hidden>
     <p class="about-lead">A pocket companion for musicians: everything you reach for in the practice room, at rehearsal and on the gig, in one place.</p>
     <aside class="adbox adcard" id="adAbout" aria-label="Advertisement">
-      <p class="adthanks">Viewing ads helps keep Nusical free for every musician. Thank you!</p>
       <span class="adlbl">Advertisement</span>
       <ins class="adslot" style="display:block" data-ad-client="ca-pub-4954033461429781" data-ad-slot="6673908806" data-ad-format="auto" data-full-width-responsive="true"></ins>
     </aside>
@@ -4127,13 +4126,27 @@ function updateAd(){
   const show = ['notes', 'chords', 'scales', 'terms', 'fingering', 'videos'].includes(v) || (v === 'quiz' && window.quizDone);
   box.hidden = !show;
   // AdSense needs the slot to be visible with a width when it is filled, so fill it the first time it shows.
-  const hasAds = !!document.querySelector('script[src*="adsbygoogle.js"]');
+  const tag = document.querySelector('script[src*="adsbygoogle.js"]');
+  const hasAds = !!tag;
+  // Wait until Google's ad script has loaded: a request queued earlier could land on a slot that is hidden by then.
+  if(show || v === 'about'){
+    if(hasAds && !(window.adsbygoogle && window.adsbygoogle.loaded)){
+      if(!tag.dataset.waiting){ tag.dataset.waiting = '1'; tag.addEventListener('load', () => setTimeout(updateAd, 50)); }
+      return;
+    }
+  }
   // AdSense fills the next unfilled <ins class="adsbygoogle"> on the page, so a slot only gets that class
   // when it is on screen; otherwise a hidden slot would be filled first and stay blank.
-  const fill = ins => requestAnimationFrame(() => { ins.classList.add('adsbygoogle'); try{ (window.adsbygoogle = window.adsbygoogle || []).push({}); }catch(e){} });
-  if(show && !window.adFilled && hasAds){ window.adFilled = true; fill(box.querySelector('ins')); }
+  // Fill a slot only while it is on screen with a width; if not, it is tried again next time its page shows.
+  const fill = (ins, flag) => requestAnimationFrame(() => {
+    if(window[flag] || !ins.offsetWidth) return;
+    window[flag] = true;
+    ins.classList.add('adsbygoogle');
+    try{ (window.adsbygoogle = window.adsbygoogle || []).push({}); }catch(e){ console.warn('AdSense:', e); }
+  });
+  if(show && !window.adFilled && hasAds) fill(box.querySelector('ins'), 'adFilled');
   // About has its own ad card above the newest release
-  if(v === 'about' && !window.adAboutFilled && hasAds){ window.adAboutFilled = true; fill($('adAbout').querySelector('ins')); }
+  if(v === 'about' && !window.adAboutFilled && hasAds) fill($('adAbout').querySelector('ins'), 'adAboutFilled');
 }
 
 /* ---------- release notes: the newest is featured on About, the rest are listed below ---------- */
