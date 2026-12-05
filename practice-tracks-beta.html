@@ -199,14 +199,12 @@ h1{font:600 1.8rem/1.15 Spectral,Georgia,serif;margin:1rem 0 .15rem}
 
 /* How-to guide */
 .pt-row{display:flex;align-items:flex-start;gap:.5rem}.pt-row .pt{flex:1}
-.g-info{flex:none;display:inline-flex;align-items:center;gap:.3rem;min-height:32px;padding:0 .7rem;border-radius:999px;border:1px solid var(--brass);background:var(--brass-soft);color:var(--brass-ink);font:inherit;font-size:.78rem;font-weight:600;cursor:pointer}
-.g-info svg{width:15px;height:15px;fill:currentColor}
-.g-shade{position:fixed;inset:0;z-index:200;background:rgba(10,14,26,.55);display:flex;align-items:flex-end;justify-content:center;padding:0}
-.g-shade[hidden]{display:none}
-body.g-open{overflow:hidden}
-.g-sheet{width:100%;max-width:440px;background:var(--surface);color:var(--ink);border-radius:18px 18px 0 0;padding:.9rem 0 calc(.9rem + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25);animation:gUp .25s ease-out}
-@media (min-width:700px){.g-shade{align-items:center}.g-sheet{border-radius:18px}}
-@keyframes gUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.g-info{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid var(--brass);background:var(--brass-soft);color:var(--brass-ink);font:inherit;font-size:.78rem;font-weight:600;cursor:pointer}
+.g-info svg{width:20px;height:20px;fill:currentColor}
+.piece.open{position:relative}
+.g-card{position:absolute;z-index:20;left:.6rem;right:.6rem;background:var(--surface);color:var(--ink);border:1px solid var(--brass);border-radius:14px;padding:.8rem 0 .8rem;box-shadow:0 10px 30px rgba(10,14,26,.28);animation:gUp .2s ease-out}
+.g-card[hidden]{display:none}
+@keyframes gUp{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
 .g-top{display:flex;align-items:center;padding:0 1rem .6rem}.g-top b{flex:1;font-size:1rem}
 .g-x{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:1.3rem;line-height:1;cursor:pointer}
 .g-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -448,8 +446,8 @@ function openGuide(){
   guideLast = document.activeElement;
   if(!guideEl){
     guideEl = document.createElement('div');
-    guideEl.className = 'g-shade';
-    guideEl.innerHTML = `<div class="g-sheet" role="dialog" aria-modal="true" aria-labelledby="gTitle"><div class="g-top"><b id="gTitle">How to use</b><button type="button" class="g-x" data-gx aria-label="Close guide">×</button></div>
+    guideEl.className = 'g-card';
+    guideEl.innerHTML = `<div class="g-sheet" role="dialog" aria-labelledby="gTitle"><div class="g-top"><b id="gTitle">How to use</b><button type="button" class="g-x" data-gx aria-label="Close guide">×</button></div>
       <div class="g-track" id="gTrack">${GUIDE.map((g, i) => `<section class="g-slide" aria-label="Step ${i + 1} of ${GUIDE.length}"><div class="g-stage">${g[2]}</div><p class="g-t">${i + 1}. ${g[0]}</p><p class="g-d">${g[1]}</p></section>`).join('')}</div>
       <div class="g-foot"><button type="button" class="g-nb" id="gPrev">Back</button><div class="g-dots" id="gDots">${GUIDE.map(() => '<i></i>').join('')}</div><button type="button" class="g-nb g-pr" id="gNext">Next</button></div></div>`;
     document.body.appendChild(guideEl);
@@ -459,15 +457,21 @@ function openGuide(){
     tr.addEventListener('scroll', () => requestAnimationFrame(upd));
     $('gNext').addEventListener('click', () => { const i = idx(); i === GUIDE.length - 1 ? closeGuide() : go(i + 1); });
     $('gPrev').addEventListener('click', () => go(Math.max(0, idx() - 1)));
-    guideEl.addEventListener('click', e => { if(e.target === guideEl || e.target.closest('[data-gx]')) closeGuide(); });
+    guideEl.addEventListener('click', e => { if(e.target.closest('[data-gx]')) closeGuide(); });
     guideEl.addEventListener('keydown', e => { if(e.key === 'Escape') closeGuide(); if(e.key === 'ArrowRight') go(idx() + 1); if(e.key === 'ArrowLeft') go(Math.max(0, idx() - 1)); });
     guideEl._upd = upd;
   }
-  guideEl.hidden = false; document.body.classList.add('g-open');
+  // Sits over the video in the playing card; the track pauses while reading.
+  const card = document.querySelector('article.piece.open'), pl = card && card.querySelector('.player');
+  if(!card || !pl) return;
+  card.appendChild(guideEl); guideEl.style.top = pl.offsetTop + 'px';
+  guideEl.hidden = false;
+  if(yt) try{ yt.pauseVideo(); }catch(e){}
   $('gTrack').scrollLeft = 0; guideEl._upd();
+  const r = guideEl.getBoundingClientRect(); if(r.top < 60 || r.bottom > innerHeight - 70) guideEl.scrollIntoView({block:'center', behavior:'smooth'});
   guideEl.querySelector('.g-x').focus();
 }
-function closeGuide(){ if(!guideEl) return; guideEl.hidden = true; document.body.classList.remove('g-open'); if(guideLast && guideLast.focus) guideLast.focus(); }
+function closeGuide(){ if(!guideEl) return; guideEl.hidden = true; if(guideLast && guideLast.focus) guideLast.focus(); }
 /* ---------- filters ---------- */
 const ACC = /^(piano|organ|harpsichord|orchestra|strings|continuo|guitar|harp)$/i;
 const baseInst = p => cap(p.replace(/\s+\d+$/, '').toLowerCase());
@@ -537,7 +541,6 @@ function hookPlayer(){
   if(yt) try{ yt.destroy(); }catch(e){}
   ytFor = box; yt = null;
   const at = ps.resumeAt;
-  try{ if(!localStorage.getItem('tracksGuideSeen')){ localStorage.setItem('tracksGuideSeen', '1'); setTimeout(openGuide, 600); } }catch(e){}
   ytApi().then(() => {
     if(ytFor !== box) return;
     const p = new YT.Player(box.querySelector('.ytp'), {
@@ -637,7 +640,7 @@ function card(g){
     const chip = (x, text, cls) => `<button type="button" class="chip${cls}" data-k="${esc(g.key)}" data-id="${x.id}" aria-pressed="${on(x)}">${esc(text)}</button>`;
     const ord = x => { const i = g.parts.indexOf(x.you[0]); return i < 0 ? 99 : i; };
     const strip = (full ? chip(full, 'Full piece', ' full') : '') + [...pas].sort((a, b) => (a.you.length > 1) - (b.you.length > 1) || ord(a) - ord(b)).map(x => chip(x, x.you.length ? partsText(x.you) : x.label, '')).join('');
-    return `<article class="piece open"><div class="pt-row"><h3 class="pt">${esc(g.piece)}</h3><button type="button" class="g-info" data-guide><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 10.5v6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.3" r="1.4"/></svg>How to use</button></div>${g.parts.length && !g.parts.includes('Solo') ? `<div class="pm">${esc(g.parts.join(', '))}</div>` : ''}${player}<div class="strip" aria-label="Switch part">${strip}</div><p class="strip-cap">Tap another part to switch at the same moment. Tap the playing one to stop.</p></article>`;
+    return `<article class="piece open"><div class="pt-row"><h3 class="pt">${esc(g.piece)}</h3><button type="button" class="g-info" data-guide aria-label="How to use the controls" title="How to use"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 10.5v6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.3" r="1.4"/></svg></button></div>${g.parts.length && !g.parts.includes('Solo') ? `<div class="pm">${esc(g.parts.join(', '))}</div>` : ''}${player}<div class="strip" aria-label="Switch part">${strip}</div><p class="strip-cap">Tap another part to switch at the same moment. Tap the playing one to stop.</p></article>`;
   }
   return `<article class="piece${isOpen ? ' open' : ''}"><h3 class="pt">${esc(g.piece)}</h3>${g.parts.length && !g.parts.includes('Solo') ? `<div class="pm">${esc(g.parts.join(', '))}</div>` : ''}${player}<div class="vrow${row.split('<button').length - 1 === 1 ? ' one' : ''}">${row}</div>${tray}</article>`;
 }
