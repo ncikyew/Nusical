@@ -173,11 +173,17 @@ h1{font:600 1.8rem/1.15 Spectral,Georgia,serif;margin:1rem 0 .15rem}
 .pc-mk{position:absolute;top:-17px;display:none;transform:translateX(-50%);font-size:.7rem;font-weight:700;color:var(--brass-ink)}
 .pc-head{position:absolute;top:-4px;width:4px;height:18px;margin-left:-2px;border-radius:2px;background:var(--navy);left:0}
 .pc-time{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted)}
-.pc-tb{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr);gap:.5rem;margin-top:.55rem}
-.pc-lb{font-size:.72rem;font-weight:600;color:var(--brass-ink);margin:0 0 .2rem}
-.pc-g{display:grid;gap:.25rem}.pc-g3{grid-template-columns:repeat(3,minmax(0,1fr))}.pc-g4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.pc-k{min-height:42px;min-width:0;padding:0;border-radius:9px;border:1px solid color-mix(in srgb,var(--brass) 45%,transparent);background:var(--surface);color:var(--ink);font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
+.pc-row{display:grid;grid-template-columns:3.4rem minmax(0,1fr);align-items:center;gap:.5rem;margin-top:.6rem}
+.pc-row + .pc-row{margin-top:.75rem}
+.pc-lb{font-size:.76rem;font-weight:600;color:var(--brass-ink)}
+.pc-seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1px solid color-mix(in srgb,var(--brass) 45%,transparent);border-radius:9px;overflow:hidden}
+.pc-s{min-height:34px;border:0;border-left:1px solid color-mix(in srgb,var(--brass) 45%,transparent);border-radius:0;background:var(--surface);color:var(--ink);font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;padding:0}
+.pc-s:first-child{border-left:0}
+.pc-s[aria-pressed="true"]{background:var(--navy);color:#F4EBD9}
+.pc-g{display:grid;gap:.3rem}.pc-g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pc-k{min-height:34px;min-width:0;padding:0;border-radius:9px;border:1px solid color-mix(in srgb,var(--brass) 45%,transparent);background:var(--surface);color:var(--ink);font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
 .pc-k[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#F4EBD9}
+.pc-ind{padding-left:3.9rem}
 .pc-k.lock{opacity:.55;cursor:default}
 .pc-hint{font-size:.78rem;color:var(--muted);margin:.45rem 0 0;min-height:1.1em}
 .strip{display:flex;gap:.4rem;overflow-x:auto;margin-top:.7rem;padding-bottom:.2rem;scrollbar-width:thin}
@@ -185,7 +191,7 @@ h1{font:600 1.8rem/1.15 Spectral,Georgia,serif;margin:1rem 0 .15rem}
 .chip.full{background:var(--surface);color:var(--ink);border-color:var(--line)}
 .chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#F4EBD9}
 .strip-cap{font-size:.74rem;color:var(--muted);margin:.3rem 0 0}
-@media (prefers-color-scheme:dark){.pc-k[aria-pressed="true"],.chip[aria-pressed="true"]{background:#F4EBD9;border-color:#F4EBD9;color:#12182B}.pc-head{background:#F4EBD9}}
+@media (prefers-color-scheme:dark){.pc-s[aria-pressed="true"],.pc-k[aria-pressed="true"],.chip[aria-pressed="true"]{background:#F4EBD9;border-color:#F4EBD9;color:#12182B}.pc-head{background:#F4EBD9}}
 </style>
 </head>
 <body>
@@ -456,9 +462,9 @@ function drawCtl(){
   const hasA = ps.A !== null, hasB = ps.B !== null;
   const cap = ps.msg || (ps.loop ? `Looping ${mmss(ps.A)} to ${mmss(ps.B)}` : hasB ? `Loop ${mmss(ps.A)} to ${mmss(ps.B)} is off` : hasA ? `Start ${mmss(ps.A)}. Tap B at the end.` : 'Tap A at the start of a passage, B at its end.');
   el.innerHTML = `<div class="pc-bar" data-ctl="seek"><div class="pc-zone" id="pcZone"></div><span class="pc-mk" id="pcA">A</span><span class="pc-mk" id="pcB">B</span><div class="pc-head" id="pcHead"></div></div><div class="pc-time"><span id="pcCur">0:00</span><span id="pcDur"></span></div>
-  <div class="pc-tb"><div><p class="pc-lb">Speed</p><div class="pc-g pc-g3">${RATES.map(r => `<button type="button" class="pc-k" data-ctl="rate" data-v="${r}" aria-pressed="${ps.rate === r}">${r}×</button>`).join('')}</div></div>
-  <div><p class="pc-lb">Loop</p><div class="pc-g pc-g4"><button type="button" class="pc-k${hasB ? ' lock' : ''}" data-ctl="a" aria-pressed="${hasA}" aria-disabled="${hasB}">A</button><button type="button" class="pc-k${hasB ? ' lock' : ''}" data-ctl="b" aria-pressed="${hasB}" aria-disabled="${hasB}">B</button><button type="button" class="pc-k" data-ctl="loop" aria-pressed="${ps.loop}">Loop</button><button type="button" class="pc-k" data-ctl="clear" aria-label="Clear loop">×</button></div></div></div>
-  <p class="pc-hint">${esc(cap)}</p>`;
+  <div class="pc-row"><span class="pc-lb">Speed</span><div class="pc-seg" role="group" aria-label="Speed">${RATES.map(r => `<button type="button" class="pc-s" data-ctl="rate" data-v="${r}" aria-pressed="${ps.rate === r}">${r}×</button>`).join('')}</div></div>
+  <div class="pc-row"><span class="pc-lb">Loop</span><div class="pc-g pc-g4"><button type="button" class="pc-k${hasB ? ' lock' : ''}" data-ctl="a" aria-pressed="${hasA}" aria-disabled="${hasB}">A</button><button type="button" class="pc-k${hasB ? ' lock' : ''}" data-ctl="b" aria-pressed="${hasB}" aria-disabled="${hasB}">B</button><button type="button" class="pc-k" data-ctl="loop" aria-pressed="${ps.loop}">Loop</button><button type="button" class="pc-k" data-ctl="clear" aria-label="Clear loop">×</button></div></div>
+  <p class="pc-hint pc-ind">${esc(cap)}</p>`;
   tickCtl();
 }
 function tickCtl(){
