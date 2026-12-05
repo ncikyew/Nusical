@@ -105,6 +105,23 @@ h1{font:600 1.8rem/1.15 Spectral,Georgia,serif;margin:1rem 0 .15rem}
   .tabs a[aria-current="page"] svg{stroke:var(--brass)}
   .tabs a[aria-current="page"] span{color:var(--brass-ink)}
 }
+
+/* Fresh look: navy header band, one card style, footer, motion */
+.titlerow{background:linear-gradient(135deg,#12182B,#232C48);border-radius:18px;padding:.75rem .8rem .75rem .95rem;margin:1rem 0 .55rem}
+.titlerow h1{color:#F4EBD9;display:flex;align-items:center;gap:.6rem;font-size:1.45rem}
+.t-ic{width:34px;height:34px;border-radius:10px;background:#E8B75C;display:grid;place-items:center;flex:none}
+.t-ic svg{width:21px;height:21px;fill:none;stroke:#12182B;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sub{background:#fff;border-color:#fff}
+.piece,.adbox{border-radius:14px;border-color:#E1E5EB;box-shadow:0 1px 2px rgba(28,35,51,.05),0 4px 14px rgba(28,35,51,.05)}
+@media (prefers-color-scheme: dark){ .piece,.adbox{border-color:var(--line);box-shadow:none} .sub{background:transparent;border-color:#E1251B} }
+@media (prefers-color-scheme: light){ .vers button[aria-pressed="true"]{background:#12182B;border-color:#12182B;color:#F4EBD9} }
+@media (prefers-reduced-motion: no-preference){ .piece{transition:box-shadow .15s} button:active{transform:scale(.97)} }
+.site-foot{margin:2rem 0 .5rem;padding-top:1rem;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:.82rem}
+.sf-brand{display:inline-flex;align-items:center;gap:.4rem;font:600 1.05rem Spectral,Georgia,serif;color:var(--ink);text-decoration:none}
+.sf-brand svg{width:22px;height:22px}
+.sf-links{display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem 1rem;margin:.5rem 0}
+.sf-links a{color:var(--muted);text-decoration:none;font-weight:600;padding:.35rem 0}
+.sf-note{margin:.2rem 0 0;font-size:.75rem}
 </style>
 </head>
 <body>
@@ -113,7 +130,7 @@ h1{font:600 1.8rem/1.15 Spectral,Georgia,serif;margin:1rem 0 .15rem}
     <a class="brand" href="index.html#home" aria-label="Nusical home"><svg viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="265" fill="#E8B75C"/><g fill="#12182B"><rect x="204" y="530" width="124" height="308" rx="62"/><rect x="409" y="348" width="124" height="490" rx="62"/><rect x="614" y="162" width="124" height="676" rx="62"/><circle cx="810" cy="195" r="93"/></g></svg>Nusical</a>
     <a class="back" href="index.html#home">← Home</a>
   </div>
-  <div class="titlerow"><h1>Practice tracks</h1>
+  <div class="titlerow"><h1><span class="t-ic"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg></span>Practice tracks</h1>
     <a class="sub" href="https://www.youtube.com/@nusical-music?sub_confirmation=1" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9v6l5-3z" fill="#E1251B"/></svg>Subscribe</a></div>
   <p class="lead">Every practice track on the channel, by composer and piece. Pick the part you want to play and it plays right here.</p>
   <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="q" placeholder="Search composer or piece" aria-label="Search composer or piece" autocomplete="off"></label>
@@ -125,8 +142,12 @@ h1{font:600 1.8rem/1.15 Spectral,Georgia,serif;margin:1rem 0 .15rem}
     <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4954033461429781" data-ad-slot="6673908806" data-ad-format="auto" data-full-width-responsive="true"></ins>
   </aside>
   <div id="list2"></div>
-  <p class="foot">New tracks appear here automatically when they’re uploaded.<br>
-    <a href="https://www.youtube.com/@nusical-music?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a> · <a href="privacy.html">Privacy</a></p>
+  <footer class="site-foot">
+    <a href="index.html#home" class="sf-brand"><svg viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="265" fill="#E8B75C"/><g fill="#12182B"><rect x="204" y="530" width="124" height="308" rx="62"/><rect x="409" y="348" width="124" height="490" rx="62"/><rect x="614" y="162" width="124" height="676" rx="62"/><circle cx="810" cy="195" r="93"/></g></svg>Nusical</a>
+    <p class="sf-note" style="margin:.4rem 0 .2rem">New tracks appear here automatically when they’re uploaded.</p>
+    <nav class="sf-links" aria-label="More"><a href="index.html#home">Home</a><a href="practice-tracks.html">Practice tracks</a><a href="index.html#about">About</a><a href="https://www.youtube.com/@nusical-music" target="_blank" rel="noopener">YouTube</a><a href="mailto:nusical.music@gmail.com">Contact</a><a href="privacy.html">Privacy</a></nav>
+    <p class="sf-note">Free for every musician · © 2026 Nusical</p>
+  </footer>
 </main>
     <nav class="tabs" aria-label="Features">
       <a href="index.html#notes" id="tabNotes"><svg viewBox="0 0 24 24"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg><span data-s="Transp.">Transpose</span></a>
