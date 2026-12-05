@@ -250,8 +250,12 @@ html.g-lock,html.g-lock body{overflow:hidden;overscroll-behavior:none}
 @keyframes gLp{0%{left:30%}100%{left:55%}}
 @media (prefers-color-scheme:dark){.g-pr,.gk-dark{background:#F4EBD9;border-color:#F4EBD9;color:#12182B}.g-dots i.on,.ghead,.gring{background:#F4EBD9}}
 
-.leadrow{display:flex;align-items:center;gap:.75rem;margin:0 0 .9rem}
-.leadrow .lead{margin:0;flex:1}
+.subcard{display:flex;align-items:center;gap:.7rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.55rem .6rem .55rem .85rem;margin:-.3rem 0 .9rem}
+.subcard p{margin:0;flex:1;font-size:.85rem;color:var(--muted);line-height:1.4}
+.subcard b{color:var(--ink)}
+.subcard .sub{background:#E1251B;color:#fff;border-color:#E1251B}
+.subcard .sub:hover{background:#C41E16}
+.subcard .sub svg rect{fill:#fff}.subcard .sub svg path{fill:#E1251B}
 .t-guide{margin-left:auto;flex:none;width:34px;height:34px;min-height:0;padding:0;border:0;border-radius:50%;background:#E8B75C;color:#12182B;display:grid;place-items:center;cursor:pointer;font:italic 700 1.1rem/1 Georgia,'Times New Roman',serif;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .t-guide:hover{background:#F4CC7E}
 .t-guide:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
@@ -267,7 +271,8 @@ html.g-lock,html.g-lock body{overflow:hidden;overscroll-behavior:none}
   </div>
   <div class="titlerow"><h1><span class="t-ic"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg></span>Practice tracks</h1>
     <button type="button" class="t-guide" data-guide aria-label="How to use the track controls" title="How to use"><span aria-hidden="true">i</span></button></div>
-  <div class="leadrow"><p class="lead">Every practice track on the channel, by composer and piece. Pick the part you want to play and it plays right here.</p><a class="sub" href="https://www.youtube.com/@nusical-music?sub_confirmation=1" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9v6l5-3z" fill="#E1251B"/></svg>Subscribe</a></div>
+  <p class="lead">Pick a piece and the part you play. It plays right here.</p>
+  <div class="subcard"><p><b>New tracks added regularly.</b> Get them first on YouTube.</p><a class="sub" href="https://www.youtube.com/@nusical-music?sub_confirmation=1" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9v6l5-3z" fill="#E1251B"/></svg>Subscribe</a></div>
   <p style="background:#12182B;color:#F4EBD9;border-radius:10px;padding:.5rem .8rem;font-size:.85rem;margin:.5rem 0">Test page: speed and loop controls. Not linked from the app.</p><label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="q" placeholder="Search composer or piece" aria-label="Search composer or piece" autocomplete="off"></label>
   <div class="fbar"><button type="button" class="fbtn" id="fbtn" aria-expanded="false" aria-controls="fpanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Filters</span><b id="fcount" hidden></b></button><span class="fres" id="fres"></span><button type="button" class="fclr" id="fclr" hidden>Clear</button></div>
   <div class="fpanel" id="fpanel" hidden>
