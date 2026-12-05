@@ -397,7 +397,7 @@ function render(){
   hookPlayer();
 }
 /* ---------- speed and loop (YouTube IFrame API) ---------- */
-let yt = null, ytFor = null, ytTimer = null, ps = {id:null, rate:1, A:null, B:null, loop:false, msg:''};
+let yt = null, ytFor = null, ytTimer = null, ps = {key:null, rate:1, A:null, B:null, loop:false, msg:'', resumeAt:null};
 const RATES = [0.5, 0.75, 1];
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 function ytApi(){
@@ -411,13 +411,16 @@ function ytApi(){
 function hookPlayer(){
   const f = document.querySelector('.player iframe');
   if(!f){ yt = null; ytFor = null; clearInterval(ytTimer); ytTimer = null; return; }
-  if(ps.id !== open.id) ps = {id:open.id, rate:1, A:null, B:null, loop:false, msg:''};
+  // Speed and loop carry over when you switch parts within the same piece.
+  if(ps.key !== open.key) ps = {key:open.key, rate:1, A:null, B:null, loop:false, msg:'', resumeAt:null};
   drawCtl();
   if(ytFor === f) return;
   ytFor = f; yt = null;
   ytApi().then(() => {
     if(ytFor !== f) return;
-    const p = new YT.Player(f, {events:{onReady:() => { if(ytFor !== f) return; yt = p; if(ps.rate !== 1) try{ p.setPlaybackRate(ps.rate); }catch(e){} drawCtl(); }}});
+    const p = new YT.Player(f, {events:{onReady:() => { if(ytFor !== f) return; yt = p; if(ps.rate !== 1) try{ p.setPlaybackRate(ps.rate); }catch(e){}
+      if(ps.resumeAt !== null){ try{ p.seekTo(ps.resumeAt, true); p.playVideo(); }catch(e){} ps.resumeAt = null; }
+      drawCtl(); }}});
   });
   clearInterval(ytTimer); ytTimer = setInterval(tickCtl, 200);
 }
@@ -493,6 +496,8 @@ const onPick = e => {
   const g = pieces.find(x => x.key === b.dataset.k), v = g.versions.find(x => x.id === b.dataset.id);
   if(open && open.key === b.dataset.k && open.id === b.dataset.id){ open = null; render(); return; }
   if(v.pa) trays.add(g.key);
+  // Switching to another part of the same piece picks up where the last one was.
+  if(open && open.key === b.dataset.k && yt){ const t = cur(); if(t > 1){ ps.resumeAt = t; ps.msg = `Switched to ${v.pa ? (v.you.length ? partsText(v.you) : v.label) : 'Full piece'} at ${mmss(t)}`; } }
   open = {key:b.dataset.k, id:b.dataset.id};
   render();
   const el = document.querySelector('.piece.open'); if(el) el.scrollIntoView({behavior:'smooth', block:'nearest'});
