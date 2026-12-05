@@ -393,7 +393,7 @@ function render(){
   if(!shown.length && pieces.length) $('msg').innerHTML = '<p class="msg">No tracks match your search.</p>';
   else if(pieces.length) $('msg').innerHTML = '';
   // keep a playing video playing while the list redraws (e.g. typing in search)
-  const playing = document.querySelector('.player iframe');
+  const playing = document.querySelector('.player');
   const sec = c => {
     const list = shown.filter(g => g.composer === c);
     return `<section class="comp" id="c-${norm(c).replace(/ /g, '-')}"><h2>${esc(c)} <small>${list.length} piece${list.length > 1 ? 's' : ''}</small></h2>${list.map(card).join('')}</section>`;
@@ -401,8 +401,8 @@ function render(){
   // first composer above the ad, the rest below it; the ad itself never moves
   $('list').innerHTML = comps.slice(0, 1).map(sec).join('');
   $('list2').innerHTML = comps.slice(1).map(sec).join('');
-  const fresh = document.querySelector('.player iframe');
-  if(playing && fresh && playing.src === fresh.src) fresh.replaceWith(playing);
+  const fresh = document.querySelector('.player');
+  if(playing && fresh && playing.dataset.vid === fresh.dataset.vid) fresh.replaceWith(playing);
   hookPlayer();
 }
 /* ---------- speed and loop (YouTube IFrame API) ---------- */
@@ -417,21 +417,34 @@ function ytApi(){
     if(!document.getElementById('ytapi')){ const sc = document.createElement('script'); sc.id = 'ytapi'; sc.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(sc); }
   });
 }
+// The player is built by the YouTube API itself, so it is always ready to be controlled.
 function hookPlayer(){
-  const f = document.querySelector('.player iframe');
-  if(!f){ yt = null; ytFor = null; clearInterval(ytTimer); ytTimer = null; return; }
-  // Speed and loop carry over when you switch parts within the same piece.
+  const box = document.querySelector('.player');
+  if(!box){ if(yt) try{ yt.destroy(); }catch(e){} yt = null; ytFor = null; clearInterval(ytTimer); ytTimer = null; return; }
   const pc = document.querySelector('.strip .chip[aria-pressed="true"]');
   if(pc){ const st = pc.parentElement; st.scrollLeft = pc.offsetLeft - st.offsetLeft - (st.clientWidth - pc.offsetWidth) / 2; }
+  // Speed and loop carry over when you switch parts within the same piece.
   if(ps.key !== open.key) ps = {key:open.key, rate:1, A:null, B:null, loop:false, msg:'', resumeAt:null};
   drawCtl();
-  if(ytFor === f) return;
-  ytFor = f; yt = null;
+  if(ytFor === box) return;
+  if(yt) try{ yt.destroy(); }catch(e){}
+  ytFor = box; yt = null;
+  const at = ps.resumeAt;
   ytApi().then(() => {
-    if(ytFor !== f) return;
-    const p = new YT.Player(f, {events:{onReady:() => { if(ytFor !== f) return; yt = p; if(ps.rate !== 1) try{ p.setPlaybackRate(ps.rate); }catch(e){}
-      if(ps.resumeAt !== null){ try{ p.seekTo(ps.resumeAt, true); p.playVideo(); }catch(e){} ps.resumeAt = null; }
-      drawCtl(); }}});
+    if(ytFor !== box) return;
+    const p = new YT.Player(box.querySelector('.ytp'), {
+      videoId: box.dataset.vid, host: 'https://www.youtube-nocookie.com',
+      playerVars: {rel:0, playsinline:1, autoplay:1, origin:location.origin, start: at ? Math.floor(at) : 0},
+      events: {onReady: () => {
+        if(ytFor !== box) return; yt = p;
+        try{ const f = p.getIframe(); f.title = box.dataset.title; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; }catch(e){}
+        if(ps.rate !== 1) try{ p.setPlaybackRate(ps.rate); }catch(e){}
+        if(at !== null) try{ p.seekTo(at, true); }catch(e){}
+        ps.resumeAt = null;
+        try{ p.playVideo(); }catch(e){}
+        drawCtl();
+      }}
+    });
   });
   clearInterval(ytTimer); ytTimer = setInterval(tickCtl, 200);
 }
@@ -461,8 +474,8 @@ function tickCtl(){
 function ctlClick(c, e){
   const k = c.dataset.ctl; ps.msg = '';
   if(k === 'rate'){ ps.rate = +c.dataset.v; if(yt) try{ yt.setPlaybackRate(ps.rate); }catch(err){} }
-  else if(k === 'a'){ ps.A = cur(); if(ps.B !== null && ps.B <= ps.A + 0.5){ ps.B = null; ps.loop = false; } }
-  else if(k === 'b'){ const t = cur(); if(ps.A === null) ps.msg = 'Tap A first.'; else if(t <= ps.A + 0.5) ps.msg = 'B must come after A.'; else { ps.B = t; ps.loop = true; if(yt) try{ yt.seekTo(ps.A, true); yt.playVideo(); }catch(err){} } }
+  else if(k === 'a'){ if(!yt){ ps.msg = 'Wait for the track to start.'; } else { ps.A = cur(); ps.B = null; ps.loop = false; } }
+  else if(k === 'b'){ const t = cur(); if(!yt) ps.msg = 'Wait for the track to start.'; else if(ps.A === null) ps.msg = 'Tap A first.'; else if(t <= ps.A + 0.5) ps.msg = 'B must come after A.'; else { ps.B = t; ps.loop = true; if(yt) try{ yt.seekTo(ps.A, true); yt.playVideo(); }catch(err){} } }
   else if(k === 'loop'){ if(ps.B === null) ps.msg = 'Set A and B first.'; else { ps.loop = !ps.loop; if(ps.loop && yt) try{ yt.seekTo(ps.A, true); }catch(err){} } }
   else if(k === 'clear'){ ps.A = ps.B = null; ps.loop = false; }
   else if(k === 'seek'){ const r = c.getBoundingClientRect(), d = dur(); if(d && yt) try{ yt.seekTo(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * d, true); }catch(err){} return; }
@@ -496,7 +509,7 @@ function card(g){
     const pills = v.you
       ? (v.you.length ? `You play <b>${esc(partsText(v.you))}</b> · with ${esc(v.on.join(', ').toLowerCase())}` : `On the track: ${esc(v.on.join(', '))}`)
       : '<b>Full piece</b> · every part';
-    player = `<div class="player"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0&playsinline=1&autoplay=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(g.composer + ' ' + g.piece + ': ' + v.label)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><div class="now1"><span>${pills}</span><a class="yt" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">YouTube ↗</a></div><div class="pctl" id="pctl"></div>`;
+    player = `<div class="player" data-vid="${v.id}" data-title="${esc(g.composer + ' ' + g.piece + ': ' + v.label)}"><div class="ytp"></div></div><div class="now1"><span>${pills}</span><a class="yt" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">YouTube ↗</a></div><div class="pctl" id="pctl"></div>`;
   }
   if(v){
     const chip = (x, text, cls) => `<button type="button" class="chip${cls}" data-k="${esc(g.key)}" data-id="${x.id}" aria-pressed="${on(x)}">${esc(text)}</button>`;
@@ -527,6 +540,7 @@ const onPick = e => {
 $('list').addEventListener('click', onPick); $('list2').addEventListener('click', onPick);
 let t = 0;
 $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 150); });
+ytApi();
 $('fInst').addEventListener('change', onFilter); $('fEns').addEventListener('change', onFilter);
 $('fbtn').addEventListener('click', () => { const o = $('fpanel').hidden; $('fpanel').hidden = !o; $('fbtn').setAttribute('aria-expanded', o); });
 $('fclr').addEventListener('click', () => { $('fInst').value = ''; $('fEns').value = ''; onFilter(); });
