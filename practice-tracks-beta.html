@@ -202,7 +202,10 @@ h1{font:600 1.8rem/1.15 Spectral,Georgia,serif;margin:1rem 0 .15rem}
 .g-info{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid var(--brass);background:var(--brass-soft);color:var(--brass-ink);font:inherit;font-size:.78rem;font-weight:600;cursor:pointer}
 .g-info svg{width:20px;height:20px;fill:currentColor}
 .piece.open{position:relative}
-.g-card{position:absolute;z-index:20;left:.6rem;right:.6rem;background:var(--surface);color:var(--ink);border:1px solid var(--brass);border-radius:14px;padding:.8rem 0 .8rem;box-shadow:0 10px 30px rgba(10,14,26,.28);animation:gUp .2s ease-out}
+.g-back{position:fixed;inset:0;z-index:300;background:rgba(10,14,26,.55)}
+.g-back[hidden]{display:none}
+html.g-lock,html.g-lock body{overflow:hidden;overscroll-behavior:none}
+.g-card{position:fixed;z-index:310;max-height:calc(100vh - 24px);overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--brass);border-radius:14px;padding:.8rem 0 .8rem;box-shadow:0 10px 30px rgba(10,14,26,.28);animation:gUp .2s ease-out}
 .g-card[hidden]{display:none}
 @keyframes gUp{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
 .g-top{display:flex;align-items:center;padding:0 1rem .6rem}.g-top b{flex:1;font-size:1rem}
@@ -441,7 +444,7 @@ const GUIDE = [
   ['Switch parts mid-piece', 'Tap another part while playing. It picks up at the same moment, with your speed and loop kept.',
    '<div class="gcol"><div class="gm"><span class="gc full">Full piece</span><span class="gc g-off">Flute 1</span><span class="gc g-on1">Flute 2</span><span class="gc">Flute 3</span></div><span class="gnote">0:55 → carries on at 0:55</span></div>']
 ];
-let guideEl = null, guideLast = null;
+let guideEl = null, guideBack = null, guideLast = null;
 function openGuide(){
   guideLast = document.activeElement;
   if(!guideEl){
@@ -458,20 +461,30 @@ function openGuide(){
     $('gNext').addEventListener('click', () => { const i = idx(); i === GUIDE.length - 1 ? closeGuide() : go(i + 1); });
     $('gPrev').addEventListener('click', () => go(Math.max(0, idx() - 1)));
     guideEl.addEventListener('click', e => { if(e.target.closest('[data-gx]')) closeGuide(); });
-    guideEl.addEventListener('keydown', e => { if(e.key === 'Escape') closeGuide(); if(e.key === 'ArrowRight') go(idx() + 1); if(e.key === 'ArrowLeft') go(Math.max(0, idx() - 1)); });
+    guideEl.addEventListener('keydown', e => {
+      if(e.key === 'Tab'){ const f = [...guideEl.querySelectorAll('button')].filter(b => b.offsetParent && b.style.visibility !== 'hidden'); const a = f[0], z = f.at(-1);
+        if(e.shiftKey && document.activeElement === a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey && document.activeElement === z){ e.preventDefault(); a.focus(); } }
+      if(e.key === 'Escape') closeGuide(); if(e.key === 'ArrowRight') go(idx() + 1); if(e.key === 'ArrowLeft') go(Math.max(0, idx() - 1)); });
     guideEl._upd = upd;
   }
   // Sits over the video in the playing card; the track pauses while reading.
   const card = document.querySelector('article.piece.open'), pl = card && card.querySelector('.player');
   if(!card || !pl) return;
-  card.appendChild(guideEl); guideEl.style.top = pl.offsetTop + 'px';
-  guideEl.hidden = false;
   if(yt) try{ yt.pauseVideo(); }catch(e){}
+  // Bring the video into view, then lay the guide over it and lock the rest of the page.
+  const pr = pl.getBoundingClientRect();
+  if(pr.top < 70 || pr.top > innerHeight * 0.35) scrollBy(0, pr.top - 80);
+  const r = pl.getBoundingClientRect(), c = card.getBoundingClientRect();
+  if(!guideBack){ guideBack = document.createElement('div'); guideBack.className = 'g-back'; document.body.appendChild(guideBack); }
+  if(guideEl.parentNode !== document.body) document.body.appendChild(guideEl);
+  guideEl.style.left = (c.left + 8) + 'px'; guideEl.style.width = (c.width - 16) + 'px';
+  guideEl.style.top = Math.max(12, Math.min(r.top, innerHeight - guideEl.offsetHeight - 12)) + 'px';
+  guideBack.hidden = false; guideEl.hidden = false; document.documentElement.classList.add('g-lock');
+  guideEl.style.top = Math.max(12, Math.min(r.top, innerHeight - guideEl.offsetHeight - 12)) + 'px';
   $('gTrack').scrollLeft = 0; guideEl._upd();
-  const r = guideEl.getBoundingClientRect(); if(r.top < 60 || r.bottom > innerHeight - 70) guideEl.scrollIntoView({block:'center', behavior:'smooth'});
   guideEl.querySelector('.g-x').focus();
 }
-function closeGuide(){ if(!guideEl) return; guideEl.hidden = true; if(guideLast && guideLast.focus) guideLast.focus(); }
+function closeGuide(){ if(!guideEl) return; guideEl.hidden = true; if(guideBack) guideBack.hidden = true; document.documentElement.classList.remove('g-lock'); if(guideLast && guideLast.focus) guideLast.focus(); }
 /* ---------- filters ---------- */
 const ACC = /^(piano|organ|harpsichord|orchestra|strings|continuo|guitar|harp)$/i;
 const baseInst = p => cap(p.replace(/\s+\d+$/, '').toLowerCase());
@@ -540,19 +553,19 @@ function hookPlayer(){
   if(ytFor === box) return;
   if(yt) try{ yt.destroy(); }catch(e){}
   ytFor = box; yt = null;
-  const at = ps.resumeAt;
+  const at = ps.resumeAt, keepPlaying = ps.resumePlay; ps.resumePlay = false; ppOn = false;
   ytApi().then(() => {
     if(ytFor !== box) return;
     const p = new YT.Player(box.querySelector('.ytp'), {
       videoId: box.dataset.vid, host: 'https://www.youtube-nocookie.com',
-      playerVars: {rel:0, playsinline:1, autoplay:1, controls:0, modestbranding:1, origin:location.origin, start: at ? Math.floor(at) : 0},
+      playerVars: {rel:0, playsinline:1, autoplay:keepPlaying ? 1 : 0, controls:0, modestbranding:1, origin:location.origin, start: at ? Math.floor(at) : 0},
       events: {onStateChange: e => { if(ytFor === box) setPP(e.data === 1 || e.data === 3); }, onReady: () => {
         if(ytFor !== box) return; yt = p;
         try{ const f = p.getIframe(); f.title = box.dataset.title; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; }catch(e){}
         if(ps.rate !== 1) try{ p.setPlaybackRate(ps.rate); }catch(e){}
         if(at !== null) try{ p.seekTo(at, true); }catch(e){}
         ps.resumeAt = null;
-        try{ p.playVideo(); }catch(e){}
+        if(keepPlaying) try{ p.playVideo(); }catch(e){}
         drawCtl();
       }}
     });
@@ -567,7 +580,7 @@ const IC = {
   fwd:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 6l7 6-7 6zM4 6l7 6-7 6z"/></svg>',
   play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l14 8-14 8z"/></svg>',
   pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'};
-let ppOn = true;
+let ppOn = false;
 function setPP(on){ ppOn = on; const b = $('pcPP'); if(b){ b.innerHTML = on ? IC.pause : IC.play; b.setAttribute('aria-label', on ? 'Pause' : 'Play'); } }
 function drawCtl(){
   const el = $('pctl'); if(!el) return;
@@ -657,7 +670,7 @@ const onPick = e => {
   if(open && open.key === b.dataset.k && open.id === b.dataset.id){ open = null; render(); return; }
   if(v.pa) trays.add(g.key);
   // Switching to another part of the same piece picks up where the last one was.
-  if(open && open.key === b.dataset.k && yt){ const t = cur(); if(t > 1){ ps.resumeAt = t; ps.msg = `Switched to ${v.pa ? (v.you.length ? partsText(v.you) : v.label) : 'Full piece'} at ${mmss(t)}`; } }
+  if(open && open.key === b.dataset.k && yt){ const t = cur(); if(t > 1){ ps.resumeAt = t; try{ ps.resumePlay = yt.getPlayerState() === 1; }catch(e){} ps.msg = `Switched to ${v.pa ? (v.you.length ? partsText(v.you) : v.label) : 'Full piece'} at ${mmss(t)}`; } }
   open = {key:b.dataset.k, id:b.dataset.id};
   render();
   const el = document.querySelector('.piece.open'); if(el) el.scrollIntoView({behavior:'smooth', block:'nearest'});
