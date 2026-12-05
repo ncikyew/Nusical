@@ -165,17 +165,26 @@ h1{font:600 1.8rem/1.15 Spectral,Georgia,serif;margin:1rem 0 .15rem}
 @media (prefers-color-scheme:dark){.fbtn b{background:#F4EBD9;color:#12182B}}
 
 /* Speed and loop */
-.pc-bar{position:relative;height:10px;border-radius:5px;background:var(--line);margin:.7rem 0 .25rem;cursor:pointer}
+.now1{display:flex;align-items:baseline;gap:.6rem;font-size:.8rem;color:var(--muted);margin:.5rem 0 0}
+.now1 b{color:var(--ink)}
+.now1 .yt{margin:0 0 0 auto;white-space:nowrap}
+.pc-bar{position:relative;height:10px;border-radius:5px;background:var(--line);margin:1.3rem 0 .25rem;cursor:pointer}
 .pc-zone{position:absolute;top:0;bottom:0;display:none;background:color-mix(in srgb,var(--gold) 55%,transparent);border-radius:5px}
+.pc-mk{position:absolute;top:-17px;display:none;transform:translateX(-50%);font-size:.7rem;font-weight:700;color:var(--brass-ink)}
 .pc-head{position:absolute;top:-4px;width:4px;height:18px;margin-left:-2px;border-radius:2px;background:var(--navy);left:0}
 .pc-time{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted)}
-.pc-box{background:var(--brass-soft);border:1px solid var(--brass);border-radius:10px;padding:.6rem .7rem;margin-top:.5rem}
-.pc-lb{font-size:.75rem;font-weight:600;color:var(--brass-ink);margin:0 0 .3rem}
-.pc-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem;margin-bottom:.6rem}
-.pc-k{min-height:42px;border-radius:9px;border:1px solid color-mix(in srgb,var(--brass) 45%,transparent);background:var(--surface);color:var(--ink);font:inherit;font-size:.86rem;font-weight:600;cursor:pointer}
+.pc-tb{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr);gap:.5rem;margin-top:.55rem}
+.pc-lb{font-size:.72rem;font-weight:600;color:var(--brass-ink);margin:0 0 .2rem}
+.pc-g{display:grid;gap:.25rem}.pc-g3{grid-template-columns:repeat(3,minmax(0,1fr))}.pc-g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pc-k{min-height:42px;min-width:0;padding:0;border-radius:9px;border:1px solid color-mix(in srgb,var(--brass) 45%,transparent);background:var(--surface);color:var(--ink);font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
 .pc-k[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#F4EBD9}
-.pc-hint{font-size:.78rem;color:var(--muted);margin:0}
-@media (prefers-color-scheme:dark){.pc-k[aria-pressed="true"]{background:#F4EBD9;border-color:#F4EBD9;color:#12182B}.pc-head{background:#F4EBD9}}
+.pc-hint{font-size:.78rem;color:var(--muted);margin:.45rem 0 0;min-height:1.1em}
+.strip{display:flex;gap:.4rem;overflow-x:auto;margin-top:.7rem;padding-bottom:.2rem;scrollbar-width:thin}
+.chip{flex:none;min-height:40px;padding:0 .9rem;border-radius:999px;border:1px solid var(--brass);background:var(--brass-soft);color:var(--brass-ink);font:inherit;font-size:.84rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.chip.full{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#F4EBD9}
+.strip-cap{font-size:.74rem;color:var(--muted);margin:.3rem 0 0}
+@media (prefers-color-scheme:dark){.pc-k[aria-pressed="true"],.chip[aria-pressed="true"]{background:#F4EBD9;border-color:#F4EBD9;color:#12182B}.pc-head{background:#F4EBD9}}
 </style>
 </head>
 <body>
@@ -412,6 +421,8 @@ function hookPlayer(){
   const f = document.querySelector('.player iframe');
   if(!f){ yt = null; ytFor = null; clearInterval(ytTimer); ytTimer = null; return; }
   // Speed and loop carry over when you switch parts within the same piece.
+  const pc = document.querySelector('.strip .chip[aria-pressed="true"]');
+  if(pc){ const st = pc.parentElement; st.scrollLeft = pc.offsetLeft - st.offsetLeft - (st.clientWidth - pc.offsetWidth) / 2; }
   if(ps.key !== open.key) ps = {key:open.key, rate:1, A:null, B:null, loop:false, msg:'', resumeAt:null};
   drawCtl();
   if(ytFor === f) return;
@@ -429,11 +440,11 @@ const dur = () => { try{ return yt ? yt.getDuration() || 0 : 0; }catch(e){ retur
 function drawCtl(){
   const el = $('pctl'); if(!el) return;
   const hasA = ps.A !== null, hasB = ps.B !== null;
-  const hint = ps.msg || (ps.loop ? `Repeating ${mmss(ps.A)} to ${mmss(ps.B)}. Tap “Loop on” to stop.` : hasA ? 'Now tap Set B at the end of the passage.' : 'Tap Set A at the start of a tricky bit, then Set B at its end.');
-  el.innerHTML = `<div class="pc-bar" data-ctl="seek" role="presentation"><div class="pc-zone" id="pcZone"></div><div class="pc-head" id="pcHead"></div></div><div class="pc-time"><span id="pcCur">0:00</span><span id="pcDur"></span></div>
-  <div class="pc-box"><p class="pc-lb">Speed</p><div class="pc-seg">${RATES.map(r => `<button type="button" class="pc-k" data-ctl="rate" data-v="${r}" aria-pressed="${ps.rate === r}">${r}×</button>`).join('')}</div>
-  <p class="pc-lb">Loop a section</p><div class="pc-seg"><button type="button" class="pc-k" data-ctl="a">${hasA ? 'A ' + mmss(ps.A) : 'Set A'}</button><button type="button" class="pc-k" data-ctl="b">${hasB ? 'B ' + mmss(ps.B) : 'Set B'}</button><button type="button" class="pc-k" data-ctl="loop" aria-pressed="${ps.loop}">${ps.loop ? 'Loop on' : (hasA || hasB ? 'Clear' : 'Loop off')}</button></div>
-  <p class="pc-hint">${esc(hint)}</p></div>`;
+  const cap = ps.msg || (ps.loop ? `Looping ${mmss(ps.A)} to ${mmss(ps.B)}` : hasB ? `Loop ${mmss(ps.A)} to ${mmss(ps.B)} is off` : hasA ? `Start ${mmss(ps.A)}. Tap B at the end.` : 'Tap A at the start of a passage, B at its end.');
+  el.innerHTML = `<div class="pc-bar" data-ctl="seek"><div class="pc-zone" id="pcZone"></div><span class="pc-mk" id="pcA">A</span><span class="pc-mk" id="pcB">B</span><div class="pc-head" id="pcHead"></div></div><div class="pc-time"><span id="pcCur">0:00</span><span id="pcDur"></span></div>
+  <div class="pc-tb"><div><p class="pc-lb">Speed</p><div class="pc-g pc-g3">${RATES.map(r => `<button type="button" class="pc-k" data-ctl="rate" data-v="${r}" aria-pressed="${ps.rate === r}">${r}×</button>`).join('')}</div></div>
+  <div><p class="pc-lb">Loop</p><div class="pc-g pc-g4"><button type="button" class="pc-k" data-ctl="a" aria-pressed="${hasA}">A</button><button type="button" class="pc-k" data-ctl="b" aria-pressed="${hasB}">B</button><button type="button" class="pc-k" data-ctl="loop" aria-pressed="${ps.loop}">Loop</button><button type="button" class="pc-k" data-ctl="clear" aria-label="Clear loop">×</button></div></div></div>
+  <p class="pc-hint">${esc(cap)}</p>`;
   tickCtl();
 }
 function tickCtl(){
@@ -441,15 +452,19 @@ function tickCtl(){
   if(yt && ps.loop && ps.B !== null && (t >= ps.B || t < ps.A - 1)) try{ yt.seekTo(ps.A, true); }catch(e){}
   const h = $('pcHead'), z = $('pcZone'); if(!h || !d) return;
   h.style.left = Math.min(100, t / d * 100) + '%';
-  if(ps.A !== null){ z.style.display = 'block'; z.style.left = ps.A / d * 100 + '%'; z.style.width = ps.B !== null ? (ps.B - ps.A) / d * 100 + '%' : '3px'; } else z.style.display = 'none';
+  const ma = $('pcA'), mb = $('pcB');
+  ma.style.display = ps.A !== null ? 'block' : 'none'; if(ps.A !== null) ma.style.left = ps.A / d * 100 + '%';
+  mb.style.display = ps.B !== null ? 'block' : 'none'; if(ps.B !== null) mb.style.left = ps.B / d * 100 + '%';
+  if(ps.A !== null && ps.B !== null){ z.style.display = 'block'; z.style.left = ps.A / d * 100 + '%'; z.style.width = (ps.B - ps.A) / d * 100 + '%'; } else z.style.display = 'none';
   $('pcCur').textContent = mmss(t); $('pcDur').textContent = mmss(d);
 }
 function ctlClick(c, e){
   const k = c.dataset.ctl; ps.msg = '';
   if(k === 'rate'){ ps.rate = +c.dataset.v; if(yt) try{ yt.setPlaybackRate(ps.rate); }catch(err){} }
-  else if(k === 'a'){ ps.A = cur(); if(ps.B !== null && ps.B <= ps.A + 0.5) ps.B = null; ps.loop = false; }
-  else if(k === 'b'){ const t = cur(); if(ps.A === null) ps.msg = 'Set A first, at the start of the passage.'; else if(t <= ps.A + 0.5) ps.msg = 'B must come after A. Let it play a little further.'; else { ps.B = t; ps.loop = true; if(yt) try{ yt.seekTo(ps.A, true); yt.playVideo(); }catch(err){} } }
-  else if(k === 'loop'){ if(ps.loop) ps.loop = false; else if(ps.A !== null && ps.B !== null){ ps.loop = true; if(yt) try{ yt.seekTo(ps.A, true); }catch(err){} } else { ps.A = ps.B = null; } }
+  else if(k === 'a'){ ps.A = cur(); if(ps.B !== null && ps.B <= ps.A + 0.5){ ps.B = null; ps.loop = false; } }
+  else if(k === 'b'){ const t = cur(); if(ps.A === null) ps.msg = 'Tap A first.'; else if(t <= ps.A + 0.5) ps.msg = 'B must come after A.'; else { ps.B = t; ps.loop = true; if(yt) try{ yt.seekTo(ps.A, true); yt.playVideo(); }catch(err){} } }
+  else if(k === 'loop'){ if(ps.B === null) ps.msg = 'Set A and B first.'; else { ps.loop = !ps.loop; if(ps.loop && yt) try{ yt.seekTo(ps.A, true); }catch(err){} } }
+  else if(k === 'clear'){ ps.A = ps.B = null; ps.loop = false; }
   else if(k === 'seek'){ const r = c.getBoundingClientRect(), d = dur(); if(d && yt) try{ yt.seekTo(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * d, true); }catch(err){} return; }
   drawCtl();
 }
@@ -479,9 +494,15 @@ function card(g){
   let player = '';
   if(v){
     const pills = v.you
-      ? (v.you.length ? `<span class="pill">You play: ${esc(v.you.join(' + '))}</span><span class="pill2">On the track: ${esc(v.on.join(', '))}</span>` : `<span class="pill2">On the track: ${esc(v.on.join(', '))}</span>`)
-      : '<span class="pill">Full piece</span><span class="pill2">Every part</span>';
-    player = `<div class="player"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0&playsinline=1&autoplay=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(g.composer + ' ' + g.piece + ': ' + v.label)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><div class="now">${pills}<a class="yt" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">Open on YouTube</a></div><div class="pctl" id="pctl"></div>`;
+      ? (v.you.length ? `You play <b>${esc(partsText(v.you))}</b> · with ${esc(v.on.join(', ').toLowerCase())}` : `On the track: ${esc(v.on.join(', '))}`)
+      : '<b>Full piece</b> · every part';
+    player = `<div class="player"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0&playsinline=1&autoplay=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(g.composer + ' ' + g.piece + ': ' + v.label)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><div class="now1"><span>${pills}</span><a class="yt" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">YouTube ↗</a></div><div class="pctl" id="pctl"></div>`;
+  }
+  if(v){
+    const chip = (x, text, cls) => `<button type="button" class="chip${cls}" data-k="${esc(g.key)}" data-id="${x.id}" aria-pressed="${on(x)}">${esc(text)}</button>`;
+    const ord = x => { const i = g.parts.indexOf(x.you[0]); return i < 0 ? 99 : i; };
+    const strip = (full ? chip(full, 'Full piece', ' full') : '') + [...pas].sort((a, b) => (a.you.length > 1) - (b.you.length > 1) || ord(a) - ord(b)).map(x => chip(x, x.you.length ? partsText(x.you) : x.label, '')).join('');
+    return `<article class="piece open"><h3 class="pt">${esc(g.piece)}</h3>${g.parts.length && !g.parts.includes('Solo') ? `<div class="pm">${esc(g.parts.join(', '))}</div>` : ''}${player}<div class="strip" aria-label="Switch part">${strip}</div><p class="strip-cap">Tap another part to switch at the same moment. Tap the playing one to stop.</p></article>`;
   }
   return `<article class="piece${isOpen ? ' open' : ''}"><h3 class="pt">${esc(g.piece)}</h3>${g.parts.length && !g.parts.includes('Solo') ? `<div class="pm">${esc(g.parts.join(', '))}</div>` : ''}${player}<div class="vrow${row.split('<button').length - 1 === 1 ? ' one' : ''}">${row}</div>${tray}</article>`;
 }
