@@ -148,6 +148,20 @@ h1{font:600 1.8rem/1.15 Spectral,Georgia,serif;margin:1rem 0 .15rem}
 .pill2{border-radius:999px;padding:.25rem .65rem;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
 .now .yt{margin:0 0 0 auto}
 @media (prefers-color-scheme:dark){.vb[aria-pressed="true"],.tt[aria-pressed="true"],.pill{background:#F4EBD9;border-color:#F4EBD9;color:#12182B}.tt[aria-pressed="true"] svg{color:#12182B}}
+
+/* Filters */
+.fbar{display:flex;align-items:center;gap:.6rem;margin:.6rem 0 .2rem}
+.fbtn{display:inline-flex;align-items:center;gap:.4rem;min-height:40px;padding:.3rem .9rem;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:.86rem;font-weight:600;cursor:pointer}
+.fbtn svg{width:16px;height:16px}
+.fbtn[aria-expanded="true"]{border-color:var(--brass);background:var(--brass-soft);color:var(--brass-ink)}
+.fbtn b{min-width:20px;height:20px;border-radius:999px;background:var(--navy);color:#F4EBD9;font-size:.72rem;display:grid;place-items:center;padding:0 .3rem}
+.fres{font-size:.82rem;color:var(--muted)}
+.fclr{margin-left:auto;border:0;background:none;color:var(--brass);font:inherit;font-size:.84rem;font-weight:600;cursor:pointer;min-height:40px;padding:0 .3rem}
+.fpanel[hidden],.fbtn b[hidden],.fclr[hidden]{display:none}
+.fpanel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;background:var(--brass-soft);border:1px solid var(--brass);border-radius:12px;padding:.7rem;margin:.2rem 0 .4rem}
+.fsel{display:flex;flex-direction:column;gap:.25rem;font-size:.75rem;font-weight:600;color:var(--brass-ink)}
+.fsel select{font:inherit;font-size:.92rem;font-weight:500;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 .6rem;background:var(--surface);color:var(--ink);width:100%}
+@media (prefers-color-scheme:dark){.fbtn b{background:#F4EBD9;color:#12182B}}
 </style>
 </head>
 <body>
@@ -160,7 +174,11 @@ h1{font:600 1.8rem/1.15 Spectral,Georgia,serif;margin:1rem 0 .15rem}
     <a class="sub" href="https://www.youtube.com/@nusical-music?sub_confirmation=1" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9v6l5-3z" fill="#E1251B"/></svg>Subscribe</a></div>
   <p class="lead">Every practice track on the channel, by composer and piece. Pick the part you want to play and it plays right here.</p>
   <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="q" placeholder="Search composer or piece" aria-label="Search composer or piece" autocomplete="off"></label>
-  <nav class="jump" id="jump" aria-label="Composers"></nav>
+  <div class="fbar"><button type="button" class="fbtn" id="fbtn" aria-expanded="false" aria-controls="fpanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Filters</span><b id="fcount" hidden></b></button><span class="fres" id="fres"></span><button type="button" class="fclr" id="fclr" hidden>Clear</button></div>
+  <div class="fpanel" id="fpanel" hidden>
+    <label class="fsel"><span>I play</span><select id="fInst"><option value="">Any instrument</option></select></label>
+    <label class="fsel"><span>Ensemble</span><select id="fEns"><option value="">Any size</option></select></label>
+  </div>
   <div id="msg"></div>
   <div id="list"></div>
   <aside class="adbox" id="ad" aria-label="Advertisement">
@@ -313,15 +331,45 @@ function build(data){
     g.versions.push(...[...byLabel.values()].sort((a, b) => a.you.length - b.you.length || a.label.localeCompare(b.label, undefined, {numeric:true})));
   }
   pieces.sort((a, b) => a.composer.localeCompare(b.composer) || a.piece.localeCompare(b.piece, undefined, {numeric:true}));
+  fillFilters();
   render();
 }
 
+// "Flute 1 + Flute 2" → "Flutes 1 + 2"
+function partsText(ps){
+  const b = ps.map(p => p.replace(/\s+\d+$/, ''));
+  if(ps.length > 1 && b.every(x => x === b[0]) && ps.every(p => /\d$/.test(p))) return b[0] + 's ' + ps.map(p => p.match(/\d+$/)[0]).join(' + ');
+  return ps.join(' + ');
+}
+/* ---------- filters ---------- */
+const ACC = /^(piano|organ|harpsichord|orchestra|strings|continuo|guitar|harp)$/i;
+const baseInst = p => cap(p.replace(/\s+\d+$/, '').toLowerCase());
+const ENS = [['solo','Solo with accompaniment'],['duet','Duet'],['trio','Trio'],['quartet','Quartet'],['quintet','Quintet or more']];
+function ensOf(g){
+  const n = g.parts.length;
+  if(n === 2 && g.parts.some(p => ACC.test(baseInst(p)))) return 'solo';
+  return n <= 1 ? 'solo' : n === 2 ? 'duet' : n === 3 ? 'trio' : n === 4 ? 'quartet' : 'quintet';
+}
+function fillFilters(){
+  const keep = (id, opts, first) => { const el = $(id), v = el.value || (() => { try{ return localStorage.getItem('trk_' + id) || ''; }catch(e){ return ''; } })();
+    el.innerHTML = `<option value="">${first}</option>` + opts.map(([k, t]) => `<option value="${esc(k)}">${esc(t)}</option>`).join('');
+    el.value = opts.some(([k]) => k === v) ? v : ''; };
+  const insts = [...new Set(pieces.flatMap(g => g.parts.filter(p => p !== 'Solo').map(baseInst)))].sort();
+  keep('fInst', insts.map(i => [i, i]), 'Any instrument');
+  const used = new Set(pieces.map(ensOf));
+  keep('fEns', ENS.filter(([k]) => used.has(k)), 'Any size');
+}
+function onFilter(){ for(const id of ['fInst','fEns']) try{ localStorage.setItem('trk_' + id, $(id).value); }catch(e){} render(); }
 /* ---------- page ---------- */
 function render(){
   const words = norm($('q').value).split(' ').filter(Boolean);
-  const shown = pieces.filter(g => { const hay = norm(g.composer + ' ' + g.piece + ' ' + g.parts.join(' ')); return words.every(w => hay.includes(w)); });
+  const fi = $('fInst').value, fe = $('fEns').value;
+  const shown = pieces.filter(g => { const hay = norm(g.composer + ' ' + g.piece + ' ' + g.parts.join(' ')); return words.every(w => hay.includes(w))
+    && (!fi || g.parts.some(p => baseInst(p) === fi)) && (!fe || ensOf(g) === fe); });
   const comps = [...new Set(shown.map(g => g.composer))];
-  $('jump').innerHTML = comps.length > 1 ? comps.map(c => `<a href="#c-${norm(c).replace(/ /g, '-')}">${esc(c)}</a>`).join('') : '';
+  const nf = (fi ? 1 : 0) + (fe ? 1 : 0);
+  $('fcount').hidden = !nf; $('fcount').textContent = nf; $('fclr').hidden = !nf;
+  $('fres').textContent = pieces.length && (nf || words.length) ? `${shown.length} piece${shown.length === 1 ? '' : 's'}` : '';
   if(!shown.length && pieces.length) $('msg').innerHTML = '<p class="msg">No tracks match your search.</p>';
   else if(pieces.length) $('msg').innerHTML = '';
   // keep a playing video playing while the list redraws (e.g. typing in search)
@@ -344,7 +392,9 @@ function card(g){
   const isOpen = open && open.key === g.key, v = isOpen && g.versions.find(x => x.id === open.id);
   const on = x => isOpen && x.id === open.id;
   const vbtn = (x, text, cls) => `<button type="button" class="${cls}" data-k="${esc(g.key)}" data-id="${x.id}" aria-pressed="${on(x)}">${on(x) ? ICON_ON : PLAY}<span>${esc(text)}</span></button>`;
-  const full = g.versions.find(x => !x.pa), pas = g.versions.filter(x => x.pa);
+  const fi = $('fInst').value, full = g.versions.find(x => !x.pa);
+  let pas = g.versions.filter(x => x.pa);
+  if(fi){ const mine = pas.filter(x => x.you.some(p => baseInst(p) === fi)); if(mine.length) pas = mine; }
   const trayOpen = pas.length > 1 && (trays.has(g.key) || (v && v.pa));
   let row = full ? vbtn(full, 'Full piece', 'vb full') : '';
   if(pas.length === 1) row += vbtn(pas[0], pas[0].label, 'vb');
@@ -355,7 +405,7 @@ function card(g){
     const ord = x => { const i = g.parts.indexOf(x.you[0]); return i < 0 ? 99 : i; };
     for(const x of [...pas].sort((a, b) => ord(a) - ord(b))){ const n = x.you.length; if(!groups.has(n)) groups.set(n, []); groups.get(n).push(x); }
     const head = n => n === 0 ? 'Play along' : n === 1 ? 'You play one part' : n === 2 ? 'You play two parts' : `You play ${n} parts`;
-    tray = `<div class="tray">${[...groups].map(([n, xs]) => `<p class="tl">${head(n)}</p><div class="tg">${xs.map(x => vbtn(x, x.you.length ? x.you.join(' + ') : x.label, 'tt')).join('')}</div>`).join('')}</div>`;
+    tray = `<div class="tray">${[...groups].map(([n, xs]) => `<p class="tl">${head(n)}</p><div class="tg">${xs.map(x => vbtn(x, x.you.length ? partsText(x.you) : x.label, 'tt')).join('')}</div>`).join('')}</div>`;
   }
   let player = '';
   if(v){
@@ -369,8 +419,8 @@ function card(g){
 const onPick = e => {
   const t = e.target.closest('button[data-tog]');
   if(t){ const k = t.dataset.tog, isOpen = t.getAttribute('aria-expanded') === 'true';
-    if(isOpen){ trays.delete(k); if(open && open.key === k){ const g = pieces.find(x => x.key === k), v = g && g.versions.find(x => x.id === open.id); if(v && v.pa) open = null; } }
-    else trays.add(k);
+    if(isOpen){ trays.delete(k); trays.add('x' + k); if(open && open.key === k){ const g = pieces.find(x => x.key === k), v = g && g.versions.find(x => x.id === open.id); if(v && v.pa) open = null; } }
+    else { trays.add(k); trays.delete('x' + k); }
     render(); return; }
   const b = e.target.closest('button[data-id]'); if(!b) return;
   const g = pieces.find(x => x.key === b.dataset.k), v = g.versions.find(x => x.id === b.dataset.id);
@@ -384,6 +434,9 @@ const onPick = e => {
 $('list').addEventListener('click', onPick); $('list2').addEventListener('click', onPick);
 let t = 0;
 $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 150); });
+$('fInst').addEventListener('change', onFilter); $('fEns').addEventListener('change', onFilter);
+$('fbtn').addEventListener('click', () => { const o = $('fpanel').hidden; $('fpanel').hidden = !o; $('fbtn').setAttribute('aria-expanded', o); });
+$('fclr').addEventListener('click', () => { $('fInst').value = ''; $('fEns').value = ''; onFilter(); });
 load();
 // one banner, filled once when the page opens
 try{ (window.adsbygoogle = window.adsbygoogle || []).push({}); }catch(e){ console.warn('AdSense:', e); }
