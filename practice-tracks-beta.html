@@ -183,6 +183,10 @@ h1{font:600 1.8rem/1.15 Spectral,Georgia,serif;margin:1rem 0 .15rem}
 .pc-g{display:grid;gap:.3rem}.pc-g4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .pc-k{min-height:34px;min-width:0;padding:0;border-radius:9px;border:1px solid color-mix(in srgb,var(--brass) 45%,transparent);background:var(--surface);color:var(--ink);font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
 .pc-k[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#F4EBD9}
+.pc-tr{grid-template-columns:1fr 1fr 1.6fr 1fr}
+.pc-k svg{width:15px;height:15px;fill:currentColor;vertical-align:-2px}
+.pc-k span{font-size:.74rem;margin:0 .15rem}
+.pc-pp{background:var(--navy);border-color:var(--navy);color:#F4EBD9}
 .pc-ind{padding-left:3.9rem}
 .pc-k.lock{opacity:.55;cursor:default}
 .pc-hint{font-size:.78rem;color:var(--muted);margin:.45rem 0 0;min-height:1.1em}
@@ -191,7 +195,7 @@ h1{font:600 1.8rem/1.15 Spectral,Georgia,serif;margin:1rem 0 .15rem}
 .chip.full{background:var(--surface);color:var(--ink);border-color:var(--line)}
 .chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#F4EBD9}
 .strip-cap{font-size:.74rem;color:var(--muted);margin:.3rem 0 0}
-@media (prefers-color-scheme:dark){.pc-s[aria-pressed="true"],.pc-k[aria-pressed="true"],.chip[aria-pressed="true"]{background:#F4EBD9;border-color:#F4EBD9;color:#12182B}.pc-head{background:#F4EBD9}}
+@media (prefers-color-scheme:dark){.pc-pp,.pc-s[aria-pressed="true"],.pc-k[aria-pressed="true"],.chip[aria-pressed="true"]{background:#F4EBD9;border-color:#F4EBD9;color:#12182B}.pc-head{background:#F4EBD9}}
 </style>
 </head>
 <body>
@@ -441,8 +445,8 @@ function hookPlayer(){
     if(ytFor !== box) return;
     const p = new YT.Player(box.querySelector('.ytp'), {
       videoId: box.dataset.vid, host: 'https://www.youtube-nocookie.com',
-      playerVars: {rel:0, playsinline:1, autoplay:1, origin:location.origin, start: at ? Math.floor(at) : 0},
-      events: {onReady: () => {
+      playerVars: {rel:0, playsinline:1, autoplay:1, controls:0, modestbranding:1, origin:location.origin, start: at ? Math.floor(at) : 0},
+      events: {onStateChange: e => { if(ytFor === box) setPP(e.data === 1 || e.data === 3); }, onReady: () => {
         if(ytFor !== box) return; yt = p;
         try{ const f = p.getIframe(); f.title = box.dataset.title; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; }catch(e){}
         if(ps.rate !== 1) try{ p.setPlaybackRate(ps.rate); }catch(e){}
@@ -457,14 +461,24 @@ function hookPlayer(){
 }
 const cur = () => { try{ return yt ? yt.getCurrentTime() || 0 : 0; }catch(e){ return 0; } };
 const dur = () => { try{ return yt ? yt.getDuration() || 0 : 0; }catch(e){ return 0; } };
+const IC = {
+  start:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h2.6v14H5zM20 5L9 12l11 7z"/></svg>',
+  back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6L4 12l7 6zM20 6l-7 6 7 6z"/></svg>',
+  fwd:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 6l7 6-7 6zM4 6l7 6-7 6z"/></svg>',
+  play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l14 8-14 8z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'};
+let ppOn = true;
+function setPP(on){ ppOn = on; const b = $('pcPP'); if(b){ b.innerHTML = on ? IC.pause : IC.play; b.setAttribute('aria-label', on ? 'Pause' : 'Play'); } }
 function drawCtl(){
   const el = $('pctl'); if(!el) return;
   const hasA = ps.A !== null, hasB = ps.B !== null;
   const cap = ps.msg || (ps.loop ? `Looping ${mmss(ps.A)} to ${mmss(ps.B)}` : hasB ? `Loop ${mmss(ps.A)} to ${mmss(ps.B)} is off` : hasA ? `Start ${mmss(ps.A)}. Tap B at the end.` : 'Tap A at the start of a passage, B at its end.');
   el.innerHTML = `<div class="pc-bar" data-ctl="seek"><div class="pc-zone" id="pcZone"></div><span class="pc-mk" id="pcA">A</span><span class="pc-mk" id="pcB">B</span><div class="pc-head" id="pcHead"></div></div><div class="pc-time"><span id="pcCur">0:00</span><span id="pcDur"></span></div>
+  <div class="pc-row"><span class="pc-lb">Play</span><div class="pc-g pc-tr"><button type="button" class="pc-k" data-ctl="start" aria-label="${ps.B !== null ? 'Back to A' : 'Back to the start'}">${IC.start}</button><button type="button" class="pc-k" data-ctl="back" aria-label="Back 5 seconds">${IC.back}<span>5s</span></button><button type="button" class="pc-k pc-pp" data-ctl="pp" id="pcPP" aria-label="Pause">${IC.pause}</button><button type="button" class="pc-k" data-ctl="fwd" aria-label="Forward 5 seconds"><span>5s</span>${IC.fwd}</button></div></div>
   <div class="pc-row"><span class="pc-lb">Speed</span><div class="pc-seg" role="group" aria-label="Speed">${RATES.map(r => `<button type="button" class="pc-s" data-ctl="rate" data-v="${r}" aria-pressed="${ps.rate === r}">${r}×</button>`).join('')}</div></div>
   <div class="pc-row"><span class="pc-lb">Loop</span><div class="pc-g pc-g4"><button type="button" class="pc-k${hasB ? ' lock' : ''}" data-ctl="a" aria-pressed="${hasA}" aria-disabled="${hasB}">A</button><button type="button" class="pc-k${hasB ? ' lock' : ''}" data-ctl="b" aria-pressed="${hasB}" aria-disabled="${hasB}">B</button><button type="button" class="pc-k" data-ctl="loop" aria-pressed="${ps.loop}">Loop</button><button type="button" class="pc-k" data-ctl="clear" aria-label="Clear loop">×</button></div></div>
   <p class="pc-hint pc-ind">${esc(cap)}</p>`;
+  setPP(ppOn);
   tickCtl();
 }
 function tickCtl(){
@@ -487,6 +501,8 @@ function ctlClick(c, e){
   else if(k === 'b'){ const t = cur(); if(!yt) ps.msg = 'Wait for the track to start.'; else if(ps.A === null) ps.msg = 'Tap A first.'; else if(t <= ps.A + 0.5) ps.msg = 'B must come after A.'; else { ps.B = t; ps.loop = true; if(yt) try{ yt.seekTo(ps.A, true); yt.playVideo(); }catch(err){} } }
   else if(k === 'loop'){ if(ps.B === null) ps.msg = 'Set A and B first.'; else { ps.loop = !ps.loop; if(ps.loop && yt) try{ yt.seekTo(ps.A, true); }catch(err){} } }
   else if(k === 'clear'){ ps.A = ps.B = null; ps.loop = false; }
+  else if(k === 'pp'){ if(yt) try{ yt.getPlayerState() === 1 ? yt.pauseVideo() : yt.playVideo(); }catch(err){} return; }
+  else if(k === 'back' || k === 'fwd' || k === 'start'){ if(yt) try{ const t = cur(), d = dur(); yt.seekTo(k === 'start' ? (ps.B !== null ? ps.A : 0) : Math.max(0, Math.min(d - 1, t + (k === 'back' ? -5 : 5))), true); }catch(err){} tickCtl(); return; }
   else if(k === 'seek'){ const r = c.getBoundingClientRect(), d = dur(); if(d && yt) try{ yt.seekTo(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * d, true); }catch(err){} return; }
   drawCtl();
 }
