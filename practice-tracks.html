@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Recordings · Nusical</title>
-<meta name="description" content="Play-along recordings from Nusical, by composer and piece: full pieces and accompaniment tracks for each part.">
+<title>Practice tracks · Nusical</title>
+<meta name="description" content="Practice tracks from Nusical, by composer and piece: full pieces and accompaniment tracks for each part.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
@@ -20,12 +20,12 @@
 /* Same look as the Nusical app; one page listing the channel's recordings by composer, then piece. */
 :root{
   --bg:#EEF1F4; --surface:#FFFFFF; --ink:#1C2333; --muted:#5A6475;
-  --line:#C9D0DA; --brass:#9A6E1C; --brass-soft:#F3E7CC; --navy:#12182B; --gold:#E8B75C;
+  --line:#C9D0DA; --brass:#9A6E1C; --brass-soft:#F3E7CC; --brass-ink:#7E5A14; --navy:#12182B; --gold:#E8B75C;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
   :root{ --bg:#151A24; --surface:#1E2533; --ink:#E6E9EF; --muted:#9AA3B5;
-    --line:#333C4D; --brass:#D9A84A; --brass-soft:#3A3222; color-scheme:dark; }
+    --line:#333C4D; --brass:#D9A84A; --brass-soft:#3A3222; --brass-ink:#E0B460; color-scheme:dark; }
 }
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -83,17 +83,39 @@ h1{font:600 1.8rem/1.15 Spectral,Georgia,serif;margin:1rem 0 .15rem}
   .tabs{position:sticky;max-width:720px;margin:0 auto;border:1px solid var(--line);border-radius:14px 14px 0 0}
   .tabs a{font-size:.72rem}
 }
+
+/* UI review: calmer Subscribe, one icon colour, comfortable tap sizes */
+.sub{background:transparent;color:#E1251B;border:1.5px solid #E1251B;box-shadow:none;font-size:.82rem;padding:.3rem .8rem .3rem .6rem;min-height:40px}
+.sub:hover{background:#FDECEA}
+.sub svg rect{fill:#E1251B} .sub svg path{fill:#fff}
+.vers button{min-height:44px}
+.vers button svg{fill:currentColor}
+.jump a{min-height:38px;display:inline-flex;align-items:center}
+.tabs a{font-size:.7rem}
+/* Tab bar on phones: equal widths, thin dividers, short labels, gold underline on the current tool */
+@media (max-width:520px){
+  .tabs{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:0;overflow:visible;padding:5px 3px calc(5px + env(safe-area-inset-bottom,0px))}
+  .tabs a{min-width:0;min-height:50px;padding:.35rem 0 .3rem;flex-direction:column;justify-content:center;gap:.15rem;border-left:1px solid var(--line);border-radius:0;background:transparent}
+  .tabs a:first-child{border-left:0}
+  .tabs a span{font-size:9.2px;font-weight:600;letter-spacing:-.02em;line-height:1;white-space:nowrap}
+  .tabs a span[data-s]{font-size:0}
+  .tabs a span[data-s]::after{content:attr(data-s);font-size:9.2px}
+  .tabs svg{width:23px;height:23px;stroke-width:1.7}
+  .tabs a[aria-current="page"]{background:transparent;box-shadow:inset 0 -3px 0 var(--brass)}
+  .tabs a[aria-current="page"] svg{stroke:var(--brass)}
+  .tabs a[aria-current="page"] span{color:var(--brass-ink)}
+}
 </style>
 </head>
 <body>
 <main>
   <div class="appbar">
-    <a class="brand" href="index.html#notes" aria-label="Nusical home"><svg viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="265" fill="#E8B75C"/><g fill="#12182B"><rect x="204" y="530" width="124" height="308" rx="62"/><rect x="409" y="348" width="124" height="490" rx="62"/><rect x="614" y="162" width="124" height="676" rx="62"/><circle cx="810" cy="195" r="93"/></g></svg>Nusical</a>
-    <a class="back" href="index.html#notes">← Back to app</a>
+    <a class="brand" href="index.html#home" aria-label="Nusical home"><svg viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="265" fill="#E8B75C"/><g fill="#12182B"><rect x="204" y="530" width="124" height="308" rx="62"/><rect x="409" y="348" width="124" height="490" rx="62"/><rect x="614" y="162" width="124" height="676" rx="62"/><circle cx="810" cy="195" r="93"/></g></svg>Nusical</a>
+    <a class="back" href="index.html#home">← Home</a>
   </div>
-  <div class="titlerow"><h1>Recordings</h1>
+  <div class="titlerow"><h1>Practice tracks</h1>
     <a class="sub" href="https://www.youtube.com/@nusical-music?sub_confirmation=1" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9v6l5-3z" fill="#E1251B"/></svg>Subscribe</a></div>
-  <p class="lead">Every play-along on the channel, by composer and piece. Pick the part you want to play and it plays right here.</p>
+  <p class="lead">Every practice track on the channel, by composer and piece. Pick the part you want to play and it plays right here.</p>
   <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="q" placeholder="Search composer or piece" aria-label="Search composer or piece" autocomplete="off"></label>
   <nav class="jump" id="jump" aria-label="Composers"></nav>
   <div id="msg"></div>
@@ -103,19 +125,19 @@ h1{font:600 1.8rem/1.15 Spectral,Georgia,serif;margin:1rem 0 .15rem}
     <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4954033461429781" data-ad-slot="6673908806" data-ad-format="auto" data-full-width-responsive="true"></ins>
   </aside>
   <div id="list2"></div>
-  <p class="foot">New recordings appear here automatically when they’re uploaded.<br>
+  <p class="foot">New tracks appear here automatically when they’re uploaded.<br>
     <a href="https://www.youtube.com/@nusical-music?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a> · <a href="privacy.html">Privacy</a></p>
 </main>
     <nav class="tabs" aria-label="Features">
-      <a href="index.html#notes" id="tabNotes"><svg viewBox="0 0 24 24"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg><span>Transpose</span></a>
-      <a href="index.html#chords" id="tabChords"><svg viewBox="0 0 24 24"><ellipse cx="10" cy="18" rx="3" ry="2.2"/><ellipse cx="10" cy="12" rx="3" ry="2.2"/><ellipse cx="10" cy="6" rx="3" ry="2.2"/><path d="M13 18V3"/></svg><span>Chords</span></a>
+      <a href="index.html#notes" id="tabNotes"><svg viewBox="0 0 24 24"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg><span data-s="Transp.">Transpose</span></a>
       <a href="index.html#scales" id="tabScales"><svg viewBox="0 0 24 24"><path d="M3 20h4.5v-4.5H12V11h4.5V6.5H21"/></svg><span>Scales</span></a>
+      <a href="index.html#chords" id="tabChords"><svg viewBox="0 0 24 24"><ellipse cx="10" cy="18" rx="3" ry="2.2"/><ellipse cx="10" cy="12" rx="3" ry="2.2"/><ellipse cx="10" cy="6" rx="3" ry="2.2"/><path d="M13 18V3"/></svg><span>Chords</span></a>
       <a href="index.html#terms" id="tabTerms"><svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 8h6"/></svg><span>Terms</span></a>
-      <a href="index.html#metronome" id="tabMetro"><svg viewBox="0 0 24 24"><path d="M10 3h4l4 18H6zM12 16l6-9M8.5 16h7"/></svg><span>Metronome</span></a>
+      <a href="index.html#metronome" id="tabMetro"><svg viewBox="0 0 24 24"><path d="M10 3h4l4 18H6zM12 16l6-9M8.5 16h7"/></svg><span data-s="Metro">Metronome</span></a>
       <a href="index.html#tuner" id="tabTuner"><svg viewBox="0 0 24 24"><path d="M3.5 17a8.5 8.5 0 0 1 17 0M12 17l4-6.5M6 14l1 .6M18 14l-1 .6M12 8.5V9.7"/></svg><span>Tuner</span></a>
-      <a href="index.html#fingering" id="tabFinger"><svg viewBox="0 0 24 24"><rect x="2" y="9" width="20" height="6" rx="3"/><circle cx="8" cy="12" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="16" cy="12" r="1.1"/></svg><span>Instrument</span></a>
+      <a href="index.html#fingering" id="tabFinger"><svg viewBox="0 0 24 24"><rect x="2" y="9" width="20" height="6" rx="3"/><circle cx="8" cy="12" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="16" cy="12" r="1.1"/></svg><span data-s="Instr.">Instrument</span></a>
       <a href="index.html#quiz" id="tabQuiz"><svg viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-4 4v-4H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M10 8.2a2 2 0 1 1 2.7 1.9c-.5.2-.7.6-.7 1.1v.3M12 13.6v.2"/></svg><span>Quiz</span></a>
-      <a href="recordings.html" id="tabVideos" aria-current="page"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg><span>Videos</span></a>
+      <a href="practice-tracks.html" id="tabVideos" aria-current="page"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg><span>Tracks</span></a>
     </nav>
 
 <script>
@@ -197,7 +219,7 @@ async function load(){
   try{ cache = JSON.parse(localStorage.getItem('recCache') || 'null'); }catch(e){}
   if(cache) build(cache);
   if(cache && Date.now() - cache.at < 10*60e3) return;
-  if(!cache) $('msg').innerHTML = '<p class="msg">Loading recordings…</p>';
+  if(!cache) $('msg').innerHTML = '<p class="msg">Loading practice tracks…</p>';
   try{
     const r = await fetch('/api/videos');
     if(!r.ok) throw new Error('videos ' + r.status);
@@ -207,8 +229,8 @@ async function load(){
     build(data);
   }catch(e){
     $('msg').innerHTML = cache
-      ? '<p class="msg">Couldn’t check for new recordings just now, so this is the list from your last visit.</p>'
-      : '<p class="msg">Recordings can’t load right now. Check your connection, or <a href="https://www.youtube.com/@nusical-music/videos" target="_blank" rel="noopener">see them on YouTube</a>.</p>';
+      ? '<p class="msg">Couldn’t check for new tracks just now, so this is the list from your last visit.</p>'
+      : '<p class="msg">Practice tracks can’t load right now. Check your connection, or <a href="https://www.youtube.com/@nusical-music/videos" target="_blank" rel="noopener">see them on YouTube</a>.</p>';
   }
 }
 function build(data){
@@ -253,7 +275,7 @@ function render(){
   const shown = pieces.filter(g => { const hay = norm(g.composer + ' ' + g.piece + ' ' + g.parts.join(' ')); return words.every(w => hay.includes(w)); });
   const comps = [...new Set(shown.map(g => g.composer))];
   $('jump').innerHTML = comps.length > 1 ? comps.map(c => `<a href="#c-${norm(c).replace(/ /g, '-')}">${esc(c)}</a>`).join('') : '';
-  if(!shown.length && pieces.length) $('msg').innerHTML = '<p class="msg">No recordings match your search.</p>';
+  if(!shown.length && pieces.length) $('msg').innerHTML = '<p class="msg">No tracks match your search.</p>';
   else if(pieces.length) $('msg').innerHTML = '';
   // keep a playing video playing while the list redraws (e.g. typing in search)
   const playing = document.querySelector('.player iframe');

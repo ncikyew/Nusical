@@ -10,7 +10,7 @@
 <style>
 :root{
   --bg:#EEF1F4; --surface:#FFFFFF; --ink:#1C2333; --muted:#5A6475;
-  --line:#C9D0DA; --brass:#9A6E1C; --brass-soft:#F3E7CC; --paper:#FFFFFF;
+  --line:#C9D0DA; --brass:#9A6E1C; --brass-soft:#F3E7CC; --paper:#FFFFFF; --brass-ink:#7E5A14;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
@@ -19,12 +19,12 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#151A24; --surface:#1E2533; --ink:#E6E9EF; --muted:#9AA3B5;
-    --line:#333C4D; --brass:#D9A84A; --brass-soft:#3A3222; color-scheme:dark;
+    --line:#333C4D; --brass:#D9A84A; --brass-soft:#3A3222; --brass-ink:#E0B460; --paper:#DCD8CF; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#151A24; --surface:#1E2533; --ink:#E6E9EF; --muted:#9AA3B5;
-  --line:#333C4D; --brass:#D9A84A; --brass-soft:#3A3222; color-scheme:dark;
+  --line:#333C4D; --brass:#D9A84A; --brass-soft:#3A3222; --brass-ink:#E0B460; --paper:#DCD8CF; color-scheme:dark;
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:inherit}
@@ -70,12 +70,12 @@ h1{font:600 1.8rem/1.1 Spectral,Georgia,serif;margin:0;letter-spacing:-.01em}
 .vrt{font-weight:600;line-height:1.3;font-size:.93rem;margin:0}
 .vrm{font-size:.78rem;color:var(--muted);margin-top:.25rem}
 .vbadge{display:inline-block;font-size:.68rem;font-weight:600;border-radius:999px;padding:0 .5rem;margin-right:.35rem;border:1px solid var(--line);color:var(--muted)}
-.vbadge.pa{background:var(--brass-soft);color:var(--brass);border-color:var(--brass)}
+.vbadge.pa{background:var(--brass-soft);color:var(--brass-ink);border-color:var(--brass)}
 .vacts{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.55rem}
 .vacts button,.vacts a{font-size:.8rem;border-radius:999px;padding:.28rem .8rem;text-decoration:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:inline-flex;align-items:center;gap:.35rem;font-weight:600;cursor:pointer}
 .vacts a.yt{border-color:#E1251B;color:#E1251B}
 .vmsg{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--brass);border-radius:12px;padding:.7rem .9rem;font-size:.9rem;margin:.8rem 0}
-.vmsg a{color:var(--brass)}
+.vmsg a{color:var(--brass-ink)}
 .vmore{display:block;margin:.9rem auto 0}
 .keys{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:.5rem;align-items:center}
 label{display:block;font-weight:600;font-size:.85rem;margin-bottom:.2rem}
@@ -100,7 +100,7 @@ button.primary{background:var(--brass);border-color:var(--brass);color:#fff;font
 .ksig{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.5rem;align-items:end;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.55rem .7rem;margin:0 0 .9rem}
 .ksig label,.ks-lbl{display:block;font-size:.75rem;font-weight:600;color:var(--muted);margin:0 0 .2rem}
 .ksig select{width:100%}
-.ks-arrow{font-size:1.3rem;color:var(--brass);padding-bottom:.45rem}
+.ks-arrow{font-size:1.3rem;color:var(--brass-ink);padding-bottom:.45rem}
 .ksig .sig-out{display:flex;flex-direction:column;justify-content:center;min-height:2.6rem;font:600 1.2rem/1.15 Spectral,Georgia,serif}
 .ksig .sig-out small{margin:0;font-size:.78rem}
 .padhd{display:flex;justify-content:space-between;align-items:center;margin:.6rem 0 0}
@@ -168,13 +168,13 @@ button.primary{background:var(--brass);border-color:var(--brass);color:#fff;font
 .chord-sub{color:var(--muted);font-size:.85rem;margin:0}
 .tones{display:flex;flex-wrap:wrap;gap:.4rem 1.3rem;margin:.5rem 0 .6rem}
 .tone{text-align:center}
-.tone .n{font:600 1.8rem/1.1 Spectral,Georgia,serif;color:var(--brass)}
+.tone .n{font:600 1.8rem/1.1 Spectral,Georgia,serif;color:var(--brass-ink)}
 .tone .d{font-size:.78rem;color:var(--muted)}
 .scale{border-top:1px solid var(--line);padding:.5rem 0}
 .scale h3{font:600 .92rem Figtree,sans-serif;margin:0}
 .scale .ns{font:600 1.15rem Spectral,Georgia,serif}
 .scale .ns span{margin-right:.55rem}
-.scale .ns span.ct{color:var(--brass);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.scale .ns span.ct{color:var(--brass-ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .scale p{margin:.05rem 0 0;font-size:.82rem;color:var(--muted)}
 .legend{font-size:.8rem;color:var(--muted);margin:.2rem 0 .3rem}
 /* quiz */
@@ -198,7 +198,7 @@ button.primary{background:var(--brass);border-color:var(--brass);color:#fff;font
 .qtop button{font-size:.8rem;padding:.25rem .7rem}
 .qbar{height:5px;border-radius:3px;background:var(--line);margin:.5rem 0 .2rem;overflow:hidden}
 .qbar i{display:block;height:100%;background:var(--brass);transition:width .3s}
-.qcat{font-size:.75rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--brass);margin:.8rem 0 .2rem}
+.qcat{font-size:.75rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--brass-ink);margin:.8rem 0 .2rem}
 .qq{font:600 1.3rem/1.3 Spectral,Georgia,serif;margin:0 0 .6rem}
 .qfig{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:.4rem;margin:.2rem 0 .7rem;display:flex;justify-content:center}
 .qstaff{width:100%;height:auto;display:block}
@@ -271,7 +271,7 @@ button.primary{background:var(--brass);border-color:var(--brass);color:#fff;font
 .sdesc .sd-steps{font-size:.82rem;color:var(--muted);margin-top:.35rem}
 /* about: what's new and version history */
 .whatsnew{background:var(--brass-soft);border:1px solid var(--brass);border-radius:14px;padding:.8rem 1rem;margin:0 0 1.1rem}
-.whatsnew .wn-badge{display:inline-flex;align-items:center;gap:.35rem;font-size:.78rem;font-weight:600;color:var(--brass);margin:0 0 .3rem}
+.whatsnew .wn-badge{display:inline-flex;align-items:center;gap:.35rem;font-size:.78rem;font-weight:600;color:var(--brass-ink);margin:0 0 .3rem}
 .whatsnew .wn-badge svg{width:.95rem;height:.95rem;fill:none;stroke:currentColor;stroke-width:2}
 .whatsnew h2{font:600 1.2rem Spectral,Georgia,serif;margin:0 0 .25rem}
 .whatsnew p{margin:0 0 .6rem;font-size:.95rem;line-height:1.5}
@@ -311,7 +311,7 @@ button.tone.on{background:var(--brass-soft)}
 .scale .shead{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .scale .pl{padding:.15rem .6rem;font-size:.78rem}
 .scale .ns button{background:none;border:0;padding:0 .1rem;margin-right:.45rem;border-radius:4px;font:inherit;color:inherit;cursor:pointer}
-.scale .ns button.ct{color:var(--brass);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.scale .ns button.ct{color:var(--brass-ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .scale .ns button.on{background:var(--brass-soft)}
 .listen button,.scale .pl{transition:background-color .15s,border-color .15s,color .15s,transform .1s}
 .listen button:active,.scale .pl:active,button.tone:active,.scale .ns button:active{transform:scale(.94)}
@@ -324,7 +324,7 @@ button.tone.on .n,.scale .ns button.on{animation:npop .35s ease-out}
 @keyframes npop{0%{transform:scale(1)}40%{transform:scale(1.2)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.eq i,button.tone.on .n,.scale .ns button.on{animation:none}.eq i{height:70%}}
 .notation g.note{cursor:pointer}
-.notation g.note.on{color:var(--brass);fill:var(--brass)}
+.notation g.note.on{color:var(--brass-ink);fill:var(--brass)}
 /* scales view */
 .scale-pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5rem}
 .notation{background:var(--paper);border:1px solid var(--line);border-radius:6px;margin:.8rem 0 .5rem;min-height:5rem;overflow:hidden}
@@ -335,7 +335,7 @@ button.tone.on .n,.scale .ns button.on{animation:npop .35s ease-out}
 .bpm-row{display:flex;align-items:center;justify-content:center;gap:1rem;margin-top:.4rem}
 .bpm-wrap{text-align:center;min-width:9rem}
 .bpm{font:600 4.2rem/1 Spectral,Georgia,serif;font-variant-numeric:tabular-nums}
-.bpm-name{color:var(--brass);font:600 1.05rem Spectral,Georgia,serif;min-height:1.4em}
+.bpm-name{color:var(--brass-ink);font:600 1.05rem Spectral,Georgia,serif;min-height:1.4em}
 .bpm-step{width:3rem;height:3rem;border-radius:50%;font-size:1.5rem;padding:0;line-height:1}
 input[type=range]{width:100%;accent-color:var(--brass);margin:.8rem 0}
 .metro-opts{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
@@ -402,6 +402,28 @@ input[type=range]{width:100%;accent-color:var(--brass);margin:.8rem 0}
 .about-link[aria-current="page"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .about-link[aria-current="page"] svg{stroke:var(--bg)}
 body{transition:background .3s}
+/* Home: tiles with the tool's icon engraved into a light panel; no tab bar here */
+:root{--tile:#F8F9FB;--tile-line:#DCE1E7;--engrave:#A9802F;--engrave-hi:rgba(255,255,255,.95)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--tile:#1E2533;--tile-line:#333C4D;--engrave:#D9A84A;--engrave-hi:rgba(255,255,255,.06)} }
+:root[data-theme="dark"]{--tile:#1E2533;--tile-line:#333C4D;--engrave:#D9A84A;--engrave-hi:rgba(255,255,255,.06)}
+body.home .tabs, body.home .title-row, body.home .tagline{display:none}
+body.home main{padding-bottom:1.5rem}
+.home-hello{font:600 1.6rem/1.15 Spectral,Georgia,serif;margin:.3rem 0 .9rem}
+.home-cont{display:flex;align-items:center;gap:.7rem;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:.7rem .85rem;text-decoration:none;color:var(--ink);margin-bottom:.9rem}
+.home-cont .ci{width:36px;height:36px;border-radius:10px;background:var(--brass-soft);display:grid;place-items:center;flex:none}
+.home-cont .ci svg{width:21px;height:21px;fill:none;stroke:var(--brass);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.home-cont b{display:block;font-size:.95rem}.home-cont small{color:var(--muted);font-size:.8rem}
+.home-cont .go{margin-left:auto;color:var(--brass-ink);font-weight:700}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.htile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55rem;min-height:150px;border-radius:18px;text-decoration:none;color:var(--ink);
+  background:var(--tile);border:1px solid var(--tile-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 2px rgba(0,0,0,.04);-webkit-tap-highlight-color:transparent;transition:transform .12s,border-color .2s}
+.htile:active{transform:scale(.97)}
+.htile:hover{border-color:var(--brass)}
+.htile b{font-size:.98rem;font-weight:700;letter-spacing:.01em}
+.htile.wide{grid-column:1 / -1;min-height:120px;flex-direction:row;gap:1rem}
+.eng{width:64px;height:64px;fill:none;stroke-width:.8;stroke-linecap:round;stroke-linejoin:round}
+.eng .hi{stroke:var(--engrave-hi)} .eng .cut{stroke:var(--engrave);stroke-opacity:.9}
+@media (min-width:700px){ .home-grid{grid-template-columns:repeat(3,1fr)} .htile.wide{grid-column:auto;flex-direction:column;min-height:150px;gap:.55rem} }
 body.about-open{background:color-mix(in srgb, var(--bg) 65%, var(--brass-soft))}
 .about-lead{font:400 1.2rem/1.45 Spectral,Georgia,serif;margin:.2rem 0 1rem}
 .feat{display:grid;grid-template-columns:2rem 1fr;gap:.15rem .6rem;align-items:start;margin:0 0 1rem;padding:0;list-style:none}
@@ -419,7 +441,7 @@ body.about-open{background:color-mix(in srgb, var(--bg) 65%, var(--brass-soft))}
 .pay code{font:600 1rem Figtree,sans-serif;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.45rem .7rem;user-select:all}
 .link-row{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}
 .link-chip{display:inline-flex;align-items:center;gap:.3rem;border:1px solid var(--line);border-radius:999px;padding:.4rem .8rem;color:var(--ink);text-decoration:none;font-size:.9rem;background:var(--bg)}
-.link-chip::after{content:"↗";color:var(--brass);font-size:.8rem}
+.link-chip::after{content:"↗";color:var(--brass-ink);font-size:.8rem}
 .link-chip:hover{border-color:var(--brass);background:var(--brass-soft)}
 /* fingering charts */
 .tpc-cats{display:flex;flex-wrap:wrap;gap:.35rem;margin:.8rem 0 .5rem}
@@ -430,10 +452,10 @@ body.about-open{background:color-mix(in srgb, var(--bg) 65%, var(--brass-soft))}
 .tpc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.5rem}
 .tpc{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--brass);border-radius:10px;padding:.55rem .75rem}
 .tpc p{margin:0}
-.tpc-cat{font-size:.72rem;font-weight:600;color:var(--brass);text-transform:uppercase;letter-spacing:.04em}
+.tpc-cat{font-size:.72rem;font-weight:600;color:var(--brass-ink);text-transform:uppercase;letter-spacing:.04em}
 .tpc-t{font-weight:600;margin:.15rem 0 .2rem!important;line-height:1.4}
 .tpc-w{font-size:.87rem;color:var(--muted);line-height:1.45}
-.tpc-w a{white-space:nowrap;color:var(--brass)}
+.tpc-w a{white-space:nowrap;color:var(--brass-ink)}
 .tpc-t{font-size:.97rem}
 .fchart .map{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.7rem .8rem .6rem;margin-top:.8rem}
 .fchart .map > svg{display:block;width:100%;max-width:640px;height:auto;margin:0 auto}
@@ -459,9 +481,9 @@ body.about-open{background:color-mix(in srgb, var(--bg) 65%, var(--brass-soft))}
 .fchart svg.staff{display:block;height:auto}
 .fchart .tip{margin:.3rem 0 0;font-size:.84rem;color:var(--muted)}
 .fchart .move{margin:.3rem 0 0;font-size:.9rem}
-.fchart .move b{color:var(--brass)}
+.fchart .move b{color:var(--brass-ink)}
 .fchart details{margin-top:.5rem;border-top:1px solid var(--line);padding-top:.4rem}
-.fchart summary{cursor:pointer;font-weight:600;font-size:.85rem;color:var(--brass)}
+.fchart summary{cursor:pointer;font-weight:600;font-size:.85rem;color:var(--brass-ink)}
 .fchart .alt{margin-top:.5rem}
 .fchart .none{font-size:.9rem;color:var(--muted);margin:.6rem 0 0}
 .fchart svg.fing.board{max-width:440px;margin:0 auto}
@@ -502,12 +524,97 @@ input[type=search]{width:100%;font:inherit;color:var(--ink);background:var(--sur
   .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;border:0;border-top:1px solid var(--line);border-radius:0;
     padding:4px 2px calc(4px + env(safe-area-inset-bottom,0px));gap:0;box-shadow:0 -4px 16px rgba(0,0,0,.06)}
   .tabs a{font-size:.52rem;padding:.35rem 0;letter-spacing:-.03em}
-  .tabs a[aria-current="page"]{background:transparent;color:var(--brass)}
+  .tabs a[aria-current="page"]{background:transparent;color:var(--brass-ink)}
   h1{font-size:1.5rem}
   .pad{grid-template-columns:repeat(6,1fr)}
   .pad.cpad{grid-template-columns:repeat(7,1fr)}
   .sig{grid-template-columns:auto 1fr}
   .sig-out{grid-column:1 / -1}
+}
+
+/* ===== UI review fixes ===== */
+main p a:not([class]),main li a:not([class]){color:var(--brass-ink)}
+/* comfortable tap sizes */
+button,.btn,select,input[type=text],input[type=search]{min-height:44px}
+.seg button,.chip,.scats button,.listen button,.sact button,.scale .pl,.qlvls button{min-height:40px}
+.pad button{min-height:44px}
+.cpad button.acc{min-height:40px}
+.accseg button{min-height:40px;padding:0 1rem}
+.swap{width:44px;height:44px}
+.a4 button{width:44px;min-height:40px}
+.nm-row,.vrow,.htile,.sugg button{min-height:0}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--brass);margin:0}
+input[type=range]{min-height:44px}
+input[type=search]::-webkit-search-cancel-button{filter:grayscale(1) opacity(.6)}
+/* Transpose */
+.strip:has(> .empty){background:none;min-height:0;padding:.5rem 0}
+.hint{white-space:normal;overflow:visible}
+.nm-row .nm-c{background:var(--bg);border-color:var(--line);color:var(--ink)}
+.nm-hd,.nm-row,.nm-sum{margin-left:auto;margin-right:auto;max-width:520px}
+/* Chords: the hint gets its own line */
+#pickBox .row{justify-content:flex-end}
+#pickBox .row .fname{flex-basis:100%;white-space:normal;overflow:visible}
+/* Scales: one clear play button */
+#sPlay{width:100%;justify-content:center;min-height:46px;background:var(--brass);border-color:var(--brass);color:#fff;font-weight:600;font-size:.95rem}
+#sPlay.playing{background:var(--brass-ink);border-color:var(--brass-ink)}
+/* Terms / Signs: chips in one scrolling row */
+.scats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:.2rem;-webkit-overflow-scrolling:touch}
+.scats::-webkit-scrollbar{display:none}
+.scats button{flex:none}
+/* Metronome */
+.dot{width:1.75rem;height:1.75rem}
+.dot.first{width:2.1rem;height:2.1rem}
+.dots{gap:.7rem;margin:1rem 0 1.3rem}
+.mpresets{display:flex;justify-content:center;gap:.4rem;margin:.9rem 0 0;flex-wrap:wrap}
+.mpresets button{min-width:3.4rem;border-radius:999px;font-weight:600}
+@media (hover:none){ .desk{display:none} }
+/* Tuner drone options */
+.dopts{display:grid;grid-template-columns:1fr;gap:.4rem}
+.dopts .dchk{min-height:44px;margin:0;gap:.6rem}
+.dvol{display:flex;align-items:center;gap:.8rem}
+.dvol label{margin:0!important;white-space:nowrap}
+.dvol input{flex:1;width:auto}
+.dnotes button:last-child{grid-column:span 2}
+.t-freq{color:var(--muted)}
+/* Instrument */
+.fchart .nhead svg.nstaff{width:96px;flex:none;margin:-.2rem -.2rem -.3rem 0}
+.nstaff .qg,.nstaff .nst{fill:var(--ink)}
+.nstaff .nsl,.nstaff .qline{stroke:var(--ink)}
+.nstaff .nsmark{font-size:8px;font-style:italic}
+.fjump{position:sticky;top:0;z-index:6;display:flex;gap:.35rem;overflow-x:auto;scrollbar-width:none;background:var(--bg);padding:.5rem 0;margin:.3rem 0 0}
+.fjump::-webkit-scrollbar{display:none}
+.fjump button{flex:none;min-height:36px;border-radius:999px;font-size:.82rem;font-weight:600;padding:0 .8rem}
+.fchart h2{scroll-margin-top:3.4rem}
+#fViews{max-width:100%;overflow-x:auto;scrollbar-width:none}
+#fViews button{flex:none}
+.fpause{font-size:.8rem;border-radius:999px;padding:0 .8rem;min-height:36px;color:var(--muted)}
+.fchart .lbl{font-size:7px}
+/* Quiz */
+body.quiz-on .tabs,body.home .tabs{display:none!important}
+/* About: no tab bar; the logo and Close stay pinned at the top while scrolling */
+body.about-open .tabs{display:none!important}
+body.about-open .appbar{position:fixed;top:0;left:0;right:0;z-index:30;background:var(--bg);
+  padding:calc(.7rem + env(safe-area-inset-top,0px)) max(1rem, calc((100vw - 720px)/2 + 1rem)) .7rem;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+body.about-open header{padding-top:3.4rem}
+body.about-open main{padding-bottom:1.5rem}
+.qbest{display:inline-block;background:var(--brass);color:#fff;font-weight:700;font-size:.8rem;border-radius:999px;padding:.15rem .7rem}
+/* About: same look as everywhere else */
+body.about-open{background:var(--bg)}
+.about-link[aria-current="page"]{background:var(--brass-soft);border-color:var(--brass);color:var(--ink)}
+.about-link[aria-current="page"] svg{stroke:var(--brass)}
+.donate{background:var(--surface)}
+/* Tab bar on phones: equal widths, thin dividers, short labels, gold underline on the current tool */
+@media (max-width:520px){
+  .tabs{display:grid!important;grid-template-columns:repeat(9,minmax(0,1fr));gap:0;overflow:visible;padding:5px 3px calc(5px + env(safe-area-inset-bottom,0px))}
+  .tabs a{min-width:0;min-height:50px;padding:.35rem 0 .3rem;flex-direction:column;justify-content:center;gap:.15rem;border-left:1px solid var(--line);border-radius:0;background:transparent}
+  .tabs a:first-child{border-left:0}
+  .tabs a span{font-size:9.2px;font-weight:600;letter-spacing:-.02em;line-height:1;white-space:nowrap}
+  .tabs a span[data-s]{font-size:0}
+  .tabs a span[data-s]::after{content:attr(data-s);font-size:9.2px}
+  .tabs svg{width:23px;height:23px;stroke-width:1.7}
+  .tabs a[aria-current="page"]{background:transparent;box-shadow:inset 0 -3px 0 var(--brass)}
+  .tabs a[aria-current="page"] svg{stroke:var(--brass)}
+  .tabs a[aria-current="page"] span{color:var(--brass-ink)}
 }
 </style>
 <!-- Google tag (gtag.js) for Google Analytics (Netlify copy only; leave out of the claude.ai artifact).
@@ -527,7 +634,7 @@ input[type=search]{width:100%;font:inherit;color:var(--ink);background:var(--sur
 <main>
   <header>
     <div class="appbar">
-      <a href="#notes" class="brand" aria-label="Nusical home">
+      <a href="#home" class="brand" aria-label="Nusical home">
         <svg class="logo" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="265" fill="#E8B75C"/><g fill="#12182B"><rect x="204" y="530" width="124" height="308" rx="62"/><rect x="409" y="348" width="124" height="490" rx="62"/><rect x="614" y="162" width="124" height="676" rx="62"/><circle cx="810" cy="195" r="93"/></g></svg>
         <span class="wordmark">Nusical</span>
       </a>
@@ -537,15 +644,15 @@ input[type=search]{width:100%;font:inherit;color:var(--ink);background:var(--sur
       <h1 id="title">Transpose</h1>
     </div>
     <nav class="tabs" aria-label="Features">
-      <a href="#notes" id="tabNotes"><svg viewBox="0 0 24 24"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg><span>Transpose</span></a>
-      <a href="#chords" id="tabChords"><svg viewBox="0 0 24 24"><ellipse cx="10" cy="18" rx="3" ry="2.2"/><ellipse cx="10" cy="12" rx="3" ry="2.2"/><ellipse cx="10" cy="6" rx="3" ry="2.2"/><path d="M13 18V3"/></svg><span>Chords</span></a>
+      <a href="#notes" id="tabNotes"><svg viewBox="0 0 24 24"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg><span data-s="Transp.">Transpose</span></a>
       <a href="#scales" id="tabScales"><svg viewBox="0 0 24 24"><path d="M3 20h4.5v-4.5H12V11h4.5V6.5H21"/></svg><span>Scales</span></a>
+      <a href="#chords" id="tabChords"><svg viewBox="0 0 24 24"><ellipse cx="10" cy="18" rx="3" ry="2.2"/><ellipse cx="10" cy="12" rx="3" ry="2.2"/><ellipse cx="10" cy="6" rx="3" ry="2.2"/><path d="M13 18V3"/></svg><span>Chords</span></a>
       <a href="#terms" id="tabTerms"><svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 8h6"/></svg><span>Terms</span></a>
-      <a href="#metronome" id="tabMetro"><svg viewBox="0 0 24 24"><path d="M10 3h4l4 18H6zM12 16l6-9M8.5 16h7"/></svg><span>Metronome</span></a>
+      <a href="#metronome" id="tabMetro"><svg viewBox="0 0 24 24"><path d="M10 3h4l4 18H6zM12 16l6-9M8.5 16h7"/></svg><span data-s="Metro">Metronome</span></a>
       <a href="#tuner" id="tabTuner"><svg viewBox="0 0 24 24"><path d="M3.5 17a8.5 8.5 0 0 1 17 0M12 17l4-6.5M6 14l1 .6M18 14l-1 .6M12 8.5V9.7"/></svg><span>Tuner</span></a>
-      <a href="#fingering" id="tabFinger"><svg viewBox="0 0 24 24"><rect x="2" y="9" width="20" height="6" rx="3"/><circle cx="8" cy="12" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="16" cy="12" r="1.1"/></svg><span>Instrument</span></a>
+      <a href="#fingering" id="tabFinger"><svg viewBox="0 0 24 24"><rect x="2" y="9" width="20" height="6" rx="3"/><circle cx="8" cy="12" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="16" cy="12" r="1.1"/></svg><span data-s="Instr.">Instrument</span></a>
       <a href="#quiz" id="tabQuiz"><svg viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-4 4v-4H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M10 8.2a2 2 0 1 1 2.7 1.9c-.5.2-.7.6-.7 1.1v.3M12 13.6v.2"/></svg><span>Quiz</span></a>
-      <a href="recordings.html" id="tabVideos"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg><span>Videos</span></a>
+      <a href="practice-tracks.html" id="tabVideos"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg><span>Tracks</span></a>
     </nav>
   </header>
   <p class="tagline" id="tagline"></p>
@@ -562,7 +669,7 @@ input[type=search]{width:100%;font:inherit;color:var(--ink);background:var(--sur
 
   <section id="viewNotes">
     <div class="entry">
-      <input type="text" id="notes" aria-label="Written notes" autocomplete="off" spellcheck="false" placeholder="Notes, e.g. C D Eb F# G">
+      <input type="text" id="noteIn" aria-label="Written notes" autocomplete="off" spellcheck="false" placeholder="Notes, e.g. C D Eb F# G">
       <button id="back" aria-label="Delete last note" title="Delete last">⌫</button>
       <button id="clear">Clear</button>
     </div>
@@ -585,11 +692,27 @@ input[type=search]{width:100%;font:inherit;color:var(--ink);background:var(--sur
       <div class="seg" id="fViews" style="margin:0">
         <button data-v="tips" aria-pressed="false">Tips</button><button data-v="notes" aria-pressed="true">Notes</button><button data-v="trills" aria-pressed="false">Trills</button><button data-v="trems" aria-pressed="false">Tremolos</button><button data-v="harm" aria-pressed="false" hidden>Harmonics</button>
       </div>
-      <button id="fPause" aria-pressed="false" style="font-size:.85rem;border-radius:999px;padding:.3rem .8rem">Pause blinking</button>
+      <button id="fPause" class="fpause" aria-pressed="false" title="Pause the blinking keys">Pause blinking</button>
     </div>
     <div id="fChart" class="fchart"></div>
     <div id="fLinks"></div>
     <p class="legend" style="margin-top:1rem">Outside charts open in a new tab and belong to their publishers: the Woodwind Fingering Guide (wfg.woodwind.org), Mouthpiece Express, Brass Techniques and Pedagogy by Brian N. Weidner (PALNI Open Press) and StepWise Publications.</p>
+  </section>
+
+  <section id="viewHome" hidden>
+    <h2 class="home-hello">What would you like to do?</h2>
+    <a class="home-cont" id="homeCont" href="#notes" hidden><span class="ci" id="homeContIcon"></span><span><b id="homeContTitle"></b><small>Pick up where you left off</small></span><span class="go" aria-hidden="true">→</span></a>
+    <nav class="home-grid" aria-label="All tools">
+      <a class="htile" href="#notes"><svg class="eng" viewBox="0 0 24 24" aria-hidden="true"><g class="hi" transform="translate(.28 .32)"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></g><g class="cut"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></g></svg><b>Transpose</b></a>
+      <a class="htile" href="#scales"><svg class="eng" viewBox="0 0 24 24" aria-hidden="true"><g class="hi" transform="translate(.28 .32)"><path d="M3 20h4.5v-4.5H12V11h4.5V6.5H21"/></g><g class="cut"><path d="M3 20h4.5v-4.5H12V11h4.5V6.5H21"/></g></svg><b>Scales</b></a>
+      <a class="htile" href="#chords"><svg class="eng" viewBox="0 0 24 24" aria-hidden="true"><g class="hi" transform="translate(.28 .32)"><ellipse cx="10" cy="18" rx="3" ry="2.2"/><ellipse cx="10" cy="12" rx="3" ry="2.2"/><ellipse cx="10" cy="6" rx="3" ry="2.2"/><path d="M13 18V3"/></g><g class="cut"><ellipse cx="10" cy="18" rx="3" ry="2.2"/><ellipse cx="10" cy="12" rx="3" ry="2.2"/><ellipse cx="10" cy="6" rx="3" ry="2.2"/><path d="M13 18V3"/></g></svg><b>Chords</b></a>
+      <a class="htile" href="#terms"><svg class="eng" viewBox="0 0 24 24" aria-hidden="true"><g class="hi" transform="translate(.28 .32)"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 8h6"/></g><g class="cut"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 8h6"/></g></svg><b>Terms</b></a>
+      <a class="htile" href="#metronome"><svg class="eng" viewBox="0 0 24 24" aria-hidden="true"><g class="hi" transform="translate(.28 .32)"><path d="M10 3h4l4 18H6zM12 16l6-9M8.5 16h7"/></g><g class="cut"><path d="M10 3h4l4 18H6zM12 16l6-9M8.5 16h7"/></g></svg><b>Metronome</b></a>
+      <a class="htile" href="#tuner"><svg class="eng" viewBox="0 0 24 24" aria-hidden="true"><g class="hi" transform="translate(.28 .32)"><path d="M3.5 17a8.5 8.5 0 0 1 17 0M12 17l4-6.5M6 14l1 .6M18 14l-1 .6M12 8.5V9.7"/></g><g class="cut"><path d="M3.5 17a8.5 8.5 0 0 1 17 0M12 17l4-6.5M6 14l1 .6M18 14l-1 .6M12 8.5V9.7"/></g></svg><b>Tuner</b></a>
+      <a class="htile" href="#fingering"><svg class="eng" viewBox="0 0 24 24" aria-hidden="true"><g class="hi" transform="translate(.28 .32)"><rect x="2" y="9" width="20" height="6" rx="3"/><circle cx="8" cy="12" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="16" cy="12" r="1.1"/></g><g class="cut"><rect x="2" y="9" width="20" height="6" rx="3"/><circle cx="8" cy="12" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="16" cy="12" r="1.1"/></g></svg><b>Instrument</b></a>
+      <a class="htile" href="#quiz"><svg class="eng" viewBox="0 0 24 24" aria-hidden="true"><g class="hi" transform="translate(.28 .32)"><path d="M5 4h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-4 4v-4H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M10 8.2a2 2 0 1 1 2.7 1.9c-.5.2-.7.6-.7 1.1v.3M12 13.6v.2"/></g><g class="cut"><path d="M5 4h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-4 4v-4H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M10 8.2a2 2 0 1 1 2.7 1.9c-.5.2-.7.6-.7 1.1v.3M12 13.6v.2"/></g></svg><b>Quiz</b></a>
+      <a class="htile wide" href="practice-tracks.html"><svg class="eng" viewBox="0 0 24 24" aria-hidden="true"><g class="hi" transform="translate(.28 .32)"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/></g><g class="cut"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/></g></svg><b>Practice tracks</b></a>
+    </nav>
   </section>
 
   <section id="viewAbout" hidden>
@@ -611,13 +734,14 @@ input[type=search]{width:100%;font:inherit;color:var(--ink);background:var(--sur
     </div>
     <ul class="feat">
       <li><svg viewBox="0 0 24 24"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg><p><b>Transpose</b>Rewrite notes and key signatures for B♭, E♭, F and other instruments.</p></li>
-      <li><svg viewBox="0 0 24 24"><ellipse cx="10" cy="18" rx="3" ry="2.2"/><ellipse cx="10" cy="12" rx="3" ry="2.2"/><ellipse cx="10" cy="6" rx="3" ry="2.2"/><path d="M13 18V3"/></svg><p><b>Chords</b>Tap notes or name a chord to see what it is, hear it, and find scales to ad lib over it.</p></li>
       <li><svg viewBox="0 0 24 24"><path d="M3 20h4.5v-4.5H12V11h4.5V6.5H21"/></svg><p><b>Scales</b>Any scale on the staff in four clefs, with a description and playback, at concert pitch or for your instrument.</p></li>
+      <li><svg viewBox="0 0 24 24"><ellipse cx="10" cy="18" rx="3" ry="2.2"/><ellipse cx="10" cy="12" rx="3" ry="2.2"/><ellipse cx="10" cy="6" rx="3" ry="2.2"/><path d="M13 18V3"/></svg><p><b>Chords</b>Tap notes or name a chord to see what it is, hear it, and find scales to ad lib over it.</p></li>
       <li><svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 8h6"/></svg><p><b>Terms</b>Over 500 Italian, German, French and Latin markings with Chinese meanings, plus a guide to notation signs.</p></li>
       <li><svg viewBox="0 0 24 24"><path d="M10 3h4l4 18H6zM12 16l6-9M8.5 16h7"/></svg><p><b>Metronome</b>Steady clicks with accents, subdivisions and tap tempo.</p></li>
       <li><svg viewBox="0 0 24 24"><path d="M3.5 17a8.5 8.5 0 0 1 17 0M12 17l4-6.5M6 14l1 .6M18 14l-1 .6M12 8.5V9.7"/></svg><p><b>Tuner</b>Tune with your microphone, or play along with a drone, in your instrument’s key.</p></li>
       <li><svg viewBox="0 0 24 24"><rect x="2" y="9" width="20" height="6" rx="3"/><circle cx="8" cy="12" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="16" cy="12" r="1.1"/></svg><p><b>Instrument</b>Practice tips plus fingering, trill and tremolo charts for woodwind, brass and strings.</p></li>
       <li><svg viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-4 4v-4H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M10 8.2a2 2 0 1 1 2.7 1.9c-.5.2-.7.6-.7 1.1v.3M12 13.6v.2"/></svg><p><b>Quiz</b>Theory quizzes by grade or topic, plus ear training.</p></li>
+      <li><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg><p><b>Practice tracks</b>Full pieces and play-along tracks from the Nusical channel, by composer and piece.</p></li>
     </ul>
     <p class="legend">Fingerings, terms and tunings are checked carefully, but your teacher and your ears always have the final say. Music notation is drawn with the open-source Verovio engraver.</p>
     <p class="legend">Thank you for playing. 🎶 · <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>
@@ -642,7 +766,7 @@ input[type=search]{width:100%;font:inherit;color:var(--ink);background:var(--sur
 
   <section id="viewQuiz" hidden>
     <div id="quizHome">
-      <p class="qintro">Quick multiple-choice quizzes to revise music theory. Each quiz has 10 random questions, with an explanation after every answer and your score at the end. Choose a grade for a mixed set, a topic to focus on one area, or ear training to practise listening.</p>
+      <p class="qintro">10 quick questions with an explanation after each. Pick a grade, a topic or ear training.</p>
       <div class="seg" role="group" aria-label="Quiz type"><button id="qmGrade" aria-pressed="true">By grade</button><button id="qmTopic" aria-pressed="false">By topic</button><button id="qmEar" aria-pressed="false">Ear training</button></div>
       <div id="qGradeBox">
         <div class="qgrades" id="qGrades"></div>
@@ -684,7 +808,7 @@ input[type=search]{width:100%;font:inherit;color:var(--ink);background:var(--sur
 
   <section id="viewScales" hidden>
     <div class="scale-pick">
-      <div><label for="sRoot">Concert key</label><select id="sRoot"></select></div>
+      <div><label for="sRoot">Concert key</label><select id="sRoot" style="font:500 1rem Figtree,sans-serif"></select></div>
       <div><label for="sType">Scale</label><select id="sType" style="font:500 1rem Figtree,sans-serif"></select></div>
       <div><label for="sInst">Your instrument</label><select id="sInst" style="font:500 1rem Figtree,sans-serif"></select></div>
       <div><label for="sClef">Clef</label><select id="sClef" style="font:500 1rem Figtree,sans-serif"><option value="treble">Treble</option><option value="alto">Alto</option><option value="tenor">Tenor</option><option value="bass">Bass</option></select></div>
@@ -702,8 +826,9 @@ input[type=search]{width:100%;font:inherit;color:var(--ink);background:var(--sur
   <section id="viewTerms" hidden>
     <div class="seg tmseg" role="group" aria-label="Words or signs"><button id="tmWords" aria-pressed="true">Words</button><button id="tmSigns" aria-pressed="false">Signs</button></div>
     <div id="termsWords">
-      <input type="search" id="termIn" aria-label="Search music terms" autocomplete="off" spellcheck="false" placeholder="Search a term, e.g. allegro, rit., D.S. al coda, 渐慢">
+      <input type="search" id="termIn" aria-label="Search music terms" autocomplete="off" spellcheck="false" placeholder="Search a term, e.g. rit., 渐慢">
       <div id="termOut" aria-live="polite"></div>
+      <div id="termStart"></div>
     </div>
     <div id="termsSigns" hidden>
       <input type="search" id="signIn" aria-label="Search notation signs" autocomplete="off" spellcheck="false" placeholder="Search a sign, e.g. staccato, 8va, 延长记号">
@@ -727,12 +852,13 @@ input[type=search]{width:100%;font:inherit;color:var(--ink);background:var(--sur
       <div><label for="mSub">Clicks per beat</label><select id="mSub" style="font:500 1rem Figtree,sans-serif">
         <option value="1">1 (beat only)</option><option value="2">2 (quavers)</option><option value="3">3 (triplets)</option><option value="4">4 (semiquavers)</option></select></div>
     </div>
+    <div class="mpresets" role="group" aria-label="Tempo presets"><button data-bpm="60">60</button><button data-bpm="80">80</button><button data-bpm="100">100</button><button data-bpm="120">120</button><button data-bpm="140">140</button></div>
     <div class="dots" id="dots" aria-hidden="true"></div>
     <div class="metro-btns">
       <button class="primary" id="mStart">Start</button>
       <button id="mTap">Tap tempo</button>
     </div>
-    <p class="legend" style="text-align:center">Tip: press the space bar to start or stop. On iPhone, turn off silent mode to hear the click.</p>
+    <p class="legend" style="text-align:center"><span class="desk">Tip: press the space bar to start or stop. </span>On iPhone, turn off silent mode to hear the click.</p>
   </section>
 
   <section id="viewTuner" hidden>
@@ -742,12 +868,12 @@ input[type=search]{width:100%;font:inherit;color:var(--ink);background:var(--sur
         <div class="a4"><button id="a4Down" aria-label="Lower reference">−</button><span id="a4Val">442 Hz</span><button id="a4Up" aria-label="Raise reference">+</button></div>
       </div>
     </div>
-    <div class="tuner" id="tuner">
+    <div class="tuner" id="tunerBox">
       <div class="t-note"><span id="tNote">–</span><sub id="tOct"></sub></div>
       <div class="t-concert" id="tConcert"></div>
       <div class="meter"><div class="zone"></div><div class="needle" id="tNeedle"></div></div>
       <div class="t-row"><span>♭ Flat</span><span id="tCents"> </span><span>Sharp ♯</span></div>
-      <div class="t-freq" id="tFreq"> </div>
+      <div class="t-freq" id="tFreq">Tap Start, then play a note</div>
     </div>
     <button class="primary" id="tStart" style="width:100%;padding:.8rem;font-size:1.05rem">Start tuner</button>
     <p class="status" id="tStatus" style="text-align:center"></p>
@@ -756,7 +882,7 @@ input[type=search]{width:100%;font:inherit;color:var(--ink);background:var(--sur
       <p class="legend" style="margin-top:0">A steady note to tune scales and long notes against by ear. Notes run from C4 to C5 in your instrument’s key and follow the A4 setting above.</p>
       <div class="dnotes" id="dNotes" role="group" aria-label="Drone note"></div>
       <div class="dopts">
-        <label class="dchk"><input type="checkbox" id="dFifth"> Add the 5th</label>
+        <label class="dchk"><input type="checkbox" id="dFifth"> Add the 5th above</label>
         <div class="dvol"><label for="dVol">Volume</label><input type="range" id="dVol" min="0.05" max="1" step="0.05" value="0.6"></div>
       </div>
       <div class="listen"><button id="dPlay" aria-pressed="false"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z"/></svg><span class="t">Play drone</span></button></div>
@@ -933,7 +1059,7 @@ function drawPad(){
   $('pad').innerHTML = '';
   for(const p of list){
     const b = document.createElement('button'); b.textContent = pretty(p); if(p.length > 1) b.className = 'acc';
-    b.addEventListener('click', () => { const v = $('notes').value.trim(); $('notes').value = (v? v+' ' : '') + p; padState.pick = null; render(); });
+    b.addEventListener('click', () => { const v = $('noteIn').value.trim(); $('noteIn').value = (v? v+' ' : '') + p; padState.pick = null; render(); });
     $('pad').appendChild(b);
   }
   $('padSharp').setAttribute('aria-pressed', padState.mode==='sharp'); $('padFlat').setAttribute('aria-pressed', padState.mode==='flat');
@@ -941,11 +1067,11 @@ function drawPad(){
 }
 function load(){
   try{ const s = JSON.parse(localStorage.getItem('transpose') || 'null');
-    if(s){ $('src').value=s.src; $('tgt').value=s.tgt; $('notes').value=s.notes; padState.mode = s.padMode==='flat' ? 'flat' : 'sharp'; return; } }catch(e){}
-  $('src').value='Bb'; $('tgt').value='Eb'; $('notes').value='C D E F G';
+    if(s){ $('src').value=s.src; $('tgt').value=s.tgt; $('noteIn').value=s.notes; padState.mode = s.padMode==='flat' ? 'flat' : 'sharp'; return; } }catch(e){}
+  $('src').value='Bb'; $('tgt').value='Eb'; $('noteIn').value='C D E F G';
 }
 function save(){
-  try{ localStorage.setItem('transpose', JSON.stringify({src:$('src').value,tgt:$('tgt').value,notes:$('notes').value,padMode:padState.mode})); }catch(e){}
+  try{ localStorage.setItem('transpose', JSON.stringify({src:$('src').value,tgt:$('tgt').value,notes:$('noteIn').value,padMode:padState.mode})); }catch(e){}
 }
 
 function render(){
@@ -958,7 +1084,7 @@ function render(){
     : `Write up a ${up} (or down a ${down}). A written C for ${pretty(src)} becomes ${fmt(transpose(parse('C'),sh))} for ${pretty(tgt)}.`;
 
   const strip = $('strip'); strip.innerHTML='';
-  const toks = $('notes').value.split(/[\s,]+/).filter(Boolean);
+  const toks = $('noteIn').value.split(/[\s,]+/).filter(Boolean);
   if(!toks.length){ const p=document.createElement('p'); p.className='empty'; p.textContent='Tap a note above or type one to start.'; strip.appendChild(p); }
   for(const t of toks){
     const n = parse(t); const d = document.createElement('div'); d.className='pair';
@@ -998,18 +1124,33 @@ function renderNoteMap(src, tgt, sh, typed){
 $('padSharp').addEventListener('click', () => { padState.mode = 'sharp'; padState.pick = null; render(); });
 $('padFlat').addEventListener('click', () => { padState.mode = 'flat'; padState.pick = null; render(); });
 $('swap').addEventListener('click',()=>{ const a=$('src').value; $('src').value=$('tgt').value; $('tgt').value=a; keysChanged(); });
-$('back').addEventListener('click',()=>{ const t=$('notes').value.trim().split(/\s+/); t.pop(); $('notes').value=t.join(' '); render(); });
-$('clear').addEventListener('click',()=>{ $('notes').value=''; render(); $('notes').focus(); });
+$('back').addEventListener('click',()=>{ const t=$('noteIn').value.trim().split(/\s+/); t.pop(); $('noteIn').value=t.join(' '); render(); });
+$('clear').addEventListener('click',()=>{ $('noteIn').value=''; render(); $('noteIn').focus(); });
 for(const id of ['src','tgt']) $(id).addEventListener('change',keysChanged);
-$('notes').addEventListener('input',()=>{ padState.pick = null; render(); });
+$('noteIn').addEventListener('input',()=>{ padState.pick = null; render(); });
 
 /* ---------- views ---------- */
+const TOOL_NAMES = {notes:'Transpose', scales:'Scales', chords:'Chords', terms:'Terms', metronome:'Metronome', tuner:'Tuner', fingering:'Instrument', quiz:'Quiz'};
+function renderHome(){
+  let last = null; try{ last = localStorage.getItem('lastTab'); }catch(e){}
+  const c = $('homeCont');
+  if(!TOOL_NAMES[last]){ c.hidden = true; return; }
+  c.hidden = false; c.href = '#' + last;
+  $('homeContTitle').textContent = 'Continue: ' + TOOL_NAMES[last];
+  const tab = {notes:'tabNotes', scales:'tabScales', chords:'tabChords', terms:'tabTerms', metronome:'tabMetro', tuner:'tabTuner', fingering:'tabFinger', quiz:'tabQuiz'}[last];
+  $('homeContIcon').innerHTML = $(tab).querySelector('svg').outerHTML;
+}
 function route(){
   // The score upload is switched off for now; old #score links fall back to the quiz.
   if(location.hash==='#score'){ location.replace('#quiz'); return; }
   // Videos now live on their own page, listed by composer and piece
-  if(location.hash==='#videos'){ location.href = 'recordings.html'; return; }
-  const v = ['#quiz','#chords','#scales','#terms','#metronome','#tuner','#fingering','#videos','#about'].includes(location.hash) ? location.hash.slice(1) : 'notes';
+  if(location.hash==='#videos'){ location.href = 'practice-tracks.html'; return; }
+  const v = ['#home','#notes','#quiz','#chords','#scales','#terms','#metronome','#tuner','#fingering','#videos','#about'].includes(location.hash) ? location.hash.slice(1) : 'home';
+  if(v!=='quiz') document.body.classList.remove('quiz-on');
+  else if(!$('quizRun').hidden && !window.quizDone && $('quizRun').innerHTML) document.body.classList.add('quiz-on');
+  $('viewHome').hidden = v!=='home';
+  document.body.classList.toggle('home', v==='home');
+  if(v==='home') renderHome();
   for(const [k,sec,tab] of [['notes','viewNotes','tabNotes'],['quiz','viewQuiz','tabQuiz'],['chords','viewChords','tabChords'],['scales','viewScales','tabScales'],['terms','viewTerms','tabTerms'],['metronome','viewMetro','tabMetro'],['tuner','viewTuner','tabTuner'],['fingering','viewFinger','tabFinger'],['videos','viewVideos','tabVideos'],['about','viewAbout','tabAbout']]){
     $(sec).hidden = v!==k;
     if(v===k) $(tab).setAttribute('aria-current','page'); else $(tab).removeAttribute('aria-current');
@@ -1018,12 +1159,13 @@ function route(){
   const isAbout = v==='about';
   if(!window.prevTab){ try{ window.prevTab = localStorage.getItem('lastTab'); }catch(e){} }
   document.body.classList.toggle('about-open', isAbout);
-  if(!isAbout){ window.prevTab = v; try{ localStorage.setItem('lastTab', v); }catch(e){} }
-  $('tabAbout').href = isAbout ? '#' + (window.prevTab || 'notes') : '#about';
+  if(!isAbout && v!=='home'){ window.prevTab = v; try{ localStorage.setItem('lastTab', v); }catch(e){} }
+  // Closing About goes to Home, where every tool is one tap away
+  $('tabAbout').href = isAbout ? '#home' : '#about';
   $('aboutTxt').textContent = isAbout ? 'Close' : 'About';
   $('aboutIcon').innerHTML = isAbout ? '<path d="M6 6l12 12M18 6L6 18"/>' : '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>';
   // Chords and scales work on their own, without instrument keys.
-  const solo = ['quiz','chords','scales','terms','metronome','tuner','fingering','videos','about'].includes(v);
+  const solo = ['home','quiz','chords','scales','terms','metronome','tuner','fingering','videos','about'].includes(v);
   if(v==='fingering' && window.fingerReady) renderFinger();
   if(v!=='tuner' && window.tunerReady){ stopTuner(); if(drone.on) stopDrone(); }
   stopSound();
@@ -1031,11 +1173,13 @@ function route(){
   document.querySelector('.keys').hidden = solo;
   $('interval').hidden = solo;
   if(v==='scales') renderScale();
+  if(v==='terms' && !$('termIn').value.trim()) renderTermStart();
   if(v==='videos') openVideos(); else pauseVideo();
   window.curView = v; updateAd();
-  $('title').textContent = {notes:'Transpose', chords:'Chords', scales:'Scales', terms:'Terms', metronome:'Metronome', tuner:'Tuner', fingering:'Instrument', quiz:'Quiz', videos:'Videos', about:'About'}[v];
+  $('title').textContent = {home:'Home', notes:'Transpose', chords:'Chords', scales:'Scales', terms:'Terms', metronome:'Metronome', tuner:'Tuner', fingering:'Instrument', quiz:'Quiz', videos:'Videos', about:'About'}[v];
   if(window.lastTracked !== v){ window.lastTracked = v; track('page_view', {page_title: 'Nusical – ' + $('title').textContent, page_location: location.href, page_path: '/' + v}); }
   $('tagline').textContent = {
+    home:'',
     notes:'Convert notes between instruments in different keys.',
     chords:'Find a chord’s notes and the scales to ad lib over it.',
     scales:'See any scale written out so you can learn to play it.',
@@ -1049,12 +1193,12 @@ function route(){
   }[v];
 }
 window.addEventListener('hashchange', () => { route(); window.scrollTo(0,0); });
-document.addEventListener('keydown', e => { if(e.key==='Escape' && location.hash==='#about') location.hash = '#' + (window.prevTab || 'notes'); });
+document.addEventListener('keydown', e => { if(e.key==='Escape' && location.hash==='#about') location.hash = '#home'; });
 // open on the About page once per visit, even if the viewer restored an old #feature from last time
 (function land(){
   let first = true;
   try{ first = !sessionStorage.getItem('nusicalLanded'); sessionStorage.setItem('nusicalLanded', '1'); }catch(e){}
-  if(first && location.hash !== '#about'){
+  if(first && location.hash !== '#about' && location.hash !== '#videos'){
     try{ if(location.hash) localStorage.setItem('lastTab', location.hash.slice(1)); }catch(e){}
     try{ location.hash = 'about'; }catch(e){}
   }
@@ -1233,6 +1377,7 @@ function updatePick(){
     const [L, acc] = b.dataset.key.split(':').map(Number), on = picked.some(p => p.L===L && p.acc===acc);
     b.classList.toggle('on', on); b.classList.toggle('bass', on && picked.length>1 && picked[0].L===L && picked[0].acc===acc); b.setAttribute('aria-pressed', on);
   }
+  $('analyse').disabled = picked.length < 2;
   $('pickInfo').textContent = picked.length ? `${picked.length} note${picked.length>1?'s':''}. Lowest: ${fmt(picked[0])}` : 'Tap the notes as written on your part. The first one counts as the lowest.';
 }
 $('cclear').addEventListener('click', () => { picked = []; matches = null; updatePick(); renderChords(); });
@@ -2576,7 +2721,8 @@ function termCard(e, related){
 }
 function renderTerms(){
   const q = $('termIn').value, box = $('termOut');
-  if(!q.trim()){ box.innerHTML = ''; return; }
+  $('termStart').hidden = !!q.trim();
+  if(!q.trim()){ box.innerHTML = ''; renderTermStart(); return; }
   if(!searchTerms(q).some(r=>r.score===100) && breakdown(q)) return;
   let res = searchTerms(q);
   if(!res.length){
@@ -2599,6 +2745,33 @@ function renderTerms(){
     wrap.appendChild(b);
   }
   box.appendChild(wrap);
+}
+// With nothing typed yet: categories to browse and the terms players ask about most.
+const TERM_CATS = ['Tempo','Tempo change','Dynamics','Articulation','Expression','Technique','Structure','Instruction'];
+const COMMON_TERMS = ['Allegro','Andante','Adagio','Moderato','Ritardando','Rallentando','A tempo','Crescendo','Diminuendo','Legato','Staccato','Dal segno','Da capo','Fermata','Cantabile','Dolce'];
+let termCat = '';
+function termButtons(list){
+  const wrap = document.createElement('div'); wrap.className = 'sugg';
+  for(const e of list){
+    const b = document.createElement('button');
+    b.innerHTML = '<b></b><span></span><span class="zh" lang="zh-Hans"></span>'; b.firstChild.textContent = e.t; b.children[1].textContent = e.d; b.lastChild.textContent = e.zh;
+    b.addEventListener('click', () => { $('termIn').value = e.t; renderTerms(); });
+    wrap.appendChild(b);
+  }
+  return wrap;
+}
+function renderTermStart(){
+  const box = $('termStart'); box.innerHTML = '';
+  const cats = document.createElement('div'); cats.className = 'scats'; cats.setAttribute('role', 'group'); cats.setAttribute('aria-label', 'Term categories');
+  for(const c of ['', ...TERM_CATS]){
+    const b = document.createElement('button'); b.textContent = c || 'Common'; b.setAttribute('aria-pressed', termCat === c);
+    b.addEventListener('click', () => { termCat = c; renderTermStart(); });
+    cats.appendChild(b);
+  }
+  box.appendChild(cats);
+  const list = termCat ? TERMS_RAW.filter(e => e.c === termCat) : COMMON_TERMS.map(t => TERMS_RAW.find(e => e.t.toLowerCase() === t.toLowerCase())).filter(Boolean);
+  const p = document.createElement('p'); p.className = 'legend'; p.textContent = termCat ? `${list.length} ${termCat.toLowerCase()} terms` : 'Common terms';
+  box.appendChild(p); box.appendChild(termButtons(list));
 }
 function chordMsgIn(box, t){ box.innerHTML = ''; const p = document.createElement('p'); p.className='status'; p.textContent = t; box.appendChild(p); }
 
@@ -2644,6 +2817,27 @@ const QREF = {treble:30, bass:18, alto:24, tenor:22}; // diatonic number of the 
 const QCLEF = {treble:{g:'G', pos:0}, bass:{g:'F', pos:0}, alto:{g:'C', pos:0}, tenor:{g:'C', pos:2}};
 const SP = 8, TOPY = 30, BOTY = TOPY + 4*SP, SC = SP/250;
 const posY = p => BOTY - p*SP/2;
+// The note on a proper staff with its clef, for the fingering cards ("C4" is hard to picture).
+function NSTAFF(n, clef='treble'){
+  const m = n.match(/^([A-G])(#|b)?(\d)$/); if(!m) return '';
+  const li = 'CDEFGAB'.indexOf(m[1]), o = +m[3], acc = m[2];
+  const pos = c => c==='bass' ? (o-2)*7 + li - 4 : c==='alto' ? (o-3)*7 + li - 3 : c==='tenor' ? (o-3)*7 + li - 1 : (o-4)*7 + li - 2;
+  let p = pos(clef);
+  // high notes for bass-clef instruments are usually written in treble clef
+  if(clef==='bass' && p >= 14){ clef = 'treble'; p = pos(clef); }
+  // very high or low notes are written an octave (or two) away with 8va / 15ma, as in printed music
+  let mark = '';
+  if(p >= 17){ p -= 7; mark = '8va'; if(p >= 15){ p -= 7; mark = '15ma'; } }
+  else if(p <= -9){ p += 7; mark = '8vb'; }
+  const x = 58, up = mark && mark !== '8vb';
+  const markY = up ? Math.min(posY(p) - 9, TOPY - 6) : Math.max(posY(p) + 16, BOTY + 14);
+  const top = Math.min(14, posY(p) - 12, up ? markY - 9 : 99), bot = Math.max(80, posY(p) + 12, mark && !up ? markY + 4 : 0);
+  let body = NS.at(QCLEF[clef].g, 6, posY(QCLEF[clef].pos)) + NS.ledger(x, p, 19);
+  if(acc){ const g = acc==='#' ? 'sharp' : 'flat'; body += NS.at(g, x - 14, posY(p) + QSTEP[g]*SC); }
+  body += NS.at('whole', x, posY(p) + 134*SC);
+  if(mark) body += NS.text(x + 6, markY, mark, 'nst nsmark');
+  return NS.svg(90, body, {top, h: bot - top}).replace('class="nsvg"', 'class="nsvg nstaff"');
+}
 function glyph(name, x, y, s=SC, cls='qg'){ return `<path class="${cls}" d="${QG[name]}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s} ${-s})"/>`; }
 const QSTEP = {sharp:130, flat:170, nat:130, dsharp:131, dflat:170};
 const ACC_G = {1:'sharp', '-1':'flat', 0:'nat', 2:'dsharp', '-2':'dflat'};
@@ -3693,7 +3887,7 @@ const quizTitle = () => quiz.mode==='grade' ? `Grade ${quiz.g}` : quiz.mode==='e
 function quizBest(){ try{ return JSON.parse(localStorage.getItem('quizBest') || '{}'); }catch(e){ return {}; } }
 function quizHome(){
   const best = quizBest();
-  $('quizRun').hidden = true; window.quizDone = false; updateAd(); $('quizHome').hidden = false;
+  $('quizRun').hidden = true; window.quizDone = false; updateAd(); document.body.classList.remove('quiz-on'); $('quizHome').hidden = false;
   $('qGrades').innerHTML = '';
   for(let g=1; g<=8; g++){
     const b = document.createElement('button');
@@ -3742,6 +3936,7 @@ function quizStart(){
   track('quiz_start', quiz.mode==='ear' ? {ear: quiz.ear} : quiz.mode==='topic' ? {topic: quiz.cat, level: quiz.lvl} : {grade: quiz.g});
   $('quizHome').hidden = true; $('quizRun').hidden = false;
   window.quizDone = false; updateAd();
+  document.body.classList.add('quiz-on');
   quizShow();
 }
 function quizShow(){
@@ -3749,7 +3944,7 @@ function quizShow(){
   quiz.answered = false;
   const box = $('quizRun');
   box.innerHTML = `<div class="qtop"><span>${quizTitle()} \u00b7 Question ${quiz.i+1} of ${n}</span><button class="qquit">Quit</button></div>
-    <div class="qbar"><i style="width:${quiz.i/n*100}%"></i></div>
+    <div class="qbar"><i style="width:${(quiz.i+1)/n*100}%"></i></div>
     <p class="qcat">${q.ear ? q.tag : quiz.mode==='topic' ? `Grade ${q.lv}` : QCATS[q.cat]}</p><h2 class="qq"></h2>${q.svg ? `<div class="qfig">${q.svg}</div>` : ''}${q.ear ? earBox() : ''}
     <div class="qopts"></div><div class="qfeed" aria-live="polite"></div>`;
   box.querySelector('.qq').textContent = q.q;
@@ -3787,6 +3982,7 @@ function quizAnswer(btn, o){
   f.scrollIntoView({block:'nearest', behavior:'smooth'});
 }
 function quizEnd(){
+  document.body.classList.remove('quiz-on');
   window.quizDone = true; setTimeout(updateAd, 0);
   const n = quiz.qs.length, s = quiz.score, best = quizBest();
   const key = quizKey(), newBest = best[key] === undefined || s > best[key];
@@ -3794,7 +3990,7 @@ function quizEnd(){
   track('quiz_end', quiz.mode==='ear' ? {ear: quiz.ear, score: s} : quiz.mode==='topic' ? {topic: quiz.cat, level: quiz.lvl, score: s} : {grade: quiz.g, score: s});
   const msg = s===n ? (quiz.mode==='grade' ? 'Perfect score! Ready to try the next grade?' : 'Perfect score! Try a higher level.') : s>=8 ? 'Excellent work.' : s>=6 ? 'Good effort. Review the ones you missed below.' : 'Keep practising. The explanations below will help.';
   const box = $('quizRun');
-  box.innerHTML = `<div class="qresult"><p class="qcat">${quizLabel()} quiz</p><p class="qscore">${s}<small>/${n}</small></p><p>${msg}${newBest && s ? ' <b>New best!</b>' : ''}</p>
+  box.innerHTML = `<div class="qresult"><p class="qcat">${quizLabel()} quiz</p><p class="qscore">${s}<small>/${n}</small></p>${newBest && s ? '<p><span class="qbest">★ New best</span></p>' : ''}<p>${msg}</p>
     <div class="row qend"><button class="primary qagain">Try another ${quizTitle()} quiz</button><button class="qhome">${quiz.mode==='topic' ? 'Choose a topic' : quiz.mode==='ear' ? 'Choose a level' : 'Choose a grade'}</button></div></div>
     ${quiz.wrong.length ? '<h2 class="qrevh">Questions to review</h2><div class="qreview"></div>' : ''}`;
   box.querySelector('.qagain').addEventListener('click', quizStart);
@@ -3825,6 +4021,7 @@ try{ const s = JSON.parse(localStorage.getItem('metronome')||'null'); if(s){ met
 for(let i=1;i<=12;i++) $('mBeats').add(new Option(i, i));
 $('mBeats').value = metro.beats; $('mSub').value = metro.sub;
 const TEMPO_NAMES = [[40,'Grave'],[60,'Largo'],[66,'Larghetto'],[76,'Adagio'],[108,'Andante'],[120,'Moderato'],[156,'Allegro'],[176,'Vivace'],[200,'Presto'],[999,'Prestissimo']];
+for(const b of document.querySelectorAll('.mpresets button')) b.addEventListener('click', () => setBpm(+b.dataset.bpm));
 function setBpm(v){
   metro.bpm = Math.max(20, Math.min(300, Math.round(v)));
   $('bpmVal').textContent = metro.bpm; $('bpmIn').value = metro.bpm;
@@ -3937,7 +4134,7 @@ function detectPitch(buf, sr){
   return sr / T;
 }
 function showPitch(f){
-  const box = $('tuner');
+  const box = $('tunerBox');
   if(f < 0){
     if(++tuner.quiet > 20){ box.classList.remove('good'); $('tFreq').textContent = 'Listening…'; }
     return;
@@ -3982,7 +4179,7 @@ async function startTuner(){
   tuner.buf = new Float32Array(tuner.an.fftSize);
   src.connect(tuner.an);
   tuner.hist = []; tuner.cents = 0; tuner.quiet = 0;
-  $('tuner').classList.add('live'); $('tFreq').textContent = 'Listening…';
+  $('tunerBox').classList.add('live'); $('tFreq').textContent = 'Listening…';
   $('tStart').textContent = 'Stop tuner';
   tunerLoop();
 }
@@ -3990,8 +4187,8 @@ function stopTuner(){
   if(!tuner.stream) return;
   cancelAnimationFrame(tuner.raf);
   tuner.stream.getTracks().forEach(t=>t.stop()); tuner.stream = null;
-  $('tuner').classList.remove('live','good');
-  $('tStart').textContent = 'Start tuner'; $('tFreq').textContent = ' '; $('tCents').textContent = ' ';
+  $('tunerBox').classList.remove('live','good');
+  $('tStart').textContent = 'Start tuner'; $('tFreq').textContent = 'Tap Start, then play a note'; $('tCents').textContent = ' ';
   $('tNeedle').style.left = '50%';
 }
 $('tStart').addEventListener('click', ()=> tuner.stream ? stopTuner() : startTuner());
@@ -4153,6 +4350,8 @@ function updateAd(){
 // Add every change at the TOP: the newest is featured on About and every release is listed in the history.
 // Versions: a new feature bumps the middle number, a fix bumps the last.
 const RELEASES = [
+  {v:'1.15', date:'2026-12-05', title:'Improvements in UI', notes:['Bigger buttons and tab labels','Each fingering shows its note on the staff','Jump bar for long fingering lists','Terms opens with common terms and categories','Metronome tempo presets and bigger beat dots','Cleaner Quiz, Tuner and About pages'], go:'home'},
+  {v:'1.14', date:'2026-12-05', title:'A home for every tool', text:'Nusical now opens on a Home screen with every tool one tap away.', notes:['Continue straight from the tool you used last','Videos are now Practice tracks','Chords and Scales swapped places in the tab bar'], go:'home'},
   {v:'1.13', date:'2026-12-03', title:'Recordings', text:'All the play-alongs in one place, by composer and piece.', notes:['Pick the full piece or the part you want to play','Videos play right on the page','New recordings appear by themselves'], go:'videos'},
   {v:'1.12', date:'2026-11-20', title:'Videos', text:'Watch Nusical’s YouTube videos in the app, and play along with piano accompaniment.', notes:['New videos appear by themselves as they’re uploaded','Search, or pick one of the channel’s playlists','Switch between the play-along and solo versions of a piece','Tune to the piece’s key with one tap'], go:'videos'},
   {v:'1.11.1', date:'2026-11-16', title:'Privacy policy', notes:['Added a privacy policy, linked at the bottom of About']},
@@ -4393,19 +4592,7 @@ function fingSVG(st,labels){
 }
 const LET='CDEFGAB';
 function pretty(n){ return n.replace(/^([A-G])#/,'$1♯').replace(/^([A-G])b(?=\d)/,'$1♭'); }
-function staffSVG(n){
-  const m=n.match(/^([A-G])(#|b)?(\d)$/); const L=m[1],acc=m[2],o=+m[3];
-  let d=(o-4)*7+LET.indexOf(L)-2; const ott=d>=17; if(ott) d-=7;
-  const Y=v=>66-v*3, x=36;
-  let s=`<svg class="staff" viewBox="0 0 52 84" aria-hidden="true">`;
-  for(let v=0;v<=8;v+=2) s+=`<line class="st-line" x1="4" x2="50" y1="${Y(v)}" y2="${Y(v)}"/>`;
-  if(d<=-2) for(let v=-2;v>=d;v-=2) s+=`<line class="st-line" x1="${x-7}" x2="${x+7}" y1="${Y(v)}" y2="${Y(v)}"/>`;
-  if(d>=10) for(let v=10;v<=d;v+=2) s+=`<line class="st-line" x1="${x-7}" x2="${x+7}" y1="${Y(v)}" y2="${Y(v)}"/>`;
-  s+=`<ellipse class="st-head" cx="${x}" cy="${Y(d)}" rx="4.4" ry="3.1" transform="rotate(-20 ${x} ${Y(d)})"/>`;
-  if(acc) s+=`<text class="st-txt" x="${x-12}" y="${Y(d)+4}" font-size="11" text-anchor="middle">${acc==='#'?'♯':'♭'}</text>`;
-  if(ott) s+=`<text class="st-txt" x="6" y="8" font-size="8" font-style="italic">8va</text>`;
-  return s+'</svg>';
-}
+function staffSVG(n){ return NSTAFF(n, 'treble'); }
 
 /* ---------- data: notes (first fingering = standard) ---------- */
 const BF='Needs a B footjoint';
@@ -4652,21 +4839,7 @@ const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const ord = n => n + (n===1?'st':n===2?'nd':n===3?'rd':'th');
 const LET = 'CDEFGAB';
 
-function staffSVG(n, clef){
-  const m = n.match(/^([A-G])(#|b)?(\d)$/), L = m[1], acc = m[2], o = +m[3];
-  let d = clef==='bass' ? (o-2)*7 + LET.indexOf(L) - 4 : (o-4)*7 + LET.indexOf(L) - 2;
-  let mark = '';
-  if(d >= 17){ d -= 7; mark = '8va'; } else if(d <= -9){ d += 7; mark = '8vb'; }
-  const Y = v => 66 - v*3, x = 36;
-  let s = `<svg class="staff" viewBox="0 0 52 84" aria-hidden="true">`;
-  for(let v=0; v<=8; v+=2) s += `<line class="st-line" x1="4" x2="50" y1="${Y(v)}" y2="${Y(v)}"/>`;
-  if(d <= -2) for(let v=-2; v>=d; v-=2) s += `<line class="st-line" x1="${x-7}" x2="${x+7}" y1="${Y(v)}" y2="${Y(v)}"/>`;
-  if(d >= 10) for(let v=10; v<=d; v+=2) s += `<line class="st-line" x1="${x-7}" x2="${x+7}" y1="${Y(v)}" y2="${Y(v)}"/>`;
-  s += `<ellipse class="st-head" cx="${x}" cy="${Y(d)}" rx="4.4" ry="3.1" transform="rotate(-20 ${x} ${Y(d)})"/>`;
-  if(acc) s += `<text class="st-txt" x="${x-12}" y="${Y(d)+4}" font-size="11" text-anchor="middle">${acc==='#'?'\u266f':'\u266d'}</text>`;
-  s += `<text class="st-txt" x="5" y="8" font-size="7" font-style="italic">${clef==='bass'?'bass':''}${mark?(clef==='bass'?' ':'')+mark:''}</text>`;
-  return s + '</svg>';
-}
+function staffSVG(n, clef){ return NSTAFF(n, clef || 'treble'); }
 
 /* harmonic series, valve combinations, slide positions */
 const partials = (fund, from, to) => { const out = []; for(let n=from; n<=to; n++){ const e = 12*Math.log2(n), r = Math.round(e); out.push({n, p: fund + r, dev: Math.round((e - r)*100)}); } return out; };
@@ -4823,22 +4996,7 @@ const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const LET = 'CDEFGAB';
 const ORD = ['','1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th'];
 
-function staffSVG(n, clef){
-  const m = n.match(/^([A-G])(#|b)?(\d)$/), L = m[1], acc = m[2], o = +m[3];
-  let d = clef==='bass' ? (o-2)*7 + LET.indexOf(L) - 4 : clef==='alto' ? (o-3)*7 + LET.indexOf(L) - 3 : (o-4)*7 + LET.indexOf(L) - 2;
-  let mark = '';
-  if(d >= 17){ d -= 7; mark = '8va'; } else if(d <= -9){ d += 7; mark = '8vb'; }
-  const Y = v => 66 - v*3, x = 36;
-  let s = `<svg class="staff" viewBox="0 0 52 84" aria-hidden="true">`;
-  for(let v=0; v<=8; v+=2) s += `<line class="st-line" x1="4" x2="50" y1="${Y(v)}" y2="${Y(v)}"/>`;
-  if(d <= -2) for(let v=-2; v>=d; v-=2) s += `<line class="st-line" x1="${x-7}" x2="${x+7}" y1="${Y(v)}" y2="${Y(v)}"/>`;
-  if(d >= 10) for(let v=10; v<=d; v+=2) s += `<line class="st-line" x1="${x-7}" x2="${x+7}" y1="${Y(v)}" y2="${Y(v)}"/>`;
-  s += `<ellipse class="st-head" cx="${x}" cy="${Y(d)}" rx="4.4" ry="3.1" transform="rotate(-20 ${x} ${Y(d)})"/>`;
-  if(acc) s += `<text class="st-txt" x="${x-12}" y="${Y(d)+4}" font-size="11" text-anchor="middle">${acc==='#'?'\u266f':'\u266d'}</text>`;
-  const tag = (clef==='treble' ? '' : clef) + (mark ? (clef==='treble' ? '' : ' ') + mark : '');
-  if(tag) s += `<text class="st-txt" x="5" y="8" font-size="7" font-style="italic">${tag}</text>`;
-  return s + '</svg>';
-}
+function staffSVG(n, clef){ return NSTAFF(n, clef || 'treble'); }
 
 /* hand frames: semitones above the open string for each finger, relative to where finger 1 sits */
 const VV_OFF = {'1':{'-1':'low 1','0':''}, '2':{'1':'low 2','2':'high 2'}, '3':{'3':'','4':'high 3'}, '4':{'5':'','4':'low 4','6':'extended 4'}};
@@ -5087,19 +5245,7 @@ function fingSVG(st, labels){
 }
 const LET = 'CDEFGAB';
 const pretty = n => n.replace(/^([A-G])#/,'$1\u266f').replace(/^([A-G])b(?=\d)/,'$1\u266d');
-function staffSVG(n){
-  const m = n.match(/^([A-G])(#|b)?(\d)$/), L = m[1], acc = m[2], o = +m[3];
-  let d = (o-4)*7 + LET.indexOf(L) - 2; const ott = d >= 17; if(ott) d -= 7;
-  const Y = v => 66 - v*3, x = 36;
-  let s = `<svg class="staff" viewBox="0 0 52 84" aria-hidden="true">`;
-  for(let v=0; v<=8; v+=2) s += `<line class="st-line" x1="4" x2="50" y1="${Y(v)}" y2="${Y(v)}"/>`;
-  if(d <= -2) for(let v=-2; v>=d; v-=2) s += `<line class="st-line" x1="${x-7}" x2="${x+7}" y1="${Y(v)}" y2="${Y(v)}"/>`;
-  if(d >= 10) for(let v=10; v<=d; v+=2) s += `<line class="st-line" x1="${x-7}" x2="${x+7}" y1="${Y(v)}" y2="${Y(v)}"/>`;
-  s += `<ellipse class="st-head" cx="${x}" cy="${Y(d)}" rx="4.4" ry="3.1" transform="rotate(-20 ${x} ${Y(d)})"/>`;
-  if(acc) s += `<text class="st-txt" x="${x-12}" y="${Y(d)+4}" font-size="11" text-anchor="middle">${acc==='#'?'\u266f':'\u266d'}</text>`;
-  if(ott) s += `<text class="st-txt" x="6" y="8" font-size="8" font-style="italic">8va</text>`;
-  return s + '</svg>';
-}
+function staffSVG(n){ return NSTAFF(n, 'treble'); }
 
 /* notes: first fingering is the standard one */
 const LOW = [
@@ -5315,19 +5461,7 @@ function fingSVG(st, labels){
 }
 const LET = 'CDEFGAB';
 const pretty = n => n.replace(/^([A-G])#/,'$1\u266f').replace(/^([A-G])b(?=\d)/,'$1\u266d');
-function staffSVG(n){
-  const m = n.match(/^([A-G])(#|b)?(\d)$/), L = m[1], acc = m[2], o = +m[3];
-  let d = (o-4)*7 + LET.indexOf(L) - 2; const ott = d >= 17; if(ott) d -= 7;
-  const Y = v => 66 - v*3, x = 36;
-  let s = `<svg class="staff" viewBox="0 0 52 84" aria-hidden="true">`;
-  for(let v=0; v<=8; v+=2) s += `<line class="st-line" x1="4" x2="50" y1="${Y(v)}" y2="${Y(v)}"/>`;
-  if(d <= -2) for(let v=-2; v>=d; v-=2) s += `<line class="st-line" x1="${x-7}" x2="${x+7}" y1="${Y(v)}" y2="${Y(v)}"/>`;
-  if(d >= 10) for(let v=10; v<=d; v+=2) s += `<line class="st-line" x1="${x-7}" x2="${x+7}" y1="${Y(v)}" y2="${Y(v)}"/>`;
-  s += `<ellipse class="st-head" cx="${x}" cy="${Y(d)}" rx="4.4" ry="3.1" transform="rotate(-20 ${x} ${Y(d)})"/>`;
-  if(acc) s += `<text class="st-txt" x="${x-12}" y="${Y(d)+4}" font-size="11" text-anchor="middle">${acc==='#'?'\u266f':'\u266d'}</text>`;
-  if(ott) s += `<text class="st-txt" x="6" y="8" font-size="8" font-style="italic">8va</text>`;
-  return s + '</svg>';
-}
+function staffSVG(n){ return NSTAFF(n, 'treble'); }
 
 /* notes: first fingering is the standard one (guide notation) */
 const CHAL = [
@@ -5476,21 +5610,7 @@ function fingSVG(I, st, labels){
   }
   return s + '</svg>';
 }
-function staffSVG(n, clef){
-  const m = n.match(/^([A-G])(#|b)?(\d)$/), L = m[1], acc = m[2], o = +m[3];
-  let d = clef==='bass' ? (o-2)*7 + LET.indexOf(L) - 4 : (o-4)*7 + LET.indexOf(L) - 2;
-  let mark = ''; if(d >= 17){ d -= 7; mark = '8va'; }
-  const Y = v => 66 - v*3, x = 36;
-  let s = `<svg class="staff" viewBox="0 0 52 84" aria-hidden="true">`;
-  for(let v=0; v<=8; v+=2) s += `<line class="st-line" x1="4" x2="50" y1="${Y(v)}" y2="${Y(v)}"/>`;
-  if(d <= -2) for(let v=-2; v>=d; v-=2) s += `<line class="st-line" x1="${x-7}" x2="${x+7}" y1="${Y(v)}" y2="${Y(v)}"/>`;
-  if(d >= 10) for(let v=10; v<=d; v+=2) s += `<line class="st-line" x1="${x-7}" x2="${x+7}" y1="${Y(v)}" y2="${Y(v)}"/>`;
-  s += `<ellipse class="st-head" cx="${x}" cy="${Y(d)}" rx="4.4" ry="3.1" transform="rotate(-20 ${x} ${Y(d)})"/>`;
-  if(acc) s += `<text class="st-txt" x="${x-12}" y="${Y(d)+4}" font-size="11" text-anchor="middle">${acc==='#'?'\u266f':'\u266d'}</text>`;
-  const lab = [clef==='bass' ? 'bass' : '', mark].filter(Boolean).join(' ');
-  if(lab) s += `<text class="st-txt" x="5" y="8" font-size="7" font-style="italic">${lab}</text>`;
-  return s + '</svg>';
-}
+function staffSVG(n, clef){ return NSTAFF(n, clef || 'treble'); }
 const SEMI = n => { const m = n.match(/^([A-G])(#|b)?(\d)$/); return [0,2,4,5,7,9,11][LET.indexOf(m[1])] + (m[2]==='#'?1:m[2]==='b'?-1:0) + (+m[3]+1)*12; };
 function make(I){
   I.ORDER = Object.keys(I.K);
@@ -6085,8 +6205,17 @@ function renderFinger(){
       card.appendChild(row); box.appendChild(card);
     }
   }
+  addJumpBar();
 }
 $('fInst').addEventListener('change', renderFinger);
+// Jump between registers / strings in long note lists
+function addJumpBar(){
+  const ch = $('fChart'), hs = [...ch.querySelectorAll('h2')];
+  if(hs.length < 3) return;
+  const nav = document.createElement('nav'); nav.className = 'fjump'; nav.setAttribute('aria-label', 'Jump to');
+  for(const h of hs){ const b = document.createElement('button'); b.textContent = h.firstChild.textContent.trim(); b.addEventListener('click', () => h.scrollIntoView({behavior:'smooth', block:'start'})); nav.appendChild(b); }
+  ch.prepend(nav);
+}
 for(const b of $('fViews').children) b.addEventListener('click', () => { fView = b.dataset.v; renderFinger(); });
 $('fPause').addEventListener('click', () => { const on = $('fChart').classList.toggle('paused'); $('fPause').setAttribute('aria-pressed', on); $('fPause').textContent = on ? 'Resume blinking' : 'Pause blinking'; });
 window.fingerReady = true;
