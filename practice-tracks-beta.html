@@ -261,6 +261,14 @@ html.g-lock,html.g-lock body{overflow:hidden;overscroll-behavior:none}
 .t-guide:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 .t-guide.g-in{width:32px;height:32px;margin-top:.1rem}
 .g-card.g-center{left:50%;top:50%;width:min(440px,calc(100vw - 20px));transform:translate(-50%,-50%);animation:none}
+
+.srow{display:flex;gap:.5rem;align-items:center}
+.srow .search{flex:1;min-width:0}
+.srow .fbtn{position:relative;width:44px;height:44px;min-height:0;padding:0;justify-content:center;flex:none;border-radius:12px}
+.srow .fbtn svg{width:20px;height:20px}
+.srow .fbtn b{position:absolute;top:-6px;right:-6px}
+.fbar:not(:has(:not([hidden]):not(:empty))){display:none}
+.fbar{margin:.45rem 0 .1rem}
 </style>
 </head>
 <body>
@@ -273,8 +281,8 @@ html.g-lock,html.g-lock body{overflow:hidden;overscroll-behavior:none}
     <button type="button" class="t-guide" data-guide aria-label="How to use the track controls" title="How to use"><span aria-hidden="true">i</span></button></div>
   <p class="lead">Pick a piece and the part you play. It plays right here.</p>
   <div class="subcard"><p><b>New tracks added regularly.</b> Get them first on YouTube.</p><a class="sub" href="https://www.youtube.com/@nusical-music?sub_confirmation=1" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9v6l5-3z" fill="#E1251B"/></svg>Subscribe</a></div>
-  <p style="background:#12182B;color:#F4EBD9;border-radius:10px;padding:.5rem .8rem;font-size:.85rem;margin:.5rem 0">Test page: speed and loop controls. Not linked from the app.</p><label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="q" placeholder="Search composer or piece" aria-label="Search composer or piece" autocomplete="off"></label>
-  <div class="fbar"><button type="button" class="fbtn" id="fbtn" aria-expanded="false" aria-controls="fpanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Filters</span><b id="fcount" hidden></b></button><span class="fres" id="fres"></span><button type="button" class="fclr" id="fclr" hidden>Clear</button></div>
+  <p style="background:#12182B;color:#F4EBD9;border-radius:10px;padding:.5rem .8rem;font-size:.85rem;margin:.5rem 0">Test page. Not linked from the app.</p><div class="srow"><label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="q" placeholder="Search composer or piece" aria-label="Search composer or piece" autocomplete="off"></label><button type="button" class="fbtn" aria-label="Filters" title="Filters" id="fbtn" aria-expanded="false" aria-controls="fpanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><b id="fcount" hidden></b></button></div>
+  <div class="fbar"><span class="fres" id="fres"></span><button type="button" class="fclr" id="fclr" hidden>Clear</button></div>
   <div class="fpanel" id="fpanel" hidden>
     <label class="fsel"><span>I play</span><select id="fInst"><option value="">Any instrument</option></select></label>
     <label class="fsel"><span>Ensemble</span><select id="fEns"><option value="">Any size</option></select></label>
