@@ -544,7 +544,8 @@ function ytApi(){
 // The player is built by the YouTube API itself, so it is always ready to be controlled.
 function hookPlayer(){
   const box = document.querySelector('.player');
-  if(!box){ if(yt) try{ yt.destroy(); }catch(e){} yt = null; ytFor = null; clearInterval(ytTimer); ytTimer = null; return; }
+  // Nothing playing: forget speed and loop, so every piece starts fresh next time.
+  if(!box){ if(yt) try{ yt.destroy(); }catch(e){} yt = null; ytFor = null; clearInterval(ytTimer); ytTimer = null; ps = {key:null, rate:1, A:null, B:null, loop:false, msg:'', resumeAt:null}; return; }
   const pc = document.querySelector('.strip .chip[aria-pressed="true"]');
   if(pc){ const st = pc.parentElement; st.scrollLeft = pc.offsetLeft - st.offsetLeft - (st.clientWidth - pc.offsetWidth) / 2; }
   // Speed and loop carry over when you switch parts within the same piece.
