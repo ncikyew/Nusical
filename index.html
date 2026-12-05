@@ -697,6 +697,49 @@ body.about-open{background:var(--bg)}
 .sf-links a:hover{color:var(--brass-ink)}
 .sf-note{margin:.2rem 0 0;font-size:.75rem}
 body.quiz-on .site-foot{display:none}
+
+/* How-to guides */
+.t-guide{margin-left:auto;flex:none;width:34px;height:34px;min-height:0;padding:0;border:0;border-radius:50%;background:#E8B75C;color:#12182B;display:grid;place-items:center;cursor:pointer;font:italic 700 1.1rem/1 Georgia,'Times New Roman',serif;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.t-guide[hidden]{display:none}
+.t-guide:hover{background:#F4CC7E}
+.t-guide:focus-visible{outline:2px solid #F4EBD9;outline-offset:2px}
+.g-back{position:fixed;inset:0;z-index:300;background:rgba(10,14,26,.55)}
+.g-back[hidden],.g-card[hidden]{display:none}
+html.g-lock,html.g-lock body{overflow:hidden;overscroll-behavior:none}
+.g-card{position:fixed;z-index:310;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 20px));max-height:calc(100vh - 24px);overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--brass);border-radius:16px;padding:.85rem 0;box-shadow:0 12px 36px rgba(10,14,26,.3);animation:gIn .2s ease-out}
+@keyframes gIn{from{opacity:0;transform:translate(-50%,-46%)}to{opacity:1;transform:translate(-50%,-50%)}}
+.g-top{display:flex;align-items:center;padding:0 1rem .6rem}.g-top b{flex:1;font-size:1rem}
+.g-x{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:1.3rem;line-height:1;cursor:pointer}
+.g-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.g-track::-webkit-scrollbar{display:none}
+.g-slide{flex:0 0 100%;min-width:0;scroll-snap-align:center;padding:0 1rem;box-sizing:border-box}
+.g-stage{height:132px;border-radius:12px;background:var(--bg);display:grid;place-items:center;overflow:hidden;padding:0 .5rem}
+.g-t{font-weight:700;font-size:.98rem;margin:.75rem 0 .2rem}
+.g-d{font-size:.9rem;color:var(--muted);margin:0;line-height:1.5;min-height:4.1em}
+.g-foot{display:flex;align-items:center;gap:.5rem;padding:.7rem 1rem 0}
+.g-dots{flex:1;display:flex;gap:.35rem;justify-content:center}.g-dots i{width:7px;height:7px;border-radius:4px;background:var(--line);transition:width .2s}.g-dots i.on{width:18px;background:var(--navy)}
+.g-nb{min-height:40px;padding:0 1rem;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.g-pr{background:var(--navy);border-color:var(--navy);color:#F4EBD9}
+.gm{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap;justify-content:center}
+.gcol{display:grid;gap:.8rem;justify-items:center}
+.gk{min-width:34px;height:30px;padding:0 .55rem;border-radius:8px;border:1px solid color-mix(in srgb,var(--brass) 45%,transparent);background:var(--surface);color:var(--ink);font-size:.76rem;font-weight:700;display:grid;place-items:center;white-space:nowrap}
+.gk-dark{background:var(--navy);border-color:var(--navy);color:#F4EBD9}
+.gc{height:28px;padding:0 .75rem;border-radius:999px;border:1px solid var(--brass);background:var(--brass-soft);color:var(--brass-ink);font-size:.76rem;font-weight:700;display:grid;place-items:center;white-space:nowrap}
+.gc.full{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.gbar{width:200px;height:8px;border-radius:4px;background:var(--line);position:relative}
+.ghead{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:var(--navy);left:50%}
+.gnote{font-size:.74rem;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){
+.g-tap{animation:gTap 2.4s infinite}.g-d1{animation-delay:.6s}.g-d2{animation-delay:1.2s}
+.g-on1{animation:gOn 3s infinite alternate}
+.g-tune{animation:gTune 3s ease-in-out infinite}
+.g-blink{animation:gBlink 1s steps(1,end) infinite}
+}
+@keyframes gTap{0%,100%{background:var(--surface);color:var(--ink)}40%,70%{background:var(--navy);color:#F4EBD9;border-color:var(--navy)}}
+@keyframes gOn{0%,30%{background:var(--brass-soft);color:var(--brass-ink)}50%,100%{background:var(--navy);color:#F4EBD9;border-color:var(--navy)}}
+@keyframes gTune{0%{left:20%}50%{left:62%}75%,100%{left:50%}}
+@keyframes gBlink{0%{background:var(--brass);color:#fff}50%{background:var(--surface);color:var(--ink)}}
+@media (prefers-color-scheme:dark){.g-pr,.gk-dark{background:#F4EBD9;border-color:#F4EBD9;color:#12182B}.g-dots i.on,.ghead{background:#F4EBD9}}
 </style>
 <!-- Google tag (gtag.js) for Google Analytics (Netlify copy only; leave out of the claude.ai artifact).
      Page views are sent per tab from the app code, so the automatic one is off. -->
@@ -723,6 +766,7 @@ body.quiz-on .site-foot{display:none}
     </div>
     <div class="title-row">
       <h1 id="title">Transpose</h1>
+      <button type="button" class="t-guide" id="toolGuide" aria-label="How to use this tool" title="How to use" hidden><span aria-hidden="true">i</span></button>
     </div>
     <nav class="tabs" aria-label="Features">
       <a href="#notes" id="tabNotes"><svg viewBox="0 0 24 24"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg><span data-s="Transp.">Transpose</span></a>
@@ -1287,6 +1331,94 @@ function renderHome(){
   const cs = $('otdFig').querySelector('svg[data-crop]');
   if(cs) requestAnimationFrame(() => { try{ const b = cs.getBBox(); if(b.width) cs.setAttribute('viewBox', `${b.x-3} ${b.y-3} ${b.width+6} ${b.height+6}`); }catch(err){} });
 }
+
+/* ---------- how-to guides ---------- */
+// k = button, kd = dark (active) button, c = chip; tap/tap4 = animated press.
+const gk = (t, x) => `<span class="gk${x ? ' ' + x : ''}">${t}</span>`, gc = (t, x) => `<span class="gc${x ? ' ' + x : ''}">${t}</span>`;
+const row = (...a) => `<div class="gm">${a.join('')}</div>`, col = (...a) => `<div class="gcol">${a.join('')}</div>`, note = t => `<span class="gnote">${t}</span>`;
+const TOOL_GUIDES = {
+  notes: ['Transpose', [
+    ['Choose From and To', 'Pick the instrument your part is written for under From, and the one you want under To. ⇄ swaps them.', row(gc('From: B♭ clarinet','full'), gk('⇄','g-tap'), gc('To: Concert pitch','full'))],
+    ['Enter your notes', 'Tap the note pad or type the notes. ⌫ removes the last note and Clear starts again.', row(gk('C'), gk('D','g-tap'), gk('E'), gk('F'), gk('⌫'))],
+    ['Sharps or flats', 'Choose ♯ or ♭ to set how the pad and the answer spell black notes, such as F♯ or G♭.', row(gk('♯','g-tap'), gk('♭','g-tap g-d2'))],
+    ['Read the answer', 'The transposed notes appear straight away, written for the To instrument.', col(row(gc('D'), gc('E'), gc('F♯','g-on1')), note('Written for your To instrument'))],
+    ['Use the note map', 'The map shows every note for From, concert pitch and To side by side. Your notes are highlighted; tap any row to compare.', col(row(gk('D'), gk('C','gk-dark'), gk('A')), note('From · Concert · To'))]
+  ]],
+  scales: ['Scales', [
+    ['Pick a key and scale', 'Choose the concert key and the scale or mode, such as major, harmonic minor or Dorian.', row(gc('Concert key: D','full'), gc('Scale: Major','g-on1'))],
+    ['Set your instrument and clef', 'Choose your instrument to see the scale in your written key, and the clef you read.', row(gc('B♭ clarinet','full'), gk('Treble','g-tap'))],
+    ['Read and hear it', 'The scale is drawn on the staff with a short description. Play scale plays it; tap any note to hear just that note.', row(gk('▶ Play scale','g-tap'))],
+    ['Playback is at concert pitch', 'What you hear is the real sounding pitch, so it matches a piano or the tuner.', col(row(gk('♪'), gk('♪','g-tap'), gk('♪')), note('Sounds at concert pitch'))]
+  ]],
+  chords: ['Chords', [
+    ['Two ways in', 'Pick notes to find out what chord they make, or Name a chord to see its notes.', row(gk('Pick notes','gk-dark'), gk('Name a chord','g-tap'))],
+    ['Pick notes', 'Tap two or more notes on the pad, then Analyse to see which chords they could be.', row(gk('C','g-tap'), gk('E','g-tap g-d1'), gk('G','g-tap g-d2'), gk('Analyse','gk-dark'))],
+    ['Name a chord', 'Type a chord symbol such as Cm7 or F♯7♭9 to see its notes on the staff.', col(gc('Cm7','full'), note('C · E♭ · G · B♭'))],
+    ['Hear it and ad lib', 'Play the chord, and see the scales that fit over it for improvising.', row(gk('▶ Play','g-tap'), gc('Dorian'), gc('Minor pentatonic'))]
+  ]],
+  terms: ['Terms', [
+    ['Words or signs', 'Words covers over 500 Italian, German, French and Latin terms. Signs covers notation symbols.', row(gk('Words','gk-dark'), gk('Signs','g-tap'))],
+    ['Search', 'Type any part of a term, such as "rit" or "dolce". Results show as you type.', col(gc('dolce','full'), note('Sweetly and gently.'))],
+    ['Read the meaning', 'Each term shows its language and meaning, with the Chinese name where there is one.', row(gc('Italian'), gc('Sweetly and gently','full'))],
+    ['Browse signs', 'In Signs, pick a category or search to see each symbol drawn with what it means.', row(gc('Dynamics','g-on1'), gc('Articulation'), gc('Ornaments'))]
+  ]],
+  metronome: ['Metronome', [
+    ['Set the tempo', 'Use − and +, type a number, or tap a preset such as 60 or 120 beats per minute.', row(gk('−'), gk('100','gk-dark'), gk('+','g-tap'))],
+    ['Beats and clicks', 'Choose beats per bar for the accent, and clicks per beat to hear quavers, triplets or semiquavers.', row(gc('4 beats','full'), gc('2 clicks','g-on1'))],
+    ['Start and stop', 'Tap Start, or press the space bar on a keyboard. On iPhone, turn off silent mode to hear the click.', row(gk('Start','g-tap'))],
+    ['Tap tempo', 'Tap the button in time with the music and the metronome picks up that speed.', row(gk('Tap tempo','g-tap'), gk('Tap tempo','g-tap g-d1'))]
+  ]],
+  tuner: ['Tuner', [
+    ['Choose your instrument', 'Pick your instrument so the note name matches what you read on your part.', row(gc('Your instrument: Flute','full'))],
+    ['Set the reference', 'Change A4 with − and + to match your group, such as 440 or 442 Hz.', row(gk('−'), gk('442 Hz','gk-dark'), gk('+','g-tap'))],
+    ['Tune a note', 'Tap Start tuner and play a long note. Centre the needle: left is flat, right is sharp.', col(`<div class="gbar"><div class="ghead g-tune"></div></div>`, note('♭ flat · in tune · sharp ♯'))],
+    ['Play with a drone', 'Pick a drone note, add the 5th if you like, and play scales or long notes against it by ear. Stop the tuner or wear headphones while the drone plays.', row(gk('D'), gk('▶ Play drone','g-tap'))]
+  ]],
+  fingering: ['Instrument', [
+    ['Pick your instrument', 'Choose it once; the app remembers it for next time.', row(gc('Instrument: Flute','full'))],
+    ['Choose a chart', 'Tips for practice advice, Notes for fingerings, then Trills, Tremolos and Harmonics where your instrument has them.', row(gk('Tips'), gk('Notes','gk-dark'), gk('Trills','g-tap'))],
+    ['Jump to a note', 'In long charts, use the bar at the top to jump between registers or strings.', row(gc('Low','full'), gc('Middle','g-on1'), gc('High','full'))],
+    ['Read trills', 'Hold the dark keys and move only the blinking ones. Pause blinking stops the animation.', row(gk('●','gk-dark'), gk('○','g-blink'), gk('Pause blinking'))]
+  ]],
+  quiz: ['Quiz', [
+    ['Pick a quiz', 'Choose By grade, By topic or Ear training.', row(gk('By grade','gk-dark'), gk('By topic','g-tap'), gk('Ear training'))],
+    ['Choose a level', 'Pick a grade or level, then Start quiz for 10 questions.', row(gc('Grade 3','g-on1'), gk('Start quiz','gk-dark'))],
+    ['Answer and learn', 'Each answer shows an explanation, so you learn as you go. Ear training plays each question by itself; you can replay it.', row(gk('✓','g-tap'), gk('Explanation'))],
+    ['See your score', 'At the end you see your score and can try another quiz at the same level or choose a new one.', col(gc('8 / 10','g-on1'), note('Try another quiz'))]
+  ]]
+};
+let guideEl = null, guideBack = null, guideLast = null, guideSteps = [];
+function openGuide(v){
+  const g = TOOL_GUIDES[v]; if(!g) return;
+  guideSteps = g[1]; guideLast = document.activeElement;
+  if(!guideBack){ guideBack = document.createElement('div'); guideBack.className = 'g-back'; document.body.appendChild(guideBack); }
+  if(!guideEl){ guideEl = document.createElement('div'); guideEl.className = 'g-card'; guideEl.setAttribute('role', 'dialog'); guideEl.setAttribute('aria-labelledby', 'gTitle'); document.body.appendChild(guideEl);
+    guideEl.addEventListener('click', e => {
+      const tr = $('gTrack'), idx = Math.round(tr.scrollLeft / tr.clientWidth);
+      if(e.target.closest('[data-gx]')) closeGuide();
+      else if(e.target.closest('#gNext')) idx >= guideSteps.length - 1 ? closeGuide() : tr.scrollTo({left:(idx + 1) * tr.clientWidth, behavior:'smooth'});
+      else if(e.target.closest('#gPrev')) tr.scrollTo({left:Math.max(0, idx - 1) * tr.clientWidth, behavior:'smooth'});
+    });
+    guideEl.addEventListener('keydown', e => {
+      if(e.key === 'Escape') closeGuide();
+      if(e.key === 'Tab'){ const f = [...guideEl.querySelectorAll('button')].filter(b => b.style.visibility !== 'hidden'); const a = f[0], z = f.at(-1);
+        if(e.shiftKey && document.activeElement === a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey && document.activeElement === z){ e.preventDefault(); a.focus(); } }
+      const tr = $('gTrack'), idx = Math.round(tr.scrollLeft / tr.clientWidth);
+      if(e.key === 'ArrowRight') tr.scrollTo({left:Math.min(guideSteps.length - 1, idx + 1) * tr.clientWidth, behavior:'smooth'});
+      if(e.key === 'ArrowLeft') tr.scrollTo({left:Math.max(0, idx - 1) * tr.clientWidth, behavior:'smooth'});
+    });
+  }
+  guideEl.innerHTML = `<div class="g-top"><b id="gTitle">How to use ${g[0]}</b><button type="button" class="g-x" data-gx aria-label="Close guide">×</button></div>
+    <div class="g-track" id="gTrack">${guideSteps.map((st, i) => `<section class="g-slide" aria-label="Step ${i + 1} of ${guideSteps.length}"><div class="g-stage">${st[2]}</div><p class="g-t">${i + 1}. ${st[0]}</p><p class="g-d">${st[1]}</p></section>`).join('')}</div>
+    <div class="g-foot"><button type="button" class="g-nb" id="gPrev">Back</button><div class="g-dots" id="gDots">${guideSteps.map(() => '<i></i>').join('')}</div><button type="button" class="g-nb g-pr" id="gNext">Next</button></div>`;
+  const tr = $('gTrack'), upd = () => { const i = Math.round(tr.scrollLeft / tr.clientWidth); [...$('gDots').children].forEach((d, k) => d.className = k === i ? 'on' : ''); $('gPrev').style.visibility = i ? 'visible' : 'hidden'; $('gNext').textContent = i === guideSteps.length - 1 ? 'Done' : 'Next'; };
+  tr.addEventListener('scroll', () => requestAnimationFrame(upd));
+  guideBack.hidden = false; guideEl.hidden = false; document.documentElement.classList.add('g-lock');
+  upd(); guideEl.querySelector('.g-x').focus();
+}
+function closeGuide(){ if(!guideEl || guideEl.hidden) return; guideEl.hidden = true; guideBack.hidden = true; document.documentElement.classList.remove('g-lock'); if(guideLast && guideLast.focus) guideLast.focus(); }
+$('toolGuide').addEventListener('click', () => openGuide(window.curView));
+
 function route(){
   // The score upload is switched off for now; old #score links fall back to the quiz.
   if(location.hash==='#score'){ location.replace('#quiz'); return; }
@@ -1323,6 +1455,7 @@ function route(){
   if(v==='terms' && !$('termIn').value.trim()) renderTermStart();
   if(v==='videos') openVideos(); else pauseVideo();
   window.curView = v; updateAd();
+  $('toolGuide').hidden = !TOOL_GUIDES[v]; closeGuide();
   document.body.dataset.view = v;
   const tabFor = {notes:'tabNotes', scales:'tabScales', chords:'tabChords', terms:'tabTerms', metronome:'tabMetro', tuner:'tabTuner', fingering:'tabFinger', quiz:'tabQuiz'}[v];
   const titleIcon = tabFor ? $(tabFor).querySelector('svg').outerHTML : v==='about' ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>' : '';
@@ -4521,7 +4654,7 @@ function updateAd(){
 // Add every change at the TOP: the newest is featured on About and every release is listed in the history.
 // Versions: a new feature bumps the middle number, a fix bumps the last.
 const RELEASES = [
-  {v:'1.16', date:'2026-12-06', title:'Practise along with tracks', notes:['Play, pause and skip 5 seconds','Slow tracks down to 0.5× or 0.75×','Loop a tricky passage with A and B','Switch parts mid-piece at the same moment'], go:'videos'},
+  {v:'1.16', date:'2026-12-06', title:'Practise along with tracks', notes:['Play, pause and skip 5 seconds','Slow tracks down to 0.5× or 0.75×','Loop a tricky passage with A and B','Switch parts mid-piece at the same moment','Tap the gold i on any tool for a quick guide','Track filters next to the search bar'], go:'videos'},
   {v:'1.15', date:'2026-12-05', title:'A fresh look', notes:['Opens straight to Home','Music trivia and jokes on Home','Navy headers and buttons, bigger tap targets','Side-by-side layout on bigger screens','Each fingering shows its note on the staff','Terms opens with common terms','Metronome tempo presets','Practice tracks: filters and tidier buttons','Footer with quick links'], go:'home'},
   {v:'1.14', date:'2026-12-05', title:'A home for every tool', text:'Nusical now opens on a Home screen with every tool one tap away.', notes:['Continue straight from the tool you used last','Videos are now Practice tracks','Chords and Scales swapped places in the tab bar'], go:'home'},
   {v:'1.13', date:'2026-12-03', title:'Recordings', text:'All the play-alongs in one place, by composer and piece.', notes:['Pick the full piece or the part you want to play','Videos play right on the page','New recordings appear by themselves'], go:'videos'},
