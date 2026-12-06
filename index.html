@@ -1616,7 +1616,26 @@ function renderHome(){
 const gk = (t, x) => `<span class="gk${x ? ' ' + x : ''}">${t}</span>`, gc = (t, x) => `<span class="gc${x ? ' ' + x : ''}">${t}</span>`;
 const row = (...a) => `<div class="gm">${a.join('')}</div>`, col = (...a) => `<div class="gcol">${a.join('')}</div>`, note = t => `<span class="gnote">${t}</span>`;
 const TOOL_GUIDES = {
-  notes: ['Transpose', [
+  notesMel: ['Write a melody', [
+    ['Three ways in', 'Write a melody on the piano keys, upload a MusicXML file, or enter notes one by one.', row(gc('Write a melody','g-on1'), gc('Upload a file'), gc('By notes'))],
+    ['Pick From and To', 'From is the instrument the melody is written for. To is the one you want the part for.', row(gc('From: Concert pitch','full'), gc('To: B♭ clarinet','full'))],
+    ['Tap in notes', 'Choose a note length, then tap the piano keys. − and + change octave; Rest adds a rest.', row(gk('♩','g-tap'), gk('Rest'), gk('C'), gk('E','g-tap g-d1'))],
+    ['Fix a note', 'Tap any note on the stave, or use ‹ ›. ▲ ▼ move it, Insert adds before it, Delete removes it, Undo steps back.', row(gk('‹'), gk('▲','g-tap'), gk('▼'), gk('Undo'))],
+    ['Ties and slurs', 'Tap Tie/Slur, then the first and last note. Two same notes make a tie; different notes make a slur.', row(gk('Tie/Slur','g-tap'), gk('♪','g-tap g-d1'), gk('♪','g-tap g-d2'))],
+    ['Key, time and clef', 'Use the buttons, or tap the sign on the stave. The change applies from that bar.', row(gk('Key','g-tap'), gk('Time'), gk('Clef'))],
+    ['Title and note names', 'Add a title, composer and arranger. Tick Note names to show letters under the notes.', row(gc('Title','full'), gk('✓ Note names','g-tap'))],
+    ['Save your melody', 'Nothing is kept unless you tap Save. Open brings back a saved melody; New starts fresh.', row(gk('New'), gk('Open'), gk('Save','g-tap'))],
+    ['Transpose and download', 'Tap Transpose and watch one short ad. Then download a PDF or MusicXML.', row(gk('Transpose · watch 1 ad','gk-dark g-tap'), gk('PDF'), gk('MusicXML'))]
+  ]],
+  notesFile: ['Upload a file', [
+    ['Get a MusicXML file', 'Export MusicXML (.musicxml, .xml or .mxl) from MuseScore, Sibelius, Finale or Dorico, or use a converter for PDFs.', row(gc('.musicxml'), gc('.mxl','g-on1'))],
+    ['Upload it', 'Tap Choose file, or try a sample score to see how it works.', row(gk('Choose file','g-tap'), gk('Sample score'))],
+    ['Pick From and To', 'From is what the file is written for. To is the instrument you want.', row(gc('From: Concert pitch','full'), gc('To: E♭ alto sax','full'))],
+    ['Choose parts and note names', 'Tick the parts to transpose. Tick Note names to add letters under the notes.', row(gk('✓ Flute','g-tap'), gk('Oboe'), gk('✓ Note names','g-tap g-d1'))],
+    ['Check the preview', 'The first 8 bars appear in the new key. The octave is set to fit your instrument automatically.', col(row(gk('♪'), gk('♪','g-tap'), gk('♪')), note('First 8 bars'))],
+    ['Watch 1 ad to download', 'Tap Watch 1 ad to download. After the short ad, download a PDF or MusicXML.', row(gk('Watch 1 ad','gk-dark g-tap'), gk('PDF'), gk('MusicXML'))]
+  ]],
+  notes: ['By notes', [
     ['Pick how you enter music', 'Write a melody on the piano keys, upload a MusicXML file, or enter notes one by one.', row(gc('Write a melody','g-tap'), gc('Upload a file'), gc('By notes'))],
     ['Choose From and To', 'Pick the instrument your part is written for under From, and the one you want under To. ⇄ swaps them.', row(gc('From: B♭ clarinet','full'), gk('⇄','g-tap'), gc('To: Concert pitch','full'))],
     ['Enter your notes', 'Tap the note pad or type the notes. ⌫ removes the last note and Clear starts again.', row(gk('C'), gk('D','g-tap'), gk('E'), gk('F'), gk('⌫'))],
@@ -1669,6 +1688,7 @@ const TOOL_GUIDES = {
 };
 let guideEl = null, guideBack = null, guideLast = null, guideSteps = [];
 function openGuide(v){
+  if(v==='notes'){ let m='mel'; try{ m=localStorage.getItem('txMode')||'mel'; }catch(e){} v = m==='file' ? 'notesFile' : m==='mel' ? 'notesMel' : 'notes'; }
   const g = TOOL_GUIDES[v]; if(!g) return;
   guideSteps = g[1]; guideLast = document.activeElement;
   if(!guideBack){ guideBack = document.createElement('div'); guideBack.className = 'g-back'; document.body.appendChild(guideBack); }
