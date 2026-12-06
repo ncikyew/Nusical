@@ -1,0 +1,1051 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nusical · Instrument models</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF1F4;--surface:#FFFFFF;--ink:#1C2333;--muted:#5A6475;--rule:#C9D0DA;
+  --brass:#7E5A14;--brass-fill:#9A6E1C;--on-brass:#FFFFFF;--hi:#F3E7CC;
+  --tray-bg:#2E2522;--tray-ink:#F4EEE4;--tray-muted:#C9BFB3;
+  --serif:Spectral,Georgia,serif;
+  --sans:Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#151A24;--surface:#1E2533;--ink:#E6E9EF;--muted:#9AA3B5;--rule:#333C4D;
+    --brass:#E0B460;--brass-fill:#D9A84A;--on-brass:#1C2333;--hi:#3A3222;
+    --tray-bg:#E7E1D3;--tray-ink:#1B1612;--tray-muted:#5A5048;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#151A24;--surface:#1E2533;--ink:#E6E9EF;--muted:#9AA3B5;--rule:#333C4D;
+  --brass:#E0B460;--brass-fill:#D9A84A;--on-brass:#1C2333;--hi:#3A3222;
+  --tray-bg:#E7E1D3;--tray-ink:#1B1612;--tray-muted:#5A5048;color-scheme:dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brass-fill);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+.nback{display:flex;align-items:center;gap:8px;padding:10px 0 0;text-decoration:none;color:var(--ink);font:600 17px/1 var(--serif)}
+.nback b{margin-left:auto;font:600 14px var(--sans);color:var(--brass);border:1px solid var(--rule);border-radius:999px;padding:6px 12px;background:var(--surface)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--rule)}
+.headrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 6px}
+h1{font:600 26px/1.05 var(--serif);margin:0;letter-spacing:-.01em}
+.tabs{display:flex;gap:2px;background:var(--surface);border:1px solid var(--rule);border-radius:999px;padding:3px}
+.tabs button{border:0;background:none;padding:6px 14px;border-radius:999px;font-weight:500;font-size:14px;cursor:pointer;color:var(--muted)}
+.tabs button[aria-current="page"]{background:var(--ink);color:var(--bg)}
+.rail{display:flex;align-items:baseline;gap:6px 20px;overflow-x:auto;padding:8px 0 10px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail button{font:600 19px/1.15 var(--serif);background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:2px 0;white-space:nowrap;cursor:pointer}
+.rail button:hover{color:var(--ink)}
+.rail button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--brass-fill)}
+.rail .fam{font-size:13px;color:var(--muted);white-space:nowrap;padding-left:6px;border-left:1px solid var(--rule)}
+.rail .fam:first-of-type{border-left:0;padding-left:0}
+main{padding:18px 0 140px}
+.searchrow{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.search{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:0 12px}
+.search input{flex:1;min-width:0;border:0;background:none;padding:11px 0;outline:none;font-size:16px}
+.search svg{flex:none;color:var(--muted)}
+.btn{border:1px solid var(--rule);background:var(--surface);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:500;font-size:14px}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.brass{background:var(--brass-fill);color:var(--on-brass);border-color:var(--brass-fill)}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:36px}
+#filterBtn{display:none}
+aside .fg{margin-bottom:20px}
+aside h2{font:600 13px/1.3 var(--sans);color:var(--muted);margin:0 0 8px}
+aside label{display:block;font-size:14px;margin-bottom:12px;color:var(--muted)}
+aside select{display:block;width:100%;margin-top:4px;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--surface);color:var(--ink);font-size:15px}
+.flabel{font-size:14px;color:var(--muted);margin-bottom:4px}
+details.ms{position:relative;margin-bottom:12px}
+details.ms summary{list-style:none;cursor:pointer;padding:8px 30px 8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--surface);color:var(--ink);font-size:15px;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+details.ms summary::-webkit-details-marker{display:none}
+details.ms summary::after{content:"";position:absolute;right:12px;top:50%;width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-70%) rotate(45deg)}
+.mspanel{position:absolute;z-index:6;left:0;right:0;top:calc(100% + 4px);background:var(--surface);border:1px solid var(--rule);border-radius:8px;max-height:260px;overflow:auto;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.15)}
+aside label.msopt{display:flex;align-items:center;gap:8px;margin:0;padding:7px 8px;color:var(--ink);font-size:15px;border-radius:6px;cursor:pointer}
+.msopt:hover{background:var(--bg)}
+.msopt input{accent-color:var(--brass-fill);width:16px;height:16px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.linkbtn{background:none;border:0;padding:0;color:var(--brass);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.count{font-size:14px;color:var(--muted)}
+.toolbar select{padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--surface);font-size:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:16px 0;border-bottom:1px solid var(--rule)}
+.row .mk{font-size:13px;color:var(--muted);font-weight:500}
+.row h3{font:400 27px/1.08 var(--serif);margin:1px 0 4px}
+.row .aka{font:400 17px var(--serif);color:var(--muted)}
+.row .meta{font-size:14px}
+.row .spec{font-size:14px;color:var(--muted);margin-top:2px}
+.side{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:10px;text-align:right}
+.price{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.price.unk,.price.disc{color:var(--muted)}
+.price small{display:block;font-size:12px;color:var(--muted)}
+.cmp{border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:6px 13px;font-weight:500;font-size:14px;cursor:pointer;white-space:nowrap}
+.cmp[aria-pressed="true"]{background:var(--brass-fill);border-color:var(--brass-fill);color:var(--on-brass)}
+.vars{grid-column:1/-1;border-left:2px solid var(--brass-fill);padding:2px 0 4px 14px;margin-top:2px}
+.vrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule)}
+.vname{font:400 19px/1.2 var(--serif)}
+.vspec{font-size:13px;color:var(--muted)}
+.vside{display:flex;align-items:center;gap:10px;flex:none}
+.vars .linkbtn{margin-top:10px}
+.cmp.vt[aria-expanded="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media (max-width:520px){.vrow{flex-direction:column;align-items:flex-start}.vside{width:100%;justify-content:space-between}}
+.empty{padding:40px 0;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin-top:28px;max-width:70ch}
+/* tray */
+.tray{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--tray-bg);color:var(--tray-ink);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));transform:translateY(110%);transition:transform .25s ease}
+.tray.show{transform:none}
+.tray .wrap{display:flex;align-items:center;gap:12px}
+.tray .label{font-size:14px;white-space:nowrap}
+.tray .label b{font:400 20px var(--serif)}
+.tray .items{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.tray .items::-webkit-scrollbar{display:none}
+.tray .it{display:flex;align-items:center;gap:4px;border:1px solid var(--tray-muted);border-radius:999px;padding:4px 6px 4px 10px;font-size:13px;white-space:nowrap}
+.tray .it button{border:0;background:none;color:var(--tray-ink);cursor:pointer;font-size:16px;line-height:1;padding:0 4px}
+.tray .clr{background:none;border:0;color:var(--tray-muted);cursor:pointer;font-size:14px;text-decoration:underline}
+.tray .go{background:var(--brass-fill);color:var(--on-brass);border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;white-space:nowrap}
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:40;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 14px;font-size:14px;max-width:min(520px,calc(100vw - 32px));display:flex;gap:12px;align-items:center;transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{background:none;border:1px solid currentColor;color:inherit;border-radius:8px;padding:5px 10px;cursor:pointer;white-space:nowrap;font-weight:500}
+/* compare dialog */
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(1120px,calc(100vw - 40px));max-width:none;max-height:calc(100vh - 40px);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,14,12,.55)}
+.dlg{display:flex;flex-direction:column;max-height:calc(100vh - 40px)}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--rule)}
+.dhead h2{font:400 26px/1.1 var(--serif);margin:0}
+.dhead .ctl{display:flex;gap:14px;align-items:center;font-size:14px}
+.dhead label{display:flex;gap:6px;align-items:center;cursor:pointer;white-space:nowrap}
+.dhead input{accent-color:var(--brass-fill);width:18px;height:18px}
+.tw{overflow:auto;flex:1}
+table{border-collapse:separate;border-spacing:0;min-width:100%}
+th,td{padding:10px 14px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;font-size:14px}
+thead th{position:sticky;top:0;background:var(--bg);z-index:2;font-weight:400;vertical-align:bottom;min-width:150px}
+thead th .b{display:block;font:500 12px var(--sans);color:var(--muted)}
+thead th .m{display:block;font:400 22px/1.1 var(--serif)}
+thead th button{margin-top:6px;background:none;border:0;padding:0;color:var(--brass);font-size:13px;cursor:pointer;text-decoration:underline}
+th[scope="row"]{position:sticky;left:0;background:var(--bg);z-index:1;color:var(--muted);font-weight:500;min-width:130px;max-width:170px}
+thead th:first-child{left:0;z-index:3}
+tr.sec th{font:600 13px var(--sans);color:var(--ink);padding-top:18px}
+tr.diff td{background:var(--hi)}
+tr.diff th[scope="row"]{color:var(--ink)}
+/* wizard */
+.wiz{max-width:660px;margin:0 auto}
+.step{font-size:13px;color:var(--muted);margin-bottom:6px}
+.prog{height:3px;background:var(--rule);border-radius:3px;margin-bottom:22px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--brass-fill);transition:width .3s}
+.q{font:400 34px/1.12 var(--serif);margin:0 0 6px}
+.qhelp{color:var(--muted);margin:0 0 18px}
+.opts{display:grid;gap:8px}
+.opts.cols{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.opt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;text-align:left;border:1px solid var(--rule);background:var(--surface);border-radius:12px;padding:13px 16px;cursor:pointer;font-size:16px}
+.opt:hover{border-color:var(--brass-fill)}
+.opt small{color:var(--muted);font-size:13px}
+.opt[aria-pressed="true"]{border-color:var(--brass-fill);box-shadow:inset 0 0 0 1px var(--brass-fill)}
+.fh{font-size:13px;color:var(--muted);margin:16px 0 8px}
+.wnav{display:flex;justify-content:space-between;margin-top:22px;gap:10px}
+.match{font-size:13px;color:var(--brass);font-weight:600}
+.miss{font-size:13px;color:var(--muted)}
+.wact{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+@media (max-width:820px){
+  .layout{grid-template-columns:1fr;gap:0}
+  #filterBtn{display:inline-block}
+  aside{display:none;background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:16px;margin-bottom:16px}
+  aside.open{display:block}
+  h1{font-size:26px}
+  .rail button{font-size:21px}
+  .row h3{font-size:24px}
+  dialog{width:100vw;max-width:100vw;height:100%;max-height:100%;margin:0;border-radius:0}
+  .dlg{height:100%;max-height:100%;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .dhead{flex-wrap:wrap;padding:12px 16px}
+  .q{font-size:28px}
+  .tray .label span{display:none}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="nback" href="index.html#fingering"><svg width="22" height="22" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="265" fill="#E8B75C"/><g fill="#12182B"><rect x="204" y="530" width="124" height="308" rx="62"/><rect x="409" y="348" width="124" height="490" rx="62"/><rect x="614" y="162" width="124" height="676" rx="62"/><circle cx="810" cy="195" r="93"/></g></svg><span>Nusical</span><b>‹ Instrument</b></a>
+    <div class="headrow">
+      <h1>Instrument models</h1>
+      <nav class="tabs" aria-label="Views">
+        <button data-view="browse">Browse</button>
+        <button data-view="find">Find my instrument</button>
+      </nav>
+    </div>
+    <div class="rail" id="rail" role="toolbar" aria-label="Instrument"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="browse">
+    <div class="searchrow">
+      <div class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search a model, brand or spec, e.g. split E, reverse leadpipe" aria-label="Search models" autocomplete="off">
+      </div>
+      <button class="btn" id="filterBtn" aria-expanded="false" aria-controls="filters">Filters</button>
+    </div>
+    <div class="layout">
+      <aside id="filters" aria-label="Filters"></aside>
+      <div>
+        <div class="toolbar">
+          <span class="count" id="count"></span>
+          <label class="count">Sort
+            <select id="sort">
+              <option value="brand">Brand</option>
+              <option value="priceAsc">Price, low to high</option>
+              <option value="priceDesc">Price, high to low</option>
+              <option value="level">Level</option>
+            </select>
+          </label>
+        </div>
+        <div id="list"></div>
+        <p class="note">Specs and price bands compiled from maker and dealer listings, November 2026. A dash means the spec isn’t confirmed yet. Discontinued models are listed for the used market and have no price band. Prices are approximate new prices in US dollars and vary by market and options. Models that come in several versions (tone holes, key metal, bell, valves, pitch) are grouped; open a model to see and compare its versions. Specs use one shared vocabulary across brands, so “ring keys”, “French model” and “open hole” all appear as Open hole.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="find" hidden>
+    <div class="wiz" id="wiz"></div>
+  </section>
+</main>
+
+<div class="tray" id="tray" aria-live="polite"></div>
+<div class="toast" id="toast" role="status"></div>
+<dialog id="cmpDlg" aria-labelledby="cmpTitle"><div class="dlg" id="cmpBody"></div></dialog>
+
+<script>
+/* ---------- Harmonised vocabulary ---------- */
+const VOC={
+ NSP:"Nickel silver, silver-plated",SCL:"Silver-clad",AG925:"Sterling silver (925)",AG958:"Britannia silver (958)",PTP:"Platinum-plated silver",AU9:"9K gold",AU14:"14K gold",
+ GREN:"Grenadilla",ABS:"Resin (ABS)",COMP:"Grenadilla composite",COCO:"Cocobolo",MAPLE:"Maple",PP:"Polypropylene",
+ YB:"Yellow brass",GB:"Gold brass",RB:"Rose brass",BRZ:"Bronze",NSB:"Nickel silver",
+ DRAWN:"Drawn",SOLD:"Soldered",
+ OPEN:"Open hole",CLOSED:"Closed hole",EITHER:"Open or closed hole",
+ FOOTC:"C foot",FOOTB:"B foot",FOOTCB:"C or B foot",
+ INLINE:"Inline G",OFFSET:"Offset G",GEITHER:"Inline or offset G",
+ TRAD:"Traditional",WAVE:"Wave",
+ STRAIGHT:"Straight",CURVED:"Curved",BOTHHJ:"Straight and curved",
+ NICKEL:"Nickel-plated",SILVER:"Silver-plated",EITHERK:"Nickel or silver-plated",
+ R13:"R13 family",RC:"RC family",
+ LOWEB:"Low E♭",LOWC:"Low C",
+ FULLCONS:"Full conservatory",THUMB:"Thumbplate",
+ STDB:"European-style",AK:"AK (American)",AMER:"American-style open",
+ LAC:"Lacquer",UNLAC:"Unlacquered",SILVERP:"Silver-plated",BLACK:"Black lacquer",GOLDP:"Gold-plated",AU18:"18K gold",AU24:"24K gold",PT:"Platinum",AUR9:"Aurumite 9K (rose gold over silver)",AUR14:"Aurumite 14K",AUAG9:"9K gold over silver",KA:"A",
+ BB:"B♭",KC:"C",
+ ONEPC:"One-piece",
+ STDLP:"Standard",REVLP:"Reverse",BOTHLP:"Standard or reverse",
+ MONEL:"Monel",
+ BRIT:"British short",AMERC:"American long",
+ SINGLEBB:"Single B♭",DOUBLE:"Double F/B♭",TRIPLE:"Triple",
+ KRUSPE:"Kruspe",GEYER:"Geyer",ALEX:"Alexander",
+ FIXED:"Fixed",DETACH:"Detachable",BOTHB:"Fixed or detachable",
+ SMALL:"Small",MED:"Medium",LARGE:"Large",
+ NOVALVE:"None (straight)",ROTOR:"Rotor",AXIAL:"Axial flow",
+ TRADW:"Traditional",OPENW:"Open",
+ SINGLE:"Single valve",DUALDEP:"Dual, dependent",DUALIND:"Dual, independent",
+ BBB:"BB♭",CC:"CC",EBT:"E♭",
+ S44:"4/4",S54:"5/4",
+ ROT:"Rotary",PISTTOP:"Top-action piston"
+};
+/* combined values count as each of their parts when filtering and matching */
+const COMBO={EITHER:["OPEN","CLOSED"],FOOTCB:["FOOTC","FOOTB"],GEITHER:["INLINE","OFFSET"],BOTHHJ:["STRAIGHT","CURVED"],EITHERK:["NICKEL","SILVER"],BOTHB:["FIXED","DETACH"],BOTHLP:["STDLP","REVLP"]};
+/* search synonyms, so brand-specific wording finds the harmonised value */
+const ALIAS={AG925:"sterling 925 solid silver",AG958:"958 britannia silver",NSP:"nickel silver plated",SCL:"silver clad",PTP:"platinum ptp",AU9:"gold 9k",AU14:"gold 14k",
+ GREN:"grenadilla blackwood mpingo wood",COMP:"green line greenline",OPEN:"french open ring keys",CLOSED:"plateau closed covered",EITHER:"open closed ring plateau",
+ FOOTB:"b foot low b",FOOTCB:"b foot c foot",OFFSET:"offset g",INLINE:"inline g",GEITHER:"offset inline",REVLP:"reverse reversed leadpipe",BOTHLP:"reverse leadpipe",
+ DRAWN:"drawn pulled tone holes",SOLD:"soldered tone holes sr",WAVE:"wave cut",KRUSPE:"kruspe",GEYER:"geyer",AXIAL:"axial flow valve",ROTOR:"rotor trigger f attachment",
+ OPENW:"open wrap",DUALIND:"independent dual",DUALDEP:"dependent dual stacked",BRZ:"bronze phosphor",LOWC:"low c",LOWEB:"low eb",AK:"ak bore american",AUR9:"aurumite rose gold",AUR14:"aurumite gold",AUAG9:"9kag gold on silver",PT:"platinum",AU18:"gold 18k",AU24:"gold 24k",KA:"a clarinet"};
+const FALIAS={splitE:"split e e mechanism e-mech",emech:"e mechanism split e",trigger:"trigger main slide",highFs:"high f#",lowA:"low a",comp:"compensating",lowF:"low f correction",auxEb:"auxiliary eb lever",leftF:"left f",highD:"high d"};
+
+const BANDS={1:"Under $1.5k",2:"$1.5k–3k",3:"$3k–6k",4:"$6k–10k",5:"$10k–20k",6:"Over $20k"};
+const LV={S:"Student",I:"Intermediate",P:"Professional"};
+const LVORD={S:0,I:1,P:2};
+const ORIGIN={JP:"Japan",US:"USA",FR:"France",DE:"Germany",UK:"United Kingdom",CH:"Switzerland",IT:"Italy",NL:"Netherlands",TW:"Taiwan",CN:"China"};
+const TRI={Y:"Standard",O:"Optional",N:"Not available"};
+
+/* ---------- Per-instrument schemas: the same rows for every brand ---------- */
+const f=(key,label,type,o={})=>({key,label,type,...o});
+const saxFields=extra=>[f("body","Body metal","v",{ask:"Which body metal?"}),f("finish","Finishes offered","v",{ask:"Which finish do you want?"}),f("highFs","High F♯ key","b"),...extra];
+const SCH={
+ piccolo:{label:"Piccolo",plural:"piccolos",fam:"W",sum:["body","cut","keys"],fields:[f("head","Headjoint","v"),f("body","Body","v",{ask:"Which body material?"}),f("keys","Keywork","v"),f("cut","Headjoint cut","v",{ask:"Which headjoint style?"}),f("emech","E mechanism","b",{ask:"Do you need an E mechanism?"})]},
+ flute:{label:"Flute",plural:"flutes",fam:"W",sum:["body","tone","foot"],fields:[f("head","Headjoint","v"),f("body","Body tube","v",{ask:"Which body tube material?"}),f("mech","Key mechanism","v"),f("tone","Tone holes","v",{ask:"Drawn or soldered tone holes?"}),f("holes","Keys","v",{ask:"Open or closed holes?"}),f("foot","Footjoint","v",{ask:"Which footjoint?"}),f("g","G key","v"),f("splitE","Split E","b",{ask:"Do you need a split E?"}),f("wall","Wall thickness","n",{unit:"mm"})]},
+ altoflute:{label:"Alto flute",plural:"alto flutes",fam:"W",sum:["body","hj"],fields:[f("head","Headjoint","v"),f("body","Body tube","v",{ask:"Which body material?"}),f("mech","Key mechanism","v"),f("hj","Headjoint shape","v",{ask:"Straight or curved headjoint?"})]},
+ clarinet:{label:"Clarinet",plural:"clarinets",fam:"W",sum:["pitch","body","bore"],fields:[f("pitch","Pitch","v",{ask:"B♭ or A clarinet?"}),f("body","Body","v",{ask:"Which body material?"}),f("keys","Key plating","v",{ask:"Which key plating?"}),f("bore","Bore family","v",{ask:"Which bore family?"}),f("auxEb","Auxiliary E♭ lever","b"),f("lowF","Low F correction key","b",{ask:"Do you want a low F correction key?"})]},
+ bassclarinet:{label:"Bass clarinet",plural:"bass clarinets",fam:"W",sum:["range","body"],fields:[f("range","Range","v",{ask:"How low does it need to go?"}),f("body","Body","v",{ask:"Which body material?"}),f("keys","Key plating","v")]},
+ oboe:{label:"Oboe",plural:"oboes",fam:"W",sum:["body","system","bore"],fields:[f("body","Body","v",{ask:"Which body material?"}),f("system","Key system","v",{ask:"Which key system?"}),f("bore","Bore style","v",{ask:"Which bore style?"}),f("leftF","Left F","b")]},
+ englishhorn:{label:"Cor anglais",plural:"cors anglais",fam:"W",sum:["body","system"],fields:[f("body","Body","v"),f("system","Key system","v")]},
+ bassoon:{label:"Bassoon",plural:"bassoons",fam:"W",sum:["body","highD"],fields:[f("body","Body","v",{ask:"Which body material?"}),f("highD","High D key","b",{ask:"Do you need a high D key?"})]},
+ sopsax:{label:"Soprano sax",plural:"soprano saxes",fam:"W",sum:["body","finish"],fields:saxFields([f("necks","Necks","t")])},
+ altosax:{label:"Alto sax",plural:"alto saxes",fam:"W",sum:["body","finish"],fields:saxFields([])},
+ tensax:{label:"Tenor sax",plural:"tenor saxes",fam:"W",sum:["body","finish"],fields:saxFields([])},
+ barisax:{label:"Baritone sax",plural:"baritone saxes",fam:"W",sum:["body","lowA"],fields:saxFields([f("lowA","Low A","b",{ask:"Do you need low A?"})])},
+ trumpet:{label:"Trumpet",plural:"trumpets",fam:"B",sum:["key","bore","lp"],fields:[f("key","Key","v",{ask:"Which key?"}),f("bore","Bore","n",{unit:"in"}),f("bell","Bell diameter","n",{unit:"in"}),f("bellmat","Bell material","v",{ask:"Which bell material?"}),f("bellnum","Bell model","t"),f("bellpc","Bell construction","v"),f("finish","Finish","v"),f("lp","Leadpipe","v",{ask:"Standard or reverse leadpipe?"}),f("valves","Valve material","v")]},
+ cornet:{label:"Cornet",plural:"cornets",fam:"B",sum:["style"],fields:[f("style","Style","v",{ask:"British short or American long?"}),f("bore","Bore","n",{unit:"in"})]},
+ horn:{label:"Horn",plural:"horns",fam:"B",sum:["type","wrap","bellmat"],fields:[f("type","Type","v",{ask:"Which type of horn?"}),f("wrap","Wrap","v",{ask:"Which wrap?"}),f("bellmat","Bell and body material","v",{ask:"Which material?"}),f("detach","Bell","v",{ask:"Fixed or detachable bell?"}),f("throat","Bell throat","v"),f("bore","Bore","n",{unit:"mm"})]},
+ trombone:{label:"Trombone",plural:"tenor trombones",fam:"B",sum:["bore","valve","wrap"],fields:[f("bore","Bore","n",{unit:"in"}),f("bell","Bell diameter","n",{unit:"in"}),f("valve","F attachment valve","v",{ask:"Which F attachment?"}),f("wrap","Attachment wrap","v",{ask:"Traditional or open wrap?"}),f("bellmat","Bell material","v",{ask:"Which bell material?"})]},
+ basstrombone:{label:"Bass trombone",plural:"bass trombones",fam:"B",sum:["valves"],fields:[f("bore","Bore","n",{unit:"in"}),f("bell","Bell diameter","n",{unit:"in"}),f("valves","Valves","v",{ask:"Which valve setup?"})]},
+ euphonium:{label:"Euphonium",plural:"euphoniums",fam:"B",sum:["valves","comp","trigger"],fields:[f("valves","Valves","n"),f("comp","Compensating system","b",{ask:"Do you need a compensating system?"}),f("trigger","Main slide trigger","b",{ask:"Do you want a main slide trigger?"})]},
+ tuba:{label:"Tuba",plural:"tubas",fam:"B",sum:["key","size","action"],fields:[f("key","Key","v",{ask:"Which key?"}),f("size","Size","v"),f("action","Valve action","v",{ask:"Rotary or piston valves?"}),f("valves","Valves","n"),f("comp","Compensating system","b")]}
+};
+const ORDER=["piccolo","flute","altoflute","clarinet","bassclarinet","oboe","englishhorn","bassoon","sopsax","altosax","tensax","barisax","trumpet","cornet","horn","trombone","basstrombone","euphonium","tuba"];
+
+/* ---------- Model data ---------- */
+/* R(instrument, brand, model, level, price band, handmade, origin, specs, aka, versions) */
+const R=(inst,brand,model,level,band,hand,origin,s,aka,vars)=>({inst,brand,model,level,band,hand,origin,s:s||{},aka:aka||"",vars});
+/* V(version label, spec overrides, price band, full model name) */
+const V=(name,s,band,full)=>({name,s:s||{},band,full});
+const AG3={head:"AG925",body:"AG925",mech:"AG925"}, NS3={head:"NSP",body:"NSP",mech:"NSP"};
+const toneMech=(mechs,band)=>[["DRAWN","Drawn"],["SOLD","SR soldered"]].flatMap(([t,tl])=>mechs.map(([mc,ml])=>V(`${tl}, ${ml}`,{tone:t,mech:mc},band)));
+const BB_A=(band,extra=[])=>[V("B♭",{},band),...extra,V("A",{pitch:"KA"},band)];
+const BASE=[
+/* Flutes */
+R("flute","Muramatsu","EX","I",3,1,"JP",{head:"AG925",body:"SCL",mech:"SCL",tone:"DRAWN",holes:"EITHER",foot:"FOOTCB",g:"GEITHER",splitE:"O"},"EX III"),
+R("flute","Muramatsu","GX","P",4,1,"JP",{head:"AG925",body:"AG925",mech:"SCL",tone:"DRAWN",holes:"EITHER",foot:"FOOTCB",g:"GEITHER",splitE:"O",notes:"Heavy wall, C♯ trill and Tsubasa headjoint optional"},"GX III"),
+R("flute","Muramatsu","DS / SR","P",5,1,"JP",{...AG3,holes:"EITHER",foot:"FOOTCB",g:"GEITHER",splitE:"O"},"handmade silver",[
+  V("DS, drawn",{tone:"DRAWN",notes:"Successor to the AD and DN models"},5,"DS"),
+  V("SR, soldered",{tone:"SOLD",notes:"Limited production; DS features with soldered tone holes"},5,"SR")]),
+R("flute","Muramatsu","PTP / SR PTP","P",5,1,"JP",{head:"PTP",body:"PTP",holes:"EITHER",foot:"FOOTCB",g:"GEITHER",splitE:"O",notes:"Special platinum plating over silver"},"platinum clad",[
+  V("PTP, drawn",{tone:"DRAWN"},5,"PTP"),
+  V("SR PTP, soldered",{tone:"SOLD"},null,"SR PTP")]),
+R("flute","Muramatsu","9K Gold","P",6,1,"JP",{head:"AU9",body:"AU9",holes:"EITHER",foot:"FOOTCB",g:"GEITHER",splitE:"O",notes:"C♯ trill and D♯ roller included; heavy wall optional"},"9K",
+  toneMech([["AG925","silver keys"],["AU9","9K keys"]],6)),
+R("flute","Muramatsu","14K Gold","P",6,1,"JP",{head:"AU14",body:"AU14",holes:"EITHER",foot:"FOOTCB",g:"GEITHER",splitE:"O",notes:"C♯ trill and D♯ roller included; gold keys by special order"},"14K",
+  toneMech([["AG925","silver keys"],["AU9","9K keys"],["AU14","14K keys"]],6)),
+R("flute","Muramatsu","18K Gold","P",6,1,"JP",{head:"AU18",body:"AU18",holes:"EITHER",foot:"FOOTCB",splitE:"O",notes:"Special order; gold keys on request"},"18K",
+  toneMech([["AG925","silver keys"]],6)),
+R("flute","Muramatsu","24K Gold","P",6,1,"JP",{head:"AU24",body:"AU24",holes:"EITHER",foot:"FOOTCB",splitE:"O",notes:"Special order; gold keys on request"},"24K",
+  toneMech([["AG925","silver keys"]],6)),
+R("flute","Muramatsu","Platinum","P",6,1,"JP",{head:"PT",body:"PT",notes:"Engraving standard; price on request"}),
+R("flute","Miyazawa","PB-102","I",3,1,"JP",{...NS3,tone:"DRAWN",holes:"OPEN",foot:"FOOTCB",g:"GEITHER",splitE:"O",notes:"Sterling lip plate, riser and barrel; partial Brögger (pinless left hand) mechanism"},"PA-102"),
+R("flute","Miyazawa","PB-202","I",3,1,"JP",{head:"AG958",body:"NSP",mech:"NSP",tone:"DRAWN",holes:"OPEN",foot:"FOOTCB",g:"GEITHER",splitE:"O",notes:"Straubinger pads; partial Brögger mechanism; 958 headjoint on US spec"},"PA-202 Atelier-1"),
+R("flute","Miyazawa","PB-402","P",4,1,"JP",{head:"AG958",body:"AG958",mech:"NSP",tone:"DRAWN",holes:"OPEN",foot:"FOOTCB",g:"GEITHER",splitE:"O",notes:"Partial Brögger mechanism"},"PA-402 Atelier-2"),
+R("flute","Miyazawa","BR-602","P",4,1,"JP",{head:"AG958",body:"AG958",mech:"AG958",tone:"DRAWN",holes:"OPEN",foot:"FOOTCB",g:"GEITHER",splitE:"O",notes:"Full Brögger mechanism; US 602 has silver-plated keys"},"602"),
+R("flute","Miyazawa","Vision","P",5,1,"JP",{head:"AG958",body:"AG958",mech:"AG958",tone:"DRAWN",holes:"OPEN",foot:"FOOTCB",g:"GEITHER",splitE:"O"},"Atelier-3"),
+R("flute","Miyazawa","Cresta","P",6,1,"JP",{tone:"SOLD",holes:"OPEN",foot:"FOOTCB",splitE:"O",notes:"Full Brögger mechanism; Cresta modified scale"},"CS",[
+  V("958-A",{head:"AG958",body:"AG958",mech:"AG925",notes:"Silver tone holes and riser; full Brögger mechanism"},5),
+  V("958-B",{head:"AG958",body:"AG958",mech:"AG925",notes:"14K gold tone holes and riser; full Brögger mechanism"},5),
+  V("9K",{head:"AU9",body:"AU9",mech:"AG925",notes:"14K gold tone holes and riser; full Brögger mechanism"},6),
+  V("14K, silver keys",{head:"AU14",body:"AU14",mech:"AG925"},6),
+  V("14K, 14K keys",{head:"AU14",body:"AU14",mech:"AU14"},6),
+  V("18K",{head:"AU18",body:"AU18",notes:"Price on request"},6)]),
+R("flute","Sankyo","CF201","I",3,1,"JP",{head:"AG925",body:"NSP",mech:"NSP",tone:"DRAWN",holes:"EITHER",foot:"FOOTCB",g:"GEITHER",splitE:"O",wall:0.40},"Etude"),
+R("flute","Sankyo","CF301","P",4,1,"JP",{head:"AG925",body:"AG925",mech:"NSP",tone:"DRAWN",holes:"EITHER",foot:"FOOTCB",g:"GEITHER",splitE:"O"},"Silver Sonic"),
+R("flute","Sankyo","CF401","P",4,1,"JP",{...AG3,tone:"DRAWN",holes:"EITHER",foot:"FOOTCB",g:"GEITHER",splitE:"O",wall:0.38},"Artist"),
+R("flute","Sankyo","CF501","P",5,1,"JP",{...AG3,tone:"DRAWN",holes:"EITHER",foot:"FOOTCB",splitE:"O",notes:"10K white gold springs"}),
+R("flute","Yamaha","YFL-222","S",1,0,null,{...NS3,holes:"CLOSED",foot:"FOOTC",g:"OFFSET"}),
+R("flute","Yamaha","YFL-362H","I",2,0,null,{head:"AG925",body:"NSP",mech:"NSP",holes:"OPEN",foot:"FOOTB"}),
+R("flute","Yamaha","YFL-472H","I",3,0,null,{head:"AG925",body:"AG925",mech:"NSP",holes:"OPEN",foot:"FOOTB"}),
+R("flute","Yamaha","YFL-677H","P",4,null,"JP",{head:"AG925",body:"AG925",holes:"OPEN",foot:"FOOTB"}),
+R("flute","Pearl","PF-505 Quantz","S",1,0,null,{...NS3,foot:"FOOTC",notes:"Pinless mechanism"}),
+R("flute","Pearl","PF-665 Quantz","I",2,0,null,{head:"AG925",body:"NSP",mech:"NSP",notes:"Pinless mechanism"}),
+R("flute","Pearl","PF-765 Quantz","I",3,0,null,{head:"AG925",body:"AG925",mech:"NSP",notes:"Pinless mechanism"}),
+R("flute","Pearl","PF-795 Elegante","P",3,null,"JP",{...AG3,notes:"Pinless mechanism"}),
+R("flute","Powell","Sonaré PS-705","I",3,0,null,{head:"AG925",body:"AG925",mech:"NSP"}),
+R("flute","Powell","Conservatory","P",5,1,"US",{foot:"FOOTCB",notes:"Pinless mechanism"},"",[
+  V("Sterling silver",{...AG3,tone:"DRAWN"},5),
+  V("Aurumite 9K",{head:"AUR9",body:"AUR9",mech:"AG925",tone:"DRAWN"},5)]),
+R("flute","Powell","Handmade Custom","P",6,1,"US",{foot:"FOOTCB",splitE:"O",notes:"Pinless mechanism, 10K white gold springs, Modern Powell scale"},"",[
+  V("Sterling silver",{...AG3},6),
+  V("Aurumite 9K, soldered",{head:"AUR9",body:"AUR9",mech:"AG925",tone:"SOLD"},6),
+  V("Aurumite 14K",{head:"AUR14",body:"AUR14",mech:"AG925",tone:"SOLD",notes:"Upgrade to 14K tone holes, ribs, rings and posts available"},6)]),
+R("flute","Altus","807","I",3,null,"JP",{head:"AG925"}),
+R("flute","Burkart","Elite","P",5,1,"US",{...AG3}),
+R("flute","Burkart","Professional","P",6,1,"US",{},"",[
+  V("Sterling silver",{...AG3},6),
+  V("9KAg gold on silver",{head:"AUAG9",body:"AUAG9",mech:"AG925"},6)]),
+R("flute","Braun","Wooden flute","P",null,1,"DE",{head:"GREN",body:"GREN",notes:"Anton Braun; grenadilla only; one-piece body option"},"Anton Braun"),
+R("flute","Brannen","Handmade","P",6,1,"US",{notes:"Built to order"},"Brannen-Cooper"),
+R("flute","Trevor James","10X","S",1,0,null,{...NS3}),
+R("flute","Jupiter","JFL700","S",1,0,"TW",{...NS3}),
+/* Alto flutes */
+R("altoflute","Muramatsu","Alto Flute","P",5,1,"JP",{}),
+R("altoflute","Miyazawa","Alto","P",4,1,"JP",{},"",[V("SH",{},4,"Alto SH"),V("ST",{},5,"Alto ST")]),
+R("altoflute","Sankyo","AF401","P",null,1,"JP",{...AG3}),
+R("altoflute","Pearl","PFA-201","I",3,0,null,{...NS3,hj:"BOTHHJ",notes:"Curved headjoint versions also sold separately"}),
+/* Piccolos */
+R("piccolo","Yamaha","YPC-32","S",1,0,null,{head:"ABS",body:"ABS",keys:"NSP"}),
+R("piccolo","Yamaha","YPC-62","I",2,0,"JP",{head:"GREN",body:"GREN"}),
+R("piccolo","Yamaha","YPC-81","P",3,null,"JP",{head:"GREN",body:"GREN"}),
+R("piccolo","Yamaha","YPC-87R","P",3,null,"JP",{head:"GREN",body:"GREN",keys:"AG925",cut:"WAVE",emech:"Y",notes:"Undercut tone holes, white gold springs, Straubinger pads"}),
+R("piccolo","Pearl","PFP-105","I",2,0,null,{head:"GREN",body:"GREN",keys:"NSP",emech:"O"}),
+R("piccolo","Burkart","Resona","I",2,0,null,{head:"GREN",body:"GREN",keys:"NSP",notes:"White gold springs; sterling silver tenons and rings; renamed from Global in 2009–10"},"Global",[
+  V("Standard headjoint",{cut:"TRAD"},2),V("Wave headjoint",{cut:"WAVE"},2)]),
+R("piccolo","Burkart","Legacy","P",3,1,"US",{head:"GREN",body:"GREN",keys:"NSP",emech:"Y",notes:"Straubinger pads, white gold springs"},"",[
+  V("Clarion headjoint",{cut:"TRAD"},3),V("Wave headjoint",{cut:"WAVE"},3)]),
+R("piccolo","Burkart","Professional","P",4,1,"US",{head:"GREN",body:"GREN",keys:"AG925",emech:"Y"},"Lillian Burkart",[
+  V("Clarion headjoint",{cut:"TRAD"},4),V("Wave headjoint",{cut:"WAVE"},4)]),
+R("piccolo","Burkart","Elite","P",4,1,"US",{head:"GREN",body:"GREN",keys:"AG925",emech:"Y",notes:"Vintage grenadilla; G♯ facilitator and vented C options"},"",[
+  V("Burkart headjoint",{cut:"TRAD"},4),V("Wave headjoint",{cut:"WAVE"},4)]),
+R("piccolo","Powell","Signature","P",5,1,"US",{head:"GREN",body:"GREN"}),
+R("piccolo","Keefe","Handmade","P",5,1,"US",{head:"GREN",body:"GREN",keys:"AG925",notes:"Split E, vented C, C♯ and G/A trills available"}),
+R("piccolo","Philipp Hammig","650","P",4,1,"DE",{head:"GREN",body:"GREN",emech:"Y",notes:"Hammig scale, Straubinger pads"},"",[
+  V("Silver-plated keys",{keys:"NSP",cut:"WAVE"},4,"650/2"),V("Solid silver keys",{keys:"AG925"},4,"650/4")]),
+R("piccolo","Braun","Grenadilla","P",null,1,"DE",{head:"GREN",body:"GREN",cut:"WAVE",notes:"Anton Braun; developed with Michael Hasel; flute-like embouchure; C-foot piccolo also made"},"Anton Braun"),
+R("piccolo","F. Mehnert","Grenadilla","P",null,1,"DE",{head:"GREN",body:"GREN",keys:"AG925",emech:"Y"},"Mehnert"),
+R("piccolo","Eppler","Piccolo","P",null,1,"US",{}),
+R("piccolo","Roy Seaman","Piccolo","P",null,null,"US",{head:"GREN",body:"GREN",notes:"Part of Gemeinhardt since 1997"},"Seaman"),
+R("piccolo","Yamaha","YPC-82","P",3,null,"JP",{head:"GREN",body:"GREN"}),
+R("piccolo","Bulgheroni","401 R GS","P",4,1,"IT",{head:"GREN",body:"GREN"}),
+/* Clarinets */
+R("clarinet","Buffet Crampon","Prodige","S",1,0,null,{pitch:"BB",body:"ABS",keys:"NICKEL"}),
+R("clarinet","Buffet Crampon","E11","I",2,0,null,{pitch:"BB",body:"GREN"}),
+R("clarinet","Buffet Crampon","E12F","I",2,0,"FR",{pitch:"BB",body:"GREN",keys:"SILVER",notes:"French-made body; successor to the E11 France"}),
+R("clarinet","Buffet Crampon","E13","I",2,0,null,{pitch:"BB",body:"GREN"}),
+R("clarinet","Buffet Crampon","R13","P",3,null,"FR",{pitch:"BB",body:"GREN",bore:"R13"},"",[
+  V("B♭, nickel keys",{keys:"NICKEL"},3),V("B♭, silver keys",{keys:"SILVER"},3),V("B♭, Green Line",{body:"COMP"},3),V("A",{pitch:"KA"},3)]),
+R("clarinet","Buffet Crampon","R13 Prestige","P",4,null,"FR",{pitch:"BB",body:"GREN",bore:"R13"},"",BB_A(4)),
+R("clarinet","Buffet Crampon","Festival","P",3,null,"FR",{pitch:"BB",body:"GREN",bore:"R13",notes:"Introduced 1987"},"",BB_A(3,[V("B♭, Green Line",{body:"COMP"},3)])),
+R("clarinet","Buffet Crampon","Tosca","P",4,null,"FR",{pitch:"BB",body:"GREN",bore:"R13",auxEb:"Y",lowF:"Y",notes:"Introduced 2003"},"",BB_A(4,[V("B♭, Green Line",{body:"COMP"},4)])),
+R("clarinet","Buffet Crampon","RC","P",3,null,"FR",{pitch:"BB",body:"GREN",bore:"RC"},"",BB_A(3)),
+R("clarinet","Buffet Crampon","RC Prestige","P",4,null,"FR",{pitch:"BB",body:"GREN",bore:"RC"},"",BB_A(4)),
+R("clarinet","Buffet Crampon","Divine","P",5,null,"FR",{pitch:"BB",body:"GREN",bore:"RC",lowF:"Y",notes:"Introduced 2012; Tosca tone hole placement"},"",BB_A(5)),
+R("clarinet","Buffet Crampon","Légende","P",4,null,"FR",{pitch:"BB",body:"GREN"},"Legende"),
+R("clarinet","Selmer Paris","Privilege","P",4,null,"FR",{pitch:"BB",body:"GREN",keys:"SILVER"},"",BB_A(4)),
+R("clarinet","Selmer Paris","Recital","P",4,null,"FR",{pitch:"BB",body:"GREN"},"",BB_A(4)),
+R("clarinet","Selmer Paris","Signature","P",4,null,"FR",{pitch:"BB",body:"GREN"}),
+R("clarinet","Selmer Paris","Présence","P",4,null,"FR",{pitch:"BB",body:"GREN"},"Presence"),
+R("clarinet","Selmer Paris","Muse","P",3,null,"FR",{pitch:"BB",body:"GREN"}),
+R("clarinet","Yamaha","YCL-255","S",1,0,null,{pitch:"BB",body:"ABS",keys:"NICKEL"}),
+R("clarinet","Yamaha","YCL-450","I",2,0,null,{pitch:"BB",body:"GREN"}),
+R("clarinet","Yamaha","YCL-650","P",3,null,"JP",{pitch:"BB",body:"GREN"}),
+R("clarinet","Yamaha","YCL-CSVR","P",3,null,"JP",{pitch:"BB",body:"GREN"},"",[V("B♭",{},3,"YCL-CSVR"),V("A",{pitch:"KA"},3,"YCL-CSVRA")]),
+R("clarinet","Yamaha","YCL-SEVR","P",4,null,"JP",{pitch:"BB",body:"GREN"},"",[V("B♭",{},4,"YCL-SEVR"),V("A",{pitch:"KA"},4,"YCL-SEVRA")]),
+R("clarinet","Yamaha","YCL-CSG","P",4,null,"JP",{pitch:"BB",body:"GREN"}),
+R("clarinet","Backun","Alpha","I",2,0,null,{pitch:"BB"}),
+R("clarinet","Backun","Q","P",4,null,null,{pitch:"BB",body:"GREN"}),
+R("clarinet","Backun","MoBa","P",5,null,null,{pitch:"BB",notes:"Cocobolo and grenadilla versions"}),
+R("clarinet","Backun","Lumière","P",5,null,null,{pitch:"BB"},"Lumiere"),
+/* Bass clarinets */
+R("bassclarinet","Yamaha","YCL-221II","S",2,0,null,{range:"LOWEB",body:"ABS"}),
+R("bassclarinet","Yamaha","YCL-621II / 622II","P",5,null,"JP",{body:"GREN"},"",[V("Low E♭",{range:"LOWEB"},null,"YCL-621II"),V("Low C",{range:"LOWC"},5,"YCL-622II")]),
+R("bassclarinet","Selmer Paris","Model 65","P",5,null,"FR",{range:"LOWEB",body:"GREN"}),
+R("bassclarinet","Selmer Paris","Privilege Low C","P",6,null,"FR",{range:"LOWC",body:"GREN"}),
+R("bassclarinet","Buffet Crampon","Prestige","P",6,null,"FR",{body:"GREN"},"",[V("Low E♭",{range:"LOWEB"},6,"Prestige 1183"),V("Low C",{range:"LOWC"},6,"Prestige 1193")]),
+R("bassclarinet","Buffet Crampon","Tosca","P",6,null,"FR",{range:"LOWC",body:"GREN"}),
+/* Oboes */
+R("oboe","F. Lorée","Royal","P",5,1,"FR",{body:"GREN",system:"FULLCONS"}),
+R("oboe","F. Lorée","Professional AK","P",5,1,"FR",{body:"GREN",system:"FULLCONS",bore:"AK"},"Loree"),
+R("oboe","Marigaux","901","P",5,1,"FR",{body:"GREN",notes:"Violet wood option"}),
+R("oboe","Marigaux","2001","P",5,1,"FR",{body:"GREN"}),
+R("oboe","Howarth","S5","P",4,1,"UK",{body:"GREN"}),
+R("oboe","Howarth","XL","P",5,1,"UK",{body:"GREN",notes:"Cocobolo option"}),
+R("oboe","Fox","300 / 400 / 450","P",4,null,"US",{system:"FULLCONS"},"",[
+  V("Resin body",{body:"PP",notes:"Resin version of the 400 design"},4,"300"),
+  V("All wood",{body:"GREN"},4,"400"),
+  V("Wood, plastic top joint",{body:"GREN",notes:"Plastic top joint"},4,"450")]),
+R("oboe","Fox","800","P",4,null,"US",{body:"GREN",notes:"Larger bore and tone holes than the 400"}),
+R("oboe","Fox","880 Sayen","P",4,null,"US",{body:"GREN",notes:"Darker sound; some gold keywork"}),
+R("oboe","Fox","Renard 333","I",3,0,"US",{},"Protégé"),
+R("oboe","Yamaha","YOB-241","S",2,0,null,{}),
+R("oboe","Yamaha","YOB-441II","I",3,0,null,{bore:"AMER"},"",[V("Grenadilla",{body:"GREN"},3,"YOB-441IIT"),V("Duet+",{notes:"Duet+ body"},3,"YOB-441IIMT"),V("ABS resin",{body:"ABS"},3,"YOB-441IIAT")]),
+R("oboe","Yamaha","YOB-831","P",4,null,"JP",{body:"GREN",bore:"STDB"}),
+R("oboe","Yamaha","YOB-841","P",4,null,"JP",{body:"GREN",bore:"AMER"},"",[V("Unlined",{},4,"YOB-841"),V("Lined top joint",{notes:"Lined top joint"},4,"YOB-841L")]),
+R("oboe","Buffet Crampon","3613","P",4,null,"FR",{body:"GREN"}),
+R("englishhorn","F. Lorée","Cor anglais","P",6,1,"FR",{body:"GREN"}),
+R("englishhorn","Marigaux","Cor anglais","P",6,1,"FR",{body:"GREN"}),
+/* Bassoons */
+R("bassoon","Heckel","Bassoon","P",6,1,"DE",{body:"MAPLE"}),
+R("bassoon","Fox","601","P",6,1,"US",{body:"MAPLE"}),
+R("bassoon","Fox","201","P",6,1,"US",{body:"MAPLE"}),
+R("bassoon","Fox","Model II","P",6,1,"US",{body:"MAPLE"}),
+R("bassoon","Fox","Model III","P",5,null,"US",{body:"MAPLE"}),
+R("bassoon","Fox","222","I",4,null,"US",{highD:"Y"}),
+R("bassoon","Schreiber","S31","P",5,null,"DE",{}),
+R("bassoon","Püchner","Cooper model","P",null,1,"DE",{},"Puchner"),
+/* Saxophones */
+R("sopsax","Yamaha","YSS-475II","I",3,0,null,{body:"YB",finish:["LAC"]}),
+R("sopsax","Yamaha","YSS-82Z","P",4,null,"JP",{body:"YB",finish:["LAC","UNLAC"]}),
+R("sopsax","Yanagisawa","SWO1 / SWO2","P",3,null,"JP",{finish:["LAC"],highFs:"Y",necks:"Straight and curved"},"",[V("Brass",{body:"YB"},3,"SWO1"),V("Bronze",{body:"BRZ"},4,"SWO2")]),
+R("sopsax","Yanagisawa","SWO10 / SWO20 Elite","P",3,null,"JP",{finish:["LAC"],highFs:"Y"},"",[V("Brass",{body:"YB"},3,"SWO10"),V("Bronze",{body:"BRZ"},4,"SWO20")]),
+R("sopsax","Selmer Paris","Series III","P",4,null,"FR",{body:"YB"}),
+R("altosax","Yamaha","YAS-26","S",2,0,null,{body:"YB",finish:["LAC"]}),
+R("altosax","Yamaha","YAS-280","S",2,0,null,{body:"YB",finish:["LAC"]}),
+R("altosax","Yamaha","YAS-480","I",2,0,null,{body:"YB",finish:["LAC"]}),
+R("altosax","Yamaha","YAS-62","P",3,null,"JP",{body:"YB",finish:["LAC","SILVERP","UNLAC"],highFs:"Y"}),
+R("altosax","Yamaha","YAS-82Z","P",4,null,"JP",{body:"YB",finish:["LAC","BLACK","SILVERP","UNLAC"],highFs:"Y"}),
+R("altosax","Yamaha","YAS-875EX","P",4,null,"JP",{body:"YB",finish:["LAC","SILVERP","BLACK"],highFs:"Y"}),
+R("altosax","Selmer Paris","Supreme","P",5,null,"FR",{body:"YB",highFs:"Y",notes:"Solid silver version available"}),
+R("altosax","Selmer Paris","Series III","P",4,null,"FR",{body:"YB"},"Model 62"),
+R("altosax","Selmer Paris","SA80 Series II","P",4,null,"FR",{body:"YB"},"Super Action 80"),
+R("altosax","Selmer Paris","Signature","P",4,null,"FR",{body:"YB"}),
+R("altosax","Selmer Paris","Axos","P",3,null,"FR",{body:"YB"}),
+R("altosax","Yanagisawa","AWO1 / AWO2","P",3,null,"JP",{finish:["LAC"],highFs:"Y"},"",[V("Brass",{body:"YB"},3,"AWO1"),V("Bronze",{body:"BRZ"},3,"AWO2")]),
+R("altosax","Yanagisawa","AWO10 / AWO20 / AWO37 Elite","P",3,null,"JP",{finish:["LAC"],highFs:"Y"},"",[
+  V("Brass, lighter",{body:"YB",finish:["LAC","UNLAC"]},3,"AWO10"),V("Bronze, heavier",{body:"BRZ"},4,"AWO20"),V("Sterling silver neck and bell",{body:"YB",notes:"Sterling silver neck and bell"},5,"AWO37")]),
+R("altosax","P. Mauriat","PMXA-67R","P",3,null,"TW",{body:"YB",finish:["UNLAC","GOLDP"]},"Influence"),
+R("altosax","P. Mauriat","System 76","P",3,null,"TW",{body:"YB"}),
+R("altosax","P. Mauriat","Master 97A","P",3,null,"TW",{body:"YB"}),
+R("altosax","Keilwerth","SX90R","P",4,null,"DE",{body:"YB",finish:["LAC","BLACK"]},"Shadow"),
+R("altosax","Eastman","52nd Street EAS-652RL","P",3,null,"CN",{body:"YB"}),
+R("altosax","Jupiter","JAS1100","I",2,0,"TW",{body:"YB"}),
+R("tensax","Yamaha","YTS-26","S",2,0,null,{body:"YB",finish:["LAC"]}),
+R("tensax","Yamaha","YTS-62","P",3,null,"JP",{body:"YB",finish:["LAC","SILVERP","UNLAC"],highFs:"Y"}),
+R("tensax","Yamaha","YTS-82Z","P",4,null,"JP",{body:"YB",finish:["LAC","BLACK","UNLAC"],highFs:"Y"}),
+R("tensax","Yamaha","YTS-875EX","P",4,null,"JP",{body:"YB",highFs:"Y"}),
+R("tensax","Selmer Paris","Supreme","P",5,null,"FR",{body:"YB",highFs:"Y"}),
+R("tensax","Selmer Paris","SA80 Series II","P",4,null,"FR",{body:"YB"}),
+R("tensax","Yanagisawa","TWO1 / TWO2","P",3,null,"JP",{finish:["LAC"],highFs:"Y"},"",[V("Brass",{body:"YB"},3,"TWO1"),V("Bronze",{body:"BRZ"},3,"TWO2")]),
+R("tensax","Yanagisawa","TWO10 / TWO20 Elite","P",4,null,"JP",{highFs:"Y"},"",[V("Brass",{body:"YB"},3,"TWO10"),V("Bronze",{body:"BRZ"},4,"TWO20")]),
+R("tensax","P. Mauriat","PMXT-66RX","P",4,null,"TW",{body:"YB"},"Influence"),
+R("tensax","P. Mauriat","System 76","P",3,null,"TW",{body:"YB"}),
+R("tensax","Keilwerth","SX90R","P",4,null,"DE",{body:"YB"}),
+R("barisax","Yamaha","YBS-480","I",4,0,null,{body:"YB",lowA:"Y"}),
+R("barisax","Yamaha","YBS-62","P",5,null,"JP",{body:"YB",lowA:"Y"}),
+R("barisax","Yamaha","YBS-82","P",5,null,"JP",{body:"YB",lowA:"Y"}),
+R("barisax","Selmer Paris","SA80 Series II","P",5,null,"FR",{body:"YB",lowA:"Y"}),
+R("barisax","Yanagisawa","BWO1 / BWO2","P",5,null,"JP",{lowA:"Y"},"",[V("Brass",{body:"YB"},5,"BWO1"),V("Bronze",{body:"BRZ"},5,"BWO2")]),
+R("barisax","P. Mauriat","Le Bravo 200","I",3,0,"TW",{body:"YB",lowA:"Y"}),
+/* Trumpets */
+R("trumpet","Bach","TR300H2","S",1,0,null,{key:"BB",bellmat:"YB"}),
+R("trumpet","Bach","Stradivarius 180","P",3,null,"US",{key:"BB",bore:0.459,bellmat:"YB",bellpc:"ONEPC",valves:"MONEL",finish:["SILVERP"],notes:"“S” = silver plate; lacquer versions are 180ML"},"Strad 180",[
+  V("#37 bell",{bellnum:"#37",bell:4.81,lp:"STDLP"},3,"Stradivarius 180S37"),
+  V("#37 bell, reverse leadpipe",{bellnum:"#37",bell:4.81,lp:"REVLP"},3,"Stradivarius 180S37R"),
+  V("#43 bell",{bellnum:"#43",lp:"STDLP"},3,"Stradivarius 180S43"),
+  V("#72 bell",{bellnum:"#72",lp:"STDLP"},3,"Stradivarius 180S72"),
+  V("#43 bell, reverse leadpipe",{bellnum:"#43",lp:"REVLP"},3,"Stradivarius LR180S43")]),
+R("trumpet","Bach","Stradivarius 190S37","P",3,null,"US",{key:"BB",bore:0.459,bell:4.81,bellnum:"#37",bellmat:"YB",bellpc:"ONEPC",lp:"STDLP",finish:["SILVERP"],notes:"50th Anniversary model"}),
+R("trumpet","Bach","Artisan AB190","P",4,null,"US",{key:"BB",bore:0.459,bellpc:"ONEPC"}),
+R("trumpet","Bach","Artisan AC190","P",4,null,"US",{key:"KC",bore:0.462,bell:4.81,bellpc:"ONEPC",valves:"MONEL"}),
+R("trumpet","Yamaha","YTR-2330","S",1,0,null,{key:"BB",bellmat:"YB"}),
+R("trumpet","Yamaha","YTR-4335GII","I",2,0,null,{key:"BB",bellmat:"GB"}),
+R("trumpet","Yamaha","YTR-6335","P",2,null,null,{key:"BB"}),
+R("trumpet","Yamaha","YTR-8335 Xeno","P",3,null,"JP",{key:"BB",bore:0.459,bell:4.84,bellpc:"ONEPC",finish:["LAC","SILVERP"]},"",[
+  V("Yellow brass bell",{bellmat:"YB",lp:"STDLP"},3,"YTR-8335 Xeno"),
+  V("Gold brass bell",{bellmat:"GB",lp:"STDLP"},3,"YTR-8335G Xeno"),
+  V("Mk II, reverse leadpipe",{bellmat:"YB",lp:"REVLP",finish:["SILVERP"]},3,"YTR-8335IIRS Xeno")]),
+R("trumpet","Yamaha","YTR-8345 Xeno","P",3,null,"JP",{key:"BB",bore:0.462,bell:4.84,bellpc:"ONEPC",finish:["LAC","SILVERP"],notes:"Large bore"},"",[
+  V("Yellow brass bell",{bellmat:"YB"},3,"YTR-8345 Xeno"),V("Gold brass bell",{bellmat:"GB"},3,"YTR-8345G Xeno")]),
+R("trumpet","Yamaha","YTR-9335CHS Xeno Artist","P",4,null,"JP",{key:"BB",bore:0.459,bell:4.84,bellmat:"YB",bellpc:"ONEPC",finish:["SILVERP"]},"Chicago"),
+R("trumpet","Yamaha","YTR-8310Z","P",3,null,"JP",{key:"BB",notes:"Bobby Shew model"},"Custom Z"),
+R("trumpet","Schilke","B1","P",4,null,"US",{key:"BB",bore:0.460}),
+R("trumpet","Schilke","X3","P",4,null,"US",{key:"BB"}),
+R("trumpet","Adams","A4LT","P",4,null,"NL",{key:"BB",notes:"Bell thickness options"}),
+R("trumpet","S.E. Shires","Q10","P",3,null,"US",{key:"BB"}),
+R("trumpet","XO","1602S","P",2,null,"TW",{key:"BB",finish:["SILVERP"]}),
+R("trumpet","B&S","Challenger II 3137/2","P",2,null,"DE",{key:"BB"}),
+R("trumpet","Jupiter","JTR700","S",2,0,"TW",{key:"BB",finish:["LAC"]}),
+R("cornet","Besson","Sovereign BE928","P",4,null,null,{style:"BRIT"}),
+R("cornet","Besson","Prestige BE2028","P",4,null,null,{style:"BRIT"}),
+R("cornet","Yamaha","YCR-8620 Neo","P",4,null,"JP",{style:"BRIT"}),
+R("cornet","Bach","Stradivarius 184ML","P",3,null,"US",{style:"AMERC"}),
+/* Horns */
+R("horn","Conn","8D","P",4,null,"US",{type:"DOUBLE",wrap:"KRUSPE",bellmat:"NSB",throat:"LARGE",notes:"Big, dark sound; needs more air"},"Connstellation",[
+  V("Fixed bell",{detach:"FIXED"},4,"8D"),V("Screw bell",{detach:"DETACH"},4,"8DS")]),
+R("horn","Conn","6D","I",3,null,"US",{type:"DOUBLE",wrap:"KRUSPE",throat:"MED",notes:"Smaller bell throat than the 8D"}),
+R("horn","Conn","11D","P",4,null,"US",{type:"DOUBLE",wrap:"GEYER",throat:"MED"}),
+R("horn","Holton","H178 / H179 Farkas","P",4,null,"US",{type:"DOUBLE",wrap:"KRUSPE",throat:"MED"},"Farkas",[
+  V("Nickel silver",{bellmat:"NSB"},4,"H179 Farkas"),V("Yellow brass",{bellmat:"YB"},4,"H178 Farkas")]),
+R("horn","Holton","H379","I",3,0,"US",{type:"DOUBLE"}),
+R("horn","Alexander","103","P",5,1,"DE",{type:"DOUBLE",wrap:"ALEX",throat:"SMALL"}),
+R("horn","Yamaha","YHR-567","I",3,0,null,{type:"DOUBLE",wrap:"GEYER"}),
+R("horn","Yamaha","YHR-671","P",4,null,"JP",{type:"DOUBLE",wrap:"GEYER"}),
+R("horn","Yamaha","YHR-668II","P",4,null,"JP",{type:"DOUBLE",wrap:"KRUSPE"},"",[
+  V("Yellow brass",{bellmat:"YB",detach:"FIXED"},4,"YHR-668II"),
+  V("Nickel silver",{bellmat:"NSB",detach:"FIXED"},4,"YHR-668NII"),
+  V("Nickel silver, detachable bell",{bellmat:"NSB",detach:"DETACH"},4,"YHR-668NDII")]),
+R("horn","Yamaha","YHR-871","P",4,null,"JP",{type:"DOUBLE",wrap:"GEYER"}),
+R("horn","Hans Hoyer","6801","P",4,null,"DE",{type:"DOUBLE",wrap:"KRUSPE"}),
+R("horn","Hans Hoyer","G10","P",4,null,"DE",{type:"DOUBLE",wrap:"GEYER"}),
+R("horn","Engelbert Schmid","Triple","P",5,1,"DE",{type:"TRIPLE"}),
+R("horn","Yamaha","YHR-321","I",null,0,null,{type:"SINGLEBB",notes:"Stopping valve; modelled on the Alexander 90"}),
+/* Trombones */
+R("trombone","Bach","Stradivarius 42","P",3,null,"US",{bore:0.547,bell:8.5,bellmat:"YB"},"",[
+  V("Rotor, traditional wrap",{valve:"ROTOR",wrap:"TRADW"},3,"Stradivarius 42B"),
+  V("Rotor, open wrap",{valve:"ROTOR",wrap:"OPENW"},3,"Stradivarius 42BO"),
+  V("Axial flow valve",{valve:"AXIAL"},4,"Stradivarius 42AF")]),
+R("trombone","Bach","Stradivarius 36B","P",3,null,"US",{bore:0.525,valve:"ROTOR"}),
+R("trombone","Conn","88H Symphony","P",3,null,"US",{bore:0.547,bell:8.5,valve:"ROTOR",bellmat:"RB"},"",[
+  V("Traditional wrap",{wrap:"TRADW"},3,"88H Symphony"),V("Open wrap",{wrap:"OPENW"},3,"88HO Symphony")]),
+R("trombone","Yamaha","YSL-882 Xeno","P",3,null,"JP",{bore:0.547,bell:8.5,valve:"ROTOR",wrap:"OPENW",bellmat:"YB"},"",[
+  V("Standard",{},3,"YSL-882O Xeno"),V("Mk II, reverse tuning slide",{notes:"Reverse tuning slide"},3,"YSL-882IIOR Xeno"),V("Mk II, detachable bell",{notes:"Detachable bell"},null,"YSL-882IIOD Xeno")]),
+R("trombone","Yamaha","YSL-891Z Custom Z","P",2,null,"JP",{valve:"NOVALVE"}),
+R("trombone","Yamaha","YSL-620","P",3,null,"JP",{bore:0.547,valve:"NOVALVE"}),
+R("trombone","Yamaha","YSL-448G","I",1,0,null,{valve:"ROTOR",bellmat:"GB"}),
+R("trombone","Yamaha","YSL-354","S",1,0,null,{bore:0.500,valve:"NOVALVE"}),
+R("trombone","S.E. Shires","TBQ30A Q Series","P",3,null,"US",{bore:0.547,valve:"AXIAL",bellmat:"YB"}),
+R("trombone","XO","1236L-O","P",3,null,"TW",{bore:0.547,valve:"ROTOR",wrap:"OPENW"}),
+R("trombone","Eastman","ETB828","P",3,null,"CN",{}),
+R("trombone","King","3B","P",2,null,"US",{bore:0.508,valve:"NOVALVE"}),
+R("basstrombone","Bach","Stradivarius 50","P",4,null,"US",{bore:0.562,bell:9.5},"",[
+  V("Dual dependent valves",{valves:"DUALDEP"},4,"Stradivarius 50B2O"),V("Dual independent valves",{valves:"DUALIND"},4,"Stradivarius 50B3O")]),
+R("basstrombone","Yamaha","YBL-421G","I",2,0,null,{valves:"SINGLE"}),
+R("basstrombone","Yamaha","YBL-822G Xeno","P",4,null,"JP",{}),
+/* Euphoniums */
+R("euphonium","Besson","Sovereign 967 / 968","P",4,null,"DE",{valves:4,comp:"Y",trigger:"O"},"",[
+  V("Larger bell",{},4,"Sovereign 967"),V("Smaller bell",{},4,"Sovereign 968")]),
+R("euphonium","Besson","Prestige 2051 / 2052","P",5,null,"DE",{valves:4,comp:"Y",trigger:"Y"},"",[
+  V("Smaller bell",{},5,"Prestige 2051"),V("Larger bell",{},5,"Prestige 2052")]),
+R("euphonium","Yamaha","YEP-201","S",2,0,null,{valves:3,comp:"N",trigger:"N"}),
+R("euphonium","Yamaha","YEP-321","I",3,0,null,{valves:4,comp:"N"}),
+R("euphonium","Yamaha","YEP-621","I",3,null,null,{valves:4,comp:"Y"}),
+R("euphonium","Yamaha","YEP-642II Neo","P",4,null,"JP",{valves:4,comp:"Y",notes:"Since 2011; 300 mm bell; developed with Bill Millar and Steven Walsh; lacquer or silver-plated (642SII)"},"Neo",[V("No trigger",{trigger:"N"},4,"YEP-642II Neo"),V("Main slide trigger",{trigger:"Y"},4,"YEP-642TII Neo")]),
+R("euphonium","Yamaha","YEP-211","S",2,0,null,{valves:3,comp:"N",trigger:"N",notes:"Bell-front model for marching and forward projection"}),
+R("euphonium","Yamaha","YEP-842 Custom","P",5,null,"JP",{valves:4,comp:"Y"}),
+R("euphonium","Willson","2900","P",4,null,"CH",{valves:4,comp:"Y"},"",[V("No trigger",{trigger:"N"},4,"2900"),V("Main slide trigger",{trigger:"Y"},4,"2900TA")]),
+R("euphonium","Willson","2950/2960","P",4,null,"CH",{valves:4,comp:"Y"}),
+R("euphonium","Miraphone","5050 Ambassador","P",4,null,"DE",{valves:4,comp:"Y"}),
+R("euphonium","Adams","E-series Sonic","P",3,null,"NL",{}),
+R("euphonium","XO","1270S","P",4,null,"TW",{comp:"Y"}),
+/* Tubas */
+R("tuba","Miraphone","186","P",5,null,"DE",{size:"S44",action:"ROT"},"",[
+  V("BB♭, 4 valves",{key:"BBB",valves:4},5),V("BB♭, 5 valves",{key:"BBB",valves:5},5),V("CC, 4 valves",{key:"CC",valves:4},5),V("CC, 5 valves",{key:"CC",valves:5},5)]),
+R("tuba","B&S","PT-6","P",6,null,"DE",{key:"CC"},"Perantucci"),
+R("tuba","Melton","195 PHG","P",6,null,"DE",{key:"BBB",notes:"Paul Halwax model"}),
+R("tuba","Yamaha","YBB-321","I",4,0,null,{key:"BBB",size:"S44",action:"PISTTOP",valves:4}),
+R("tuba","Yamaha","YEB-632II","P",null,null,"JP",{key:"EBT",valves:4,comp:"Y"}),
+R("tuba","Besson","Sovereign 994","P",5,null,"DE",{key:"EBT",valves:4,comp:"Y"}),
+R("tuba","Willson","3400","P",null,null,"CH",{key:"EBT"}),
+R("tuba","Willson","3050","P",null,null,"CH",{key:"CC"}),
+R("tuba","Eastman","EBB562","P",4,null,"CN",{key:"BBB"})
+];
+/* ---------- Discontinued and historical models ---------- */
+const H=(years,...a)=>Object.assign(R(...a),{disc:true,years});
+BASE.push(
+H("Replaced by the DS","flute","Muramatsu","AD","P",null,1,"JP",{tone:"DRAWN",notes:"Handmade silver model; succeeded by the DS"}),
+H("Replaced by the DS","flute","Muramatsu","DN","P",null,1,"JP",{tone:"DRAWN",notes:"Handmade silver model; succeeded by the DS"}),
+H("Boston era, to 2004","flute","Wm. S. Haynes","Handmade (Boston)","P",null,1,"US",{notes:"Boston-made instruments from before the company's sale"},"Haynes"),
+H("Replaced by the YFL-222","flute","Yamaha","YFL-221","S",null,0,null,{...NS3,holes:"CLOSED",foot:"FOOTC",g:"OFFSET"}),
+H("Brand discontinued","flute","Armstrong","104","S",null,0,"US",{...NS3,holes:"CLOSED",foot:"FOOTC"}),
+H("Boston era, to 2004","piccolo","Wm. S. Haynes","Piccolo (Boston)","P",null,1,"US",{},"Haynes"),
+H("1996–2015","clarinet","Buffet Crampon","Vintage","P",null,null,"FR",{pitch:"BB",body:"GREN",bore:"R13",notes:"Closer to the original 1950s R13 bore; replaced the S1"}),
+H("1980–2002","clarinet","Buffet Crampon","Elite","P",null,null,"FR",{pitch:"BB",body:"GREN",notes:"Black polycarbonate reinforcing rings; replaced on a larger scale by the Tosca"}),
+H("To 2016","clarinet","Buffet Crampon","B12","S",null,0,null,{pitch:"BB",body:"ABS",notes:"Replaced by the Prodige"}),
+H("Replaced by the E12F","clarinet","Buffet Crampon","E11 France","I",null,0,null,{pitch:"BB",body:"GREN"}),
+H(null,"clarinet","Selmer Paris","Series 9 / 9*","P",null,null,"FR",{pitch:"BB",body:"GREN"},"",[V("Series 9",{},null,"Series 9"),V("Series 9*",{},null,"Series 9*")]),
+H(null,"clarinet","Selmer Paris","Series 10 / 10G","P",null,null,"FR",{pitch:"BB",body:"GREN"},"",[V("Series 10",{},null,"Series 10"),V("Series 10G",{},null,"Series 10G")]),
+H(null,"clarinet","Leblanc","Opus","P",null,null,"FR",{pitch:"BB",body:"GREN"}),
+H(null,"clarinet","Leblanc","Concerto","P",null,null,"FR",{pitch:"BB",body:"GREN"}),
+H(null,"clarinet","Leblanc","LL","P",null,null,"FR",{pitch:"BB",body:"GREN"}),
+H("Replaced by the YCL-255","clarinet","Yamaha","YCL-250","S",null,0,null,{pitch:"BB",body:"ABS"}),
+H(null,"bassclarinet","Selmer Paris","Model 33","P",null,null,"FR",{range:"LOWEB",body:"GREN"}),
+H("Maker closed","oboe","Laubin","Oboe","P",null,1,"US",{body:"GREN",system:"FULLCONS"}),
+H(null,"oboe","Cabart","Oboe","P",null,1,"FR",{body:"GREN"}),
+H("Maker closed","englishhorn","Laubin","Cor anglais","P",null,1,"US",{body:"GREN"}),
+H(null,"bassoon","Kohlert","Bassoon","P",null,null,"DE",{body:"MAPLE"}),
+H("1936–1947","altosax","Selmer Paris","Balanced Action","P",null,null,"FR",{body:"YB"}),
+H("1948–1954","altosax","Selmer Paris","Super Balanced Action","P",null,null,"FR",{body:"YB"},"SBA"),
+H("1954–1974","altosax","Selmer Paris","Mark VI","P",null,null,"FR",{body:"YB"},"Mk VI"),
+H("1974–1980","altosax","Selmer Paris","Mark VII","P",null,null,"FR",{body:"YB"},"Mk VII"),
+H("1981–1986","altosax","Selmer Paris","Super Action 80","P",null,null,"FR",{body:"YB"},"SA80 Series I"),
+H("1930s–1960s","altosax","Conn","6M","P",null,null,"US",{body:"YB"},"Naked Lady"),
+H("1930s–1970s","altosax","King","Super 20","P",null,null,"US",{body:"YB"}),
+H("1930s–1960s","altosax","Buescher","Aristocrat","P",null,null,"US",{body:"YB"}),
+H("1978–1990s","altosax","Yanagisawa","A-880","P",null,null,"JP",{body:"YB"},"Elimona"),
+H("1990s–2014","altosax","Yanagisawa","A-901 / A-902","P",null,null,"JP",{},"",[V("Brass",{body:"YB"},null,"A-901"),V("Bronze",{body:"BRZ"},null,"A-902")]),
+H("1990s–2014","altosax","Yanagisawa","A-991 / A-992","P",null,null,"JP",{highFs:"Y"},"",[V("Brass",{body:"YB"},null,"A-991"),V("Bronze",{body:"BRZ"},null,"A-992")]),
+H("Replaced by the YAS-26","altosax","Yamaha","YAS-23","S",null,0,null,{body:"YB"}),
+H("1936–1947","tensax","Selmer Paris","Balanced Action","P",null,null,"FR",{body:"YB"}),
+H("1948–1954","tensax","Selmer Paris","Super Balanced Action","P",null,null,"FR",{body:"YB"},"SBA"),
+H("1954–1974","tensax","Selmer Paris","Mark VI","P",null,null,"FR",{body:"YB"},"Mk VI"),
+H("1974–1980","tensax","Selmer Paris","Mark VII","P",null,null,"FR",{body:"YB"},"Mk VII"),
+H("1981–1986","tensax","Selmer Paris","Super Action 80","P",null,null,"FR",{body:"YB"},"SA80 Series I"),
+H("1930s–1960s","tensax","Conn","10M","P",null,null,"US",{body:"YB"},"Naked Lady"),
+H("1930s–1970s","tensax","King","Super 20","P",null,null,"US",{body:"YB"}),
+H("1930s–1960s","tensax","Buescher","Aristocrat","P",null,null,"US",{body:"YB"},"Big B"),
+H("1990s–2015","tensax","Yanagisawa","T-991 / T-992","P",null,null,"JP",{highFs:"Y"},"",[V("Brass",{body:"YB"},null,"T-991"),V("Bronze",{body:"BRZ"},null,"T-992")]),
+H("1954–c.1980","sopsax","Selmer Paris","Mark VI","P",null,null,"FR",{body:"YB"},"Mk VI"),
+H("To 2017","sopsax","Yanagisawa","S-991 / S-992","P",null,null,"JP",{},"",[V("Brass",{body:"YB"},null,"S-991"),V("Bronze",{body:"BRZ"},null,"S-992")]),
+H("1954–c.1980","barisax","Selmer Paris","Mark VI","P",null,null,"FR",{body:"YB"},"Mk VI"),
+H("1930s–1960s","barisax","Conn","12M","P",null,null,"US",{body:"YB",lowA:"N"}),
+H("To 2018","barisax","Yanagisawa","B-901 / B-991","P",null,null,"JP",{lowA:"Y"},"",[V("Professional",{body:"YB"},null,"B-901"),V("Elite",{body:"YB"},null,"B-991")]),
+H("1924–1953","trumpet","Bach","Stradivarius (New York)","P",null,1,"US",{key:"BB",notes:"Bores and bells vary by instrument"},"NY Bach"),
+H("1953–1965","trumpet","Bach","Stradivarius (Mount Vernon)","P",null,null,"US",{key:"BB",notes:"Bores and bells vary by instrument"},"Mt Vernon"),
+H("1939–1970s","trumpet","Martin","Committee","P",null,null,"US",{key:"BB"}),
+H("1930s–1970s","trumpet","Olds","Recording","P",null,null,"US",{key:"BB"}),
+H("1950s–1980s","trumpet","Conn","38B Connstellation","P",null,null,"US",{key:"BB"}),
+H(null,"trumpet","King","Silver Flair","P",null,null,"US",{key:"BB"}),
+H(null,"trumpet","Benge","LA / Burbank","P",null,null,"US",{key:"BB",notes:"Original California-made Benges"}),
+H("Before Besson rebrand","cornet","Boosey & Hawkes","Sovereign 928","P",null,null,"UK",{style:"BRIT",notes:"UK-made predecessor of the Besson Sovereign"}),
+H(null,"cornet","Olds","Ambassador","S",null,0,"US",{style:"AMERC"}),
+H("Elkhart era, to 1971","horn","Conn","8D (Elkhart)","P",null,null,"US",{type:"DOUBLE",wrap:"KRUSPE",bellmat:"NSB",throat:"LARGE",notes:"The most sought-after vintage 8Ds"}),
+H(null,"horn","Kruspe","Horner model","P",null,1,"DE",{type:"DOUBLE",wrap:"KRUSPE"}),
+H("To 1973","horn","Carl Geyer","Custom","P",null,1,"US",{type:"DOUBLE",wrap:"GEYER",notes:"Handmade in Chicago; origin of the Geyer wrap"}),
+H(null,"trombone","Conn","8H","P",null,null,"US",{bore:0.547,valve:"NOVALVE"}),
+H(null,"trombone","Conn","6H","P",null,null,"US",{valve:"NOVALVE"}),
+H(null,"trombone","King","2B Silversonic","P",null,null,"US",{valve:"NOVALVE",notes:"Sterling silver bell"}),
+H(null,"basstrombone","Conn","70H","P",null,null,"US",{valves:"SINGLE"}),
+H("Before Besson rebrand","euphonium","Boosey & Hawkes","Sovereign 967","P",null,null,"UK",{valves:4,comp:"Y",notes:"UK-made predecessor of the Besson Sovereign"}),
+H(null,"euphonium","Besson","New Standard","P",null,null,"UK",{valves:4,comp:"Y"}),
+H("To 2011","euphonium","Yamaha","Maestro","P",null,null,"JP",{valves:4,comp:"Y",notes:"Brass band euphonium replaced by the YEP-642II Neo in 2011"}),
+H("From 1933","tuba","York","Grand Orchestral","P",null,null,"US",{key:"CC",notes:"Famous Chicago Symphony instrument"}),
+H(null,"tuba","Conn","20J","P",null,null,"US",{key:"BBB"}),
+H(null,"tuba","Boosey & Hawkes","Imperial","P",null,null,"UK",{key:"EBT",comp:"Y"})
+);
+/* start years for current models */
+const SINCE={"clarinet|Buffet Crampon|R13":"Since 1950","clarinet|Buffet Crampon|Festival":"Since 1987","clarinet|Buffet Crampon|Tosca":"Since 2003","clarinet|Buffet Crampon|Divine":"Since 2012","clarinet|Buffet Crampon|E12F":"Since 2012",
+ "altosax|Yanagisawa|AWO1 / AWO2":"Since 2014","altosax|Yanagisawa|AWO10 / AWO20 / AWO37 Elite":"Since 2014","tensax|Yanagisawa|TWO1 / TWO2":"Since 2015","tensax|Yanagisawa|TWO10 / TWO20 Elite":"Since 2015",
+ "sopsax|Yanagisawa|SWO1 / SWO2":"Since 2017","sopsax|Yanagisawa|SWO10 / SWO20 Elite":"Since 2017","barisax|Yanagisawa|BWO1 / BWO2":"Since 2018"};
+BASE.forEach(b=>{const k=b.inst+"|"+b.brand+"|"+b.model;if(SINCE[k])b.years=SINCE[k];});
+/* Expand each model into its versions. Versions share the model's specs and override what differs. */
+const D=BASE.flatMap(b=>{
+  const g=b.inst+"|"+b.brand+"|"+b.model;
+  if(!b.vars)return [{...b,vars:undefined,series:b.model,variant:"",g}];
+  return b.vars.map(v=>({...b,vars:undefined,s:{...b.s,...v.s},band:v.band!==undefined?v.band:b.band,series:b.model,variant:v.name,model:v.full||`${b.model} (${v.name})`,g}));
+});
+D.forEach((m,i)=>m.id=i);
+const GROUP={};D.forEach(m=>(GROUP[m.g]=GROUP[m.g]||[]).push(m));
+const GKEYS=Object.keys(GROUP);const GIDX={};GKEYS.forEach((k,i)=>GIDX[k]=i);
+
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const arr=v=>v==null?[]:Array.isArray(v)?v:[v];
+const expand=v=>arr(v).flatMap(c=>COMBO[c]||[c]);
+function show(m,fd){
+  const v=m.s[fd.key];
+  if(v==null||v==="")return "—";
+  if(fd.type==="v")return arr(v).map(c=>VOC[c]||c).join(", ");
+  if(fd.type==="b")return TRI[v]||v;
+  if(fd.type==="n")return typeof v==="number"?(fd.unit==="in"?(v<1?v.toFixed(3).replace(/^0/,""):v):v)+(fd.unit?" "+fd.unit:""):v;
+  return v;
+}
+const instLabel=i=>SCH[i].label;
+const priceText=b=>b?BANDS[b]:"Price not confirmed";
+const priceHTML=m=>m.disc?`<span class="price disc">Discontinued${m.years?`<small>${esc(m.years)}</small>`:""}</span>`:`<span class="price ${m.band?"":"unk"}">${priceText(m.band)}${m.years?`<small>${esc(m.years)}</small>`:""}</span>`;
+D.forEach(m=>{
+  const sch=SCH[m.inst];const bits=[m.brand,m.model,m.series,m.variant,m.aka,sch.label,sch.plural,LV[m.level],ORIGIN[m.origin]||"",m.hand?"handmade":""];
+  sch.fields.forEach(fd=>{const v=m.s[fd.key];if(v==null)return;bits.push(show(m,fd));arr(v).forEach(c=>{if(ALIAS[c])bits.push(ALIAS[c])});if(fd.type==="b"&&(v==="Y"||v==="O")&&FALIAS[fd.key])bits.push(FALIAS[fd.key]);});
+  if(m.s.notes)bits.push(m.s.notes);
+  bits.push(m.disc?"discontinued vintage historical":"current");if(m.years)bits.push(m.years);
+  m.idx=bits.join(" ").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+});
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- state ---------- */
+const st={inst:null,q:"",status:new Set(),levels:new Set(),brands:new Set(),maxBand:0,facets:{},sort:"brand"};
+let tray=store.get("kv-tray2",{inst:null,ids:[]});
+if(!tray||!Array.isArray(tray.ids))tray={inst:null,ids:[]};
+tray.ids=tray.ids.filter(i=>D[i]&&D[i].inst===tray.inst);
+
+/* ---------- rail ---------- */
+function renderRail(){
+  const cnt=i=>D.filter(m=>m.inst===i).length;
+  const cur=view==="find"?wiz.inst:st.inst;
+  let h=view==="find"?"":`<button data-i="" aria-pressed="${!cur}">All</button>`;
+  [["W","Woodwind"],["B","Brass"]].forEach(([fam,name])=>{
+    h+=`<span class="fam">${name}</span>`;
+    ORDER.filter(i=>SCH[i].fam===fam).forEach(i=>{h+=`<button data-i="${i}" aria-pressed="${cur===i}" title="${cnt(i)} models">${esc(SCH[i].label)}</button>`});
+  });
+  $("#rail").innerHTML=h;
+}
+$("#rail").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-i]");if(!b)return;
+  const i=b.dataset.i||null;
+  if(view==="find"){if(i&&i!==wiz.inst)wiz={step:1,inst:i,level:null,budget:0,prefs:{}};renderRail();renderWizard();return;}
+  st.inst=i;st.facets={};st.brands=new Set();renderRail();renderFilters();renderList();
+});
+
+/* ---------- filters ---------- */
+function brandSummary(){const b=[...st.brands];return !b.length?"All brands":b.length<=2?b.join(", "):`${b.length} brands`;}
+document.addEventListener("click",e=>{const d=$("#brMs");if(d&&d.open&&!d.contains(e.target))d.open=false;});
+function pool(){return st.inst?D.filter(m=>m.inst===st.inst):D}
+function renderFilters(){
+  const brands=[...new Set(pool().map(m=>m.brand))].sort();
+  let h=`<div class="fg"><h2>Production</h2><div class="chips">${[["C","Current"],["D","Discontinued"]].map(([k,v])=>`<button class="chip" data-stt="${k}" aria-pressed="${st.status.has(k)}">${v}</button>`).join("")}</div></div>`;
+  h+=`<div class="fg"><h2>Level</h2><div class="chips">${Object.entries(LV).map(([k,v])=>`<button class="chip" data-lv="${k}" aria-pressed="${st.levels.has(k)}">${v}</button>`).join("")}</div></div>`;
+  h+=`<div class="fg"><div class="flabel">Brand</div><details class="ms" id="brMs"><summary>${esc(brandSummary())}</summary><div class="mspanel">${brands.map(b=>`<label class="msopt"><input type="checkbox" data-br="${esc(b)}" ${st.brands.has(b)?"checked":""}>${esc(b)}</label>`).join("")}</div></details>`;
+  h+=`<label>Budget, up to<select id="fBudget"><option value="0">Any</option>${Object.entries(BANDS).map(([k,v])=>`<option value="${k}" ${+k===st.maxBand?"selected":""}>${v}</option>`).join("")}</select></label></div>`;
+  if(st.inst){
+    const sch=SCH[st.inst];let fh="";
+    sch.fields.forEach(fd=>{
+      if(fd.type==="v"){
+        const vals=[...new Set(pool().flatMap(m=>expand(m.s[fd.key])))];
+        if(vals.length<2&&!st.facets[fd.key])return;
+        fh+=`<label>${esc(fd.label)}<select data-k="${fd.key}"><option value="">Any</option>${vals.map(c=>`<option value="${c}" ${st.facets[fd.key]===c?"selected":""}>${esc(VOC[c]||c)}</option>`).join("")}</select></label>`;
+      }else if(fd.type==="b"){
+        fh+=`<label>${esc(fd.label)}<select data-k="${fd.key}"><option value="">Any</option><option value="yes" ${st.facets[fd.key]==="yes"?"selected":""}>Available</option></select></label>`;
+      }
+    });
+    if(fh)h+=`<div class="fg"><h2>${esc(sch.label)} specs</h2>${fh}</div>`;
+  }else{
+    h+=`<p class="count">Pick an instrument above to filter by its specs.</p>`;
+  }
+  h+=`<button class="linkbtn" id="fClear">Clear filters</button>`;
+  $("#filters").innerHTML=h;
+}
+$("#filters").addEventListener("click",e=>{
+  const c=e.target.closest("[data-lv]");
+  const ss=e.target.closest("[data-stt]");
+  if(ss){const k=ss.dataset.stt;st.status.has(k)?st.status.delete(k):st.status.add(k);renderFilters();renderList();return;}
+  if(c){const k=c.dataset.lv;st.levels.has(k)?st.levels.delete(k):st.levels.add(k);renderFilters();renderList();}
+
+  if(e.target.id==="fClear"){st.levels.clear();st.status.clear();st.brands.clear();st.maxBand=0;st.facets={};st.q="";$("#q").value="";renderFilters();renderList();}
+});
+$("#filters").addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.br!==undefined){t.checked?st.brands.add(t.dataset.br):st.brands.delete(t.dataset.br);$("#brMs summary").textContent=brandSummary();renderList();return;}
+  if(t.id==="fBudget")st.maxBand=+t.value;
+  else if(t.dataset.k){if(t.value)st.facets[t.dataset.k]=t.value;else delete st.facets[t.dataset.k];}
+  renderList();
+});
+$("#filterBtn").addEventListener("click",e=>{const a=$("#filters");const o=a.classList.toggle("open");e.currentTarget.setAttribute("aria-expanded",o)});
+$("#q").addEventListener("input",e=>{st.q=e.target.value;renderList()});
+$("#sort").addEventListener("change",e=>{st.sort=e.target.value;renderList()});
+
+function filtered(){
+  const toks=st.q.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/\s+/).filter(Boolean);
+  let r=pool().filter(m=>{
+    if(st.levels.size&&!st.levels.has(m.level))return false;
+    if(st.status.size&&!st.status.has(m.disc?"D":"C"))return false;
+    if(st.brands.size&&!st.brands.has(m.brand))return false;
+    if(st.maxBand&&(m.band==null||m.band>st.maxBand))return false;
+    for(const [k,v] of Object.entries(st.facets)){
+      const fd=SCH[m.inst].fields.find(x=>x.key===k);if(!fd)continue;
+      if(fd.type==="v"&&!expand(m.s[k]).includes(v))return false;
+      if(fd.type==="b"&&!(m.s[k]==="Y"||m.s[k]==="O"))return false;
+    }
+    return toks.every(t=>m.idx.includes(t));
+  });
+  const bn=m=>m.band==null?99:m.band;
+  const byName=(a,b)=>a.brand.localeCompare(b.brand)||a.model.localeCompare(b.model,undefined,{numeric:true});
+  if(st.sort==="priceAsc")r.sort((a,b)=>bn(a)-bn(b)||byName(a,b));
+  else if(st.sort==="priceDesc")r.sort((a,b)=>(b.band||0)-(a.band||0)||byName(a,b));
+  else if(st.sort==="level")r.sort((a,b)=>LVORD[a.level]-LVORD[b.level]||byName(a,b));
+  else r.sort((a,b)=>ORDER.indexOf(a.inst)-ORDER.indexOf(b.inst)||byName(a,b));
+  return r;
+}
+function summary(m){
+  const sch=SCH[m.inst];
+  return sch.sum.map(k=>{const fd=sch.fields.find(x=>x.key===k);const v=show(m,fd);if(v==="—")return null;
+    if(fd.type==="b")return v==="Not available"?null:`${fd.label}: ${v.toLowerCase()}`;
+    if(fd.type==="n")return `${fd.label.toLowerCase()} ${v}`;
+    return v;}).filter(Boolean).join(", ");
+}
+function rowHTML(m,extra=""){
+  const on=tray.ids.includes(m.id);
+  const sum=summary(m);
+  return `<article class="row">
+    <div><div class="mk">${esc(m.brand)}</div>
+    <h3>${esc(m.model)}${m.aka&&!/[0-9]\/[0-9]/.test(m.aka)?` <span class="aka">${esc(m.aka)}</span>`:""}</h3>
+    <div class="meta">${LV[m.level]} ${esc(instLabel(m.inst).toLowerCase())}${m.hand?", handmade":""}</div>
+    ${sum?`<div class="spec">${esc(sum)}</div>`:""}${extra}</div>
+    <div class="side">${priceHTML(m)}
+    <button class="cmp" data-id="${m.id}" aria-pressed="${on}">${on?"Added":"Compare"}</button></div>
+  </article>`;
+}
+const openG=new Set();
+function grouped(list){const mp=new Map();list.forEach(m=>{if(!mp.has(m.g))mp.set(m.g,[]);mp.get(m.g).push(m)});return [...mp.values()];}
+function diffFields(all){const sch=SCH[all[0].inst];return sch.fields.filter(fd=>new Set(all.map(m=>show(m,fd))).size>1);}
+function groupHTML(list){
+  const all=GROUP[list[0].g],b=list[0],sch=SCH[b.inst],open=openG.has(b.g);
+  const df=diffFields(all);
+  const common=sch.sum.filter(k=>!df.some(d=>d.key===k)).map(k=>{const fd=sch.fields.find(x=>x.key===k);const v=show(b,fd);return v==="—"||fd.type!=="v"?null:v}).filter(Boolean);
+  const bands=all.map(m=>m.band).filter(Boolean);const lo=Math.min(...bands),hi=Math.max(...bands);
+  const LO={2:"$1.5k",3:"$3k",4:"$6k",5:"$10k",6:"$20k"},HI={1:"$1.5k",2:"$3k",3:"$6k",4:"$10k",5:"$20k"};
+  const price=!bands.length?"Price not confirmed":lo===hi?BANDS[lo]:hi===6?`Over ${lo===1?"$0":LO[lo]}`:lo===1?`Under ${HI[hi]}`:`${LO[lo]}–${HI[hi]}`;
+  const anyOn=list.some(m=>tray.ids.includes(m.id));
+  const cnt=list.length===all.length?`${all.length} versions`:`${list.length} of ${all.length} versions match`;
+  return `<article class="row grp">
+    <div><div class="mk">${esc(b.brand)}</div>
+    <h3>${esc(b.series)}${b.aka&&!/[0-9]\/[0-9]/.test(b.aka)&&!b.series.includes(b.aka)?` <span class="aka">${esc(b.aka)}</span>`:""}</h3>
+    <div class="meta">${LV[b.level]} ${esc(sch.label.toLowerCase())}${b.hand?", handmade":""}</div>
+    <div class="spec">${esc([common.join(", "),df.length?"versions differ in "+df.map(d=>d.label.toLowerCase()).join(", "):""].filter(Boolean).join("; "))}</div></div>
+    <div class="side">${b.disc?priceHTML(b):`<span class="price ${bands.length?"":"unk"}">${price}${b.years?`<small>${esc(b.years)}</small>`:""}</span>`}
+    <button class="cmp vt" data-grp="${GIDX[b.g]}" aria-expanded="${open}">${anyOn?"✓ ":""}${cnt}</button></div>
+    ${open?`<div class="vars">${list.map(m=>{const on=tray.ids.includes(m.id);const d=df.map(fd=>show(m,fd)).filter(v=>v!=="—");
+      return `<div class="vrow"><div><div class="vname">${esc(m.model)}</div><div class="vspec">${esc(d.join(", "))}</div></div>
+      <div class="vside">${m.disc?"":`<span class="price ${m.band?"":"unk"}">${priceText(m.band)}</span>`}<button class="cmp" data-id="${m.id}" aria-pressed="${on}">${on?"Added":"Compare"}</button></div></div>`}).join("")}
+      ${list.length>1?`<button class="linkbtn" data-cmpg="${GIDX[b.g]}">Compare ${list.length>4?"the first 4":"these"} versions</button>`:""}</div>`:""}
+  </article>`;
+}
+function renderList(){
+  const r=filtered();const gs=grouped(r);
+  $("#count").textContent=`${gs.length} ${gs.length===1?"model":"models"}${r.length>gs.length?`, ${r.length} versions`:""}${st.inst?"":" across "+ORDER.length+" instruments"}`;
+  $("#list").innerHTML=r.length?gs.map(g=>GROUP[g[0].g].length>1?groupHTML(g):rowHTML(g[0])).join(""):`<div class="empty">No models match these filters. Try clearing a filter or widening the budget.</div>`;
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest(".cmp[data-id]");if(b){toggleCompare(+b.dataset.id);return;}
+  const t=e.target.closest("[data-grp]");if(t){const g=GKEYS[+t.dataset.grp];openG.has(g)?openG.delete(g):openG.add(g);refresh();return;}
+  const c=e.target.closest("[data-cmpg]");
+  if(c){const g=GKEYS[+c.dataset.cmpg];const vis=new Set(filtered().map(m=>m.id));const ids=GROUP[g].filter(m=>vis.has(m.id)).slice(0,4).map(m=>m.id);
+    if(tray.ids.length&&tray.inst!==GROUP[g][0].inst)toast(`Your ${SCH[tray.inst].plural} comparison was replaced.`);
+    tray={inst:GROUP[g][0].inst,ids};saveTray();refresh();if(ids.length>=2)openCompare();}
+});
+
+/* ---------- compare tray ---------- */
+function saveTray(){store.set("kv-tray2",tray)}
+function toggleCompare(id){
+  const m=D[id];
+  if(tray.ids.includes(id)){tray.ids=tray.ids.filter(x=>x!==id);if(!tray.ids.length)tray.inst=null;}
+  else if(tray.ids.length&&tray.inst!==m.inst){
+    toast(`Comparisons stay within one instrument. Your list has ${SCH[tray.inst].plural}.`,`Compare ${SCH[m.inst].plural} instead`,()=>{tray={inst:m.inst,ids:[id]};saveTray();refresh();});
+    return;
+  }else if(tray.ids.length>=4){toast("You can compare up to 4 models. Remove one to add another.");return;}
+  else{tray.inst=m.inst;tray.ids.push(id);}
+  saveTray();refresh();
+}
+function refresh(){renderTray();if(view==="browse")renderList();else renderWizard();}
+function renderTray(){
+  const t=$("#tray");
+  if(!tray.ids.length){t.classList.remove("show");t.innerHTML="";return;}
+  t.innerHTML=`<div class="wrap"><div class="label"><b>${tray.ids.length}</b> <span>${esc(SCH[tray.inst].plural)}</span></div>
+  <div class="items">${tray.ids.map(i=>`<span class="it">${esc(D[i].brand)} ${esc(D[i].model)}<button aria-label="Remove ${esc(D[i].model)}" data-rm="${i}">×</button></span>`).join("")}</div>
+  <button class="clr" id="trClear">Clear</button>
+  <button class="go" id="trGo" ${tray.ids.length<2?"disabled title=\"Add at least 2 models\"":""}>Compare</button></div>`;
+  t.classList.add("show");
+}
+$("#tray").addEventListener("click",e=>{
+  const rm=e.target.closest("[data-rm]");if(rm){toggleCompare(+rm.dataset.rm);return;}
+  if(e.target.id==="trClear"){tray={inst:null,ids:[]};saveTray();refresh();}
+  if(e.target.id==="trGo"){if(tray.ids.length<2){toast("Add at least 2 models to compare.");return;}openCompare();}
+});
+
+/* ---------- compare view ---------- */
+let diffOnly=false;
+function openCompare(){renderCompare();const d=$("#cmpDlg");if(!d.open)d.showModal();}
+function renderCompare(){
+  const ms=tray.ids.map(i=>D[i]);const sch=SCH[tray.inst];
+  const rows=[["General",null],
+    ["Brand",m=>m.brand],["Level",m=>LV[m.level]],["Handmade",m=>m.hand==null?"—":m.hand?"Yes":"No"],["Made in",m=>ORIGIN[m.origin]||"—"],["Price (new, approx.)",m=>m.disc?"Discontinued":m.band?BANDS[m.band]:"—"],["Production",m=>m.disc?"Discontinued":"Current"],["Years",m=>m.years||"—"],
+    ["Specs",null],...sch.fields.map(fd=>[fd.label,m=>show(m,fd)]),["Notes",m=>m.s.notes||"—"]];
+  let body="";let shown=0;
+  rows.forEach(([label,fn])=>{
+    if(!fn){body+=`<tr class="sec"><th scope="row" colspan="${ms.length+1}">${label}</th></tr>`;return;}
+    const vals=ms.map(fn);const diff=new Set(vals).size>1;
+    if(diffOnly&&!diff)return;shown++;
+    body+=`<tr class="${diff?"diff":""}"><th scope="row">${esc(label)}</th>${vals.map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`;
+  });
+  if(diffOnly&&!shown)body+=`<tr><td colspan="${ms.length+1}">These models match on every listed spec.</td></tr>`;
+  $("#cmpBody").innerHTML=`<div class="dhead"><h2 id="cmpTitle">Comparing ${esc(sch.plural)}</h2>
+   <div class="ctl"><label><input type="checkbox" id="diffOnly" ${diffOnly?"checked":""}> Differences only</label><button class="btn" id="cmpClose">Close</button></div></div>
+   <div class="tw"><table><thead><tr><th scope="col"><span class="b">Rows that differ are shaded</span></th>${ms.map(m=>`<th scope="col"><span class="b">${esc(m.brand)}</span><span class="m">${esc(m.model)}</span><button data-cmprm="${m.id}">Remove</button></th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+$("#cmpDlg").addEventListener("click",e=>{
+  if(e.target.id==="cmpClose"||e.target===e.currentTarget){$("#cmpDlg").close();return;}
+  const r=e.target.closest("[data-cmprm]");
+  if(r){toggleCompare(+r.dataset.cmprm);if(tray.ids.length<2)$("#cmpDlg").close();else renderCompare();}
+});
+$("#cmpDlg").addEventListener("change",e=>{if(e.target.id==="diffOnly"){diffOnly=e.target.checked;renderCompare();}});
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(msg,actLabel,act){
+  const t=$("#toast");
+  t.innerHTML=`<span>${esc(msg)}</span>${actLabel?`<button id="toastAct">${esc(actLabel)}</button>`:""}`;
+  t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),6000);
+  if(actLabel)$("#toastAct").onclick=()=>{act();t.classList.remove("show");};
+}
+
+/* ---------- wizard ---------- */
+let wiz={step:0,inst:null,level:null,budget:0,prefs:{}};
+function askFields(inst){
+  const ms=D.filter(m=>m.inst===inst);
+  return SCH[inst].fields.filter(fd=>{
+    if(!fd.ask)return false;
+    if(fd.type==="v")return new Set(ms.flatMap(m=>expand(m.s[fd.key]))).size>=2;
+    if(fd.type==="b")return ms.some(m=>m.s[fd.key]==="Y"||m.s[fd.key]==="O");
+    return false;
+  });
+}
+function steps(){return wiz.inst?["inst","level","budget","hist",...askFields(wiz.inst).map(f=>f.key),"results"]:["inst"];}
+function opt(label,attrs,pressed,small=""){return `<button class="opt" ${attrs} aria-pressed="${!!pressed}"><span>${label}</span>${small?`<small>${small}</small>`:""}</button>`;}
+function wizResults(){
+  const fields=askFields(wiz.inst);
+  const prefs=fields.filter(fd=>wiz.prefs[fd.key]);
+  let ms=D.filter(m=>m.inst===wiz.inst);
+  if(wiz.level)ms=ms.filter(m=>m.level===wiz.level);
+  if(!wiz.hist)ms=ms.filter(m=>!m.disc);
+  if(wiz.budget)ms=ms.filter(m=>m.disc||m.band==null||m.band<=wiz.budget);
+  return ms.map(m=>{
+    const miss=[];let unk=0;
+    prefs.forEach(fd=>{const v=m.s[fd.key];if(v==null){unk++;miss.push(fd.label+" not confirmed");return;}
+      const ok=fd.type==="b"?(v==="Y"||v==="O"):expand(v).includes(wiz.prefs[fd.key]);
+      if(!ok)miss.push(fd.type==="b"?fd.label+" not available":`${fd.label}: ${show(m,fd)}`);});
+    return {m,score:prefs.length-miss.length,total:prefs.length,miss,unk};
+  }).sort((a,b)=>b.score-a.score||a.unk-b.unk||(a.m.band??99)-(b.m.band??99))
+   .filter((r,i,all)=>all.findIndex(x=>x.m.g===r.m.g)===i);
+}
+function renderWizard(){
+  const S=steps();const key=S[wiz.step];const n=S.length;
+  let h=`<div class="step">${wiz.inst?`Step ${wiz.step+1} of ${n}`:"Step 1"}</div><div class="prog"><i style="width:${wiz.inst?Math.round((wiz.step+1)/n*100):8}%"></i></div>`;
+  if(key==="inst"){
+    h+=`<h2 class="q">Which instrument are you looking for?</h2><p class="qhelp">We’ll ask a few questions, then show the models that fit.</p>`;
+    [["W","Woodwind"],["B","Brass"]].forEach(([fam,name])=>{
+      h+=`<div class="fh">${name}</div><div class="opts cols">${ORDER.filter(i=>SCH[i].fam===fam).map(i=>opt(esc(SCH[i].label),`data-w="inst" data-v="${i}"`,wiz.inst===i,D.filter(m=>m.inst===i).length+"")).join("")}</div>`;
+    });
+  }else if(key==="level"){
+    h+=`<h2 class="q">What level of player is it for?</h2><p class="qhelp">Pick the level of the instrument, not the player’s grade.</p><div class="opts">`;
+    h+=Object.entries(LV).map(([k,v])=>opt(v,`data-w="level" data-v="${k}"`,wiz.level===k)).join("")+opt("Not sure, show all levels",`data-w="level" data-v=""`,wiz.level===""&&wiz._lvSet)+"</div>";
+  }else if(key==="budget"){
+    h+=`<h2 class="q">What’s the most you’d spend?</h2><p class="qhelp">Approximate new price in US dollars. Models without a confirmed price stay in the results.</p><div class="opts">`;
+    const BL={1:"Up to $1.5k",2:"Up to $3k",3:"Up to $6k",4:"Up to $10k",5:"Up to $20k",6:"No limit"};
+    h+=Object.entries(BL).map(([k,v])=>opt(v,`data-w="budget" data-v="${k}"`,k==="6"?(wiz._bSet&&!wiz.budget):wiz.budget===+k)).join("");
+    h+="</div>";
+  }else if(key==="hist"){
+    h+=`<h2 class="q">New models only, or vintage too?</h2><p class="qhelp">Discontinued models are for the used market, so they have no price band.</p><div class="opts">`;
+    h+=opt("Current models only",`data-w="hist" data-v=""`,wiz._hSet&&!wiz.hist)+opt("Include discontinued models",`data-w="hist" data-v="1"`,!!wiz.hist)+"</div>";
+  }else if(key==="results"){
+    const res=wizResults();const top=res.slice(0,12);
+    h+=`<h2 class="q">${res.length?`${res.length} ${res.length===1?SCH[wiz.inst].label.toLowerCase():SCH[wiz.inst].plural} fit`:"Nothing fits all of that"}</h2>`;
+    h+=res.length?`<p class="qhelp">Best matches first. Shaded specs in the comparison show where they differ.</p><div class="wact"><button class="btn brass" id="wCmp">Compare top ${Math.min(4,res.length)}</button><button class="btn" id="wBrowse">See them in Browse</button><button class="btn" id="wRestart">Start over</button></div>`
+      :`<p class="qhelp">Try a higher budget or a different level.</p><div class="wact"><button class="btn" id="wBack2">Change answers</button><button class="btn" id="wRestart">Start over</button></div>`;
+    h+=top.map(r=>rowHTML(r.m,(GROUP[r.m.g].length>1?`<div class="miss">Best-matching version of ${esc(r.m.series)}; ${GROUP[r.m.g].length-1} other ${GROUP[r.m.g].length===2?"version":"versions"} in Browse</div>`:"")+(r.total?`<div class="match">Meets ${r.score} of ${r.total} preferences</div>${r.miss.length?`<div class="miss">${esc(r.miss.join("; "))}</div>`:""}`:""))).join("");
+  }else{
+    const fd=SCH[wiz.inst].fields.find(x=>x.key===key);
+    h+=`<h2 class="q">${esc(fd.ask)}</h2><p class="qhelp">${esc(SCH[wiz.inst].label)} specs, harmonised across brands.</p><div class="opts">`;
+    if(fd.type==="v"){
+      const vals=[...new Set(D.filter(m=>m.inst===wiz.inst).flatMap(m=>expand(m.s[fd.key])))];
+      h+=vals.map(c=>opt(esc(VOC[c]||c),`data-w="pref" data-k="${key}" data-v="${c}"`,wiz.prefs[key]===c)).join("");
+    }else{
+      h+=opt("Yes, I need it",`data-w="pref" data-k="${key}" data-v="Y"`,wiz.prefs[key]==="Y");
+    }
+    h+=opt("No preference",`data-w="pref" data-k="${key}" data-v=""`,wiz.prefs[key]==="")+"</div>";
+  }
+  if(key!=="results")h+=`<div class="wnav">${wiz.step>0?`<button class="btn" id="wBack">Back</button>`:"<span></span>"}${wiz.step>0?`<button class="linkbtn" id="wSkip">Skip to results</button>`:""}</div>`;
+  $("#wiz").innerHTML=h;
+}
+$("#wiz").addEventListener("click",e=>{
+  const o=e.target.closest("[data-w]");
+  if(o){
+    const w=o.dataset.w,v=o.dataset.v;
+    if(w==="inst"){if(wiz.inst!==v)wiz={step:0,inst:v,level:null,budget:0,prefs:{}};renderRail();}
+    else if(w==="level"){wiz.level=v||null;wiz._lvSet=true;}
+    else if(w==="budget"){wiz.budget=+v===6?0:+v;wiz._bSet=true;}
+    else if(w==="pref")wiz.prefs[o.dataset.k]=v;
+    else if(w==="hist"){wiz.hist=!!v;wiz._hSet=true;}
+    wiz.step=Math.min(wiz.step+1,steps().length-1);renderWizard();window.scrollTo(0,0);return;
+  }
+  const id=e.target.id;
+  if(id==="wBack"){wiz.step=Math.max(0,wiz.step-1);renderWizard();}
+  if(id==="wBack2"){wiz.step=1;renderWizard();}
+  if(id==="wSkip"){wiz.step=steps().length-1;renderWizard();}
+  if(id==="wRestart"){wiz={step:0,inst:null,level:null,budget:0,prefs:{}};renderRail();renderWizard();}
+  if(id==="wCmp"){const r=wizResults().slice(0,4);tray={inst:wiz.inst,ids:r.map(x=>x.m.id)};saveTray();renderTray();renderWizard();if(r.length>=2)openCompare();}
+  if(id==="wBrowse"){st.inst=wiz.inst;st.facets={};st.brands=new Set();st.levels=new Set(wiz.level?[wiz.level]:[]);st.maxBand=wiz.budget||0;
+    Object.entries(wiz.prefs).forEach(([k,v])=>{if(v)st.facets[k]=v==="Y"?"yes":v;});go("browse");}
+});
+
+/* ---------- views ---------- */
+let view="browse";
+function go(v){location.hash=v==="find"?"find":"browse";}
+function route(){
+  view=location.hash==="#find"?"find":"browse";
+  $("#browse").hidden=view!=="browse";$("#find").hidden=view!=="find";
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.view===view?"page":"false"));
+  if(view==="browse"){renderRail();renderFilters();renderList();}else{renderRail();renderWizard();}
+  window.scrollTo(0,0);
+}
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)go(b.dataset.view)});
+window.addEventListener("hashchange",route);
+{const pi=new URLSearchParams(location.search).get('i');if(pi&&SCH[pi]){st.inst=pi;if(!wiz.inst)wiz={step:1,inst:pi,level:null,budget:0,prefs:{}}}}
+route();renderTray();
+{const b=document.querySelector('#rail button[aria-pressed="true"]');if(b)b.scrollIntoView({inline:'center',block:'nearest'})}
+</script>
+</body>
+</html>

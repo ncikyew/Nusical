@@ -755,6 +755,14 @@ html.g-lock,html.g-lock body{overflow:hidden;overscroll-behavior:none}
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4954033461429781"
      crossorigin="anonymous"></script>
 <style>
+.mlink{display:flex;align-items:center;gap:.7rem;margin:.7rem 0 0;padding:.7rem .85rem;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);text-decoration:none}
+.mlink:hover{border-color:var(--brass)}
+.mlink .ml-ic{flex:none;width:38px;height:38px;border-radius:10px;background:var(--brass-soft);display:grid;place-items:center}
+.mlink .ml-ic svg{width:22px;height:22px;fill:none;stroke:var(--brass);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mlink .ml-tx{flex:1;display:grid;gap:.1rem}.mlink b{font-size:.95rem}.mlink small{color:var(--muted);font-size:.8rem;line-height:1.35}
+.mlink .ml-go{font-size:1.4rem;color:var(--brass);line-height:1}
+</style>
+<style>
 /* Transpose: melody and file modes */
 .txmodes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px;margin:0 0 12px;grid-column:1/-1}
 .txmodes button{min-height:42px;border:0;border-radius:9px;background:none;font:600 .9rem Figtree,system-ui,sans-serif;color:var(--muted);cursor:pointer;padding:.3rem .2rem}
@@ -1058,6 +1066,7 @@ html.g-lock,html.g-lock body{overflow:hidden;overscroll-behavior:none}
   <section id="viewFinger" hidden>
     <label for="fInst">Instrument</label>
     <select id="fInst" style="font:500 1rem Figtree,sans-serif"></select>
+    <a class="mlink" id="fModels" href="instruments.html" hidden><span class="ml-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/><path d="M20.2 18.2L22 20"/></svg></span><span class="ml-tx"><b id="fModelsT">Compare models</b><small>Browse makes, filter by level and budget, compare side by side, or find your fit.</small></span><span class="ml-go" aria-hidden="true">›</span></a>
     <div class="row" style="margin-top:.7rem;justify-content:space-between">
       <div class="seg" id="fViews" style="margin:0">
         <button data-v="tips" aria-pressed="false">Tips</button><button data-v="notes" aria-pressed="true">Notes</button><button data-v="trills" aria-pressed="false">Trills</button><button data-v="trems" aria-pressed="false">Tremolos</button><button data-v="harm" aria-pressed="false" hidden>Harmonics</button>
@@ -6701,7 +6710,15 @@ const VIEW_INTRO = {
           trems:'Fingered tremolos of a 3rd and a 4th. Where the hand can\u2019t span it on one string, the card shows it across two strings.',
           harm:'Natural harmonics on every open string. Touch the string lightly at the diamond, without pressing it down.'}
 };
+// Instrument models (the woodwind and brass catalogue) for the instrument picked here
+const MODEL_INST = {flute:['flute','flute'], picc:['piccolo','piccolo'], oboe:['oboe','oboe'], cl:['clarinet','clarinet'], bcl:['bassclarinet','bass clarinet'], sax:['altosax','saxophone'], bsn:['bassoon','bassoon'], cbsn:['bassoon','bassoon'], tpt:['trumpet','trumpet'], tbn:['trombone','trombone'], euph4:['euphonium','euphonium'], euph3:['euphonium','euphonium']};
+function renderModelsLink(){
+  const m = MODEL_INST[$('fInst').value], a = $('fModels');
+  a.hidden = !m; if(!m) return;
+  a.href = 'instruments.html?i=' + m[0]; $('fModelsT').textContent = 'Compare ' + m[1] + ' models';
+}
 function renderFinger(){
+  renderModelsLink();
   const inst = FING_LIST.find(i => i.id===$('fInst').value) || FING_LIST[0];
   try{ localStorage.setItem('fingerInst', inst.id); localStorage.setItem('fingerView', fView); }catch(e){}
   const box = $('fLinks'); box.innerHTML = '';
