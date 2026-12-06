@@ -41,7 +41,7 @@ h1{font:600 28px/1.1 Spectral,Georgia,serif;margin:0}
 
   <section class="card" id="ready" hidden>
     <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--ok)"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg>
-    <h1>Your file is ready</h1>
+    <h1 id="readyH">Your file is ready</h1>
     <p class="sub" id="info"></p>
     <div class="name" id="name"></div>
     <div class="btns">
@@ -55,8 +55,8 @@ h1{font:600 28px/1.1 Spectral,Georgia,serif;margin:0}
 
   <section class="card" id="none" hidden>
     <h1>Nothing to download yet</h1>
-    <p class="sub">Write or upload some music in Transpose, then tap “Watch 1 ad to download”.</p>
-    <div class="btns"><a class="btn primary" href="index.html#notes">Go to Transpose</a></div>
+    <p class="sub" id="noneTx">Write or upload some music in Transpose, then tap “Watch 1 ad to download”.</p>
+    <div class="btns"><a class="btn primary" id="noneGo" href="index.html#notes">Go to Transpose</a></div>
   </section>
 </main>
 
@@ -64,9 +64,22 @@ h1{font:600 28px/1.1 Spectral,Georgia,serif;margin:0}
 {
 const $=id=>document.getElementById(id);
 let job=null;
-try{job=JSON.parse(localStorage.getItem('txPending')||'null')}catch(e){}
-if(job&&(!job.xml||Date.now()-job.at>864e5))job=null;
+const FING=location.hash==='#fing';
+try{job=JSON.parse(localStorage.getItem(FING?'fgPending':'txPending')||'null')}catch(e){}
+if(job&&((FING?!(job.groups&&job.groups.length):!job.xml)||Date.now()-job.at>864e5))job=null;
+if(FING){
+  document.title='Nusical · Your fingering sheet';
+  $('noneTx').textContent='Add fingerings to My fingerings in the Instrument tab, then tap “Download PDF · watch 1 ad”.';
+  $('noneGo').textContent='Go to Instrument';$('noneGo').href='index.html#fingering';
+  $('xml').hidden=$('copy').hidden=true;$('back').textContent='Back to Instrument';$('back').href='index.html#fingering';
+  $('readyH').textContent='Your fingering sheet is ready';
+}
 if(!job){$('none').hidden=false}
+else if(FING){
+  const n=job.groups.reduce((a,g)=>a+g.items.length,0);
+  $('ready').hidden=false;$('name').textContent=job.title;$('info').textContent=n+' fingering'+(n===1?'':'s')+' · '+job.groups.map(g=>g.name).join(', ');
+  if(job.back)$('back').href=job.back;
+}
 else{
   $('ready').hidden=false;$('name').textContent=job.file;$('info').textContent=job.info||'';
   if(job.back)$('back').href=job.back;
@@ -94,7 +107,7 @@ async function saveFile(name,blob,zipInClaude){
     setTimeout(()=>URL.revokeObjectURL(url),60000);
     say('Downloading '+name+'. If nothing happens, open this page in Safari or Chrome (not inside another app).');
   }catch(e){const c=e&&e.code;say(c==='declined'?'Download cancelled.':'Couldn’t save here ('+(c||e&&e.name||'error')+').')}
-  try{window.gtag&&gtag('event','transpose_download',{file_type:name.split('.').pop()})}catch(e){}
+  try{window.gtag&&gtag('event',FING?'fingering_download':'transpose_download',{file_type:name.split('.').pop()})}catch(e){}
 }
 // PDF: draw the transposed score on A4 pages, then turn each page into a PDF page
 let pdfJob=null;
@@ -116,6 +129,54 @@ async function makePdf(){
     return pdf.output('blob');
   }finally{box.remove()}
 }
+
+// Fingering sheet: instrument headings, then two cards per row with the picture, notes and the player's own note
+async function makeFingPdf(){
+  if(!window.jspdf)await loadJs('https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js');
+  if(!window.svg2pdf)await loadJs('https://cdn.jsdelivr.net/npm/svg2pdf.js@2.9.0/dist/svg2pdf.umd.min.js');
+  const ascii=t=>String(t||'').replace(/♭/g,'b').replace(/♯/g,'#').replace(/♮/g,'nat').replace(/⇄/g,'-').replace(/[–—]/g,'-').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/…/g,'...').replace(/×/g,'x').replace(/[^\x20-\x7E\xA0-\xFF]/g,'');
+  const pdf=new jspdf.jsPDF({unit:'pt',format:'a4'}),W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight(),M=40,G=14,CW=(W-2*M-G)/2,PAD=8,BOT=H-40;
+  const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:600px';document.body.appendChild(box);
+  const toSvg=str=>{if(!str)return null;box.innerHTML=str;const el=box.querySelector('svg');if(!el)return null;const vb=(el.getAttribute('viewBox')||'0 0 100 50').split(/[\s,]+/).map(Number);return{el,w:vb[2]||100,h:vb[3]||50}};
+  let y=M;
+  pdf.setTextColor(28,35,51);pdf.setFont('helvetica','bold');pdf.setFontSize(18);pdf.text(ascii(job.title||'My fingerings'),W/2,y+8,{align:'center'});y+=34;
+  const measure=it=>{
+    const f=toSvg(it.fing);let fw=CW-2*PAD,fh=f?fw*f.h/f.w:0;if(fh>78){fh=78;fw=fh*f.w/f.h}
+    pdf.setFont('helvetica','normal');pdf.setFontSize(9);
+    const lines=[].concat(...it.lines.map(l=>pdf.splitTextToSize(ascii(l),CW-2*PAD)));
+    pdf.setFont('helvetica','italic');const note=it.note?pdf.splitTextToSize(ascii('Note: '+it.note),CW-2*PAD):[];
+    return{fw,fh,lines,note,h:PAD+16+12+(f?fh+6:0)+lines.length*11+note.length*11+PAD-4};
+  };
+  try{
+    for(const g of job.groups){
+      const ms=g.items.map(measure),rowH=i=>Math.max(ms[i].h,ms[i+1]?ms[i+1].h:0);
+      if(y+22+rowH(0)>BOT){pdf.addPage();y=M}
+      pdf.setFont('helvetica','bold');pdf.setFontSize(13);pdf.setTextColor(28,35,51);pdf.text(ascii(g.name),M,y+10);
+      pdf.setDrawColor(154,110,28);pdf.setLineWidth(1.2);pdf.line(M,y+15,W-M,y+15);y+=24;
+      for(let i=0;i<g.items.length;i+=2){
+        const rh=rowH(i);
+        if(y+rh>BOT){pdf.addPage();y=M;pdf.setFont('helvetica','bold');pdf.setFontSize(10);pdf.setTextColor(90,100,117);pdf.text(ascii(g.name+' (continued)'),M,y+8);y+=18}
+        for(let j=0;j<2&&g.items[i+j];j++){
+          const it=g.items[i+j],m=ms[i+j],x=M+j*(CW+G);let cy=y+PAD;
+          pdf.setDrawColor(201,208,218);pdf.setLineWidth(.8);pdf.roundedRect(x,y,CW,rh,6,6,'S');
+          pdf.setFont('helvetica','bold');pdf.setFontSize(13);pdf.setTextColor(28,35,51);pdf.text(ascii(it.title),x+PAD,cy+11);
+          const tw=pdf.getTextWidth(ascii(it.title));
+          if(it.sub){pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.setTextColor(90,100,117);pdf.text(ascii(it.sub),x+PAD+tw+6,cy+11)}
+          cy+=16;pdf.setFont('helvetica','normal');pdf.setFontSize(8.5);pdf.setTextColor(154,110,28);pdf.text(ascii(it.view.charAt(0).toUpperCase()+it.view.slice(1)),x+PAD,cy+7);cy+=12;
+          const s=toSvg(it.staff);if(s){const sh=34,sw=sh*s.w/s.h;await svg2pdf.svg2pdf(s.el,pdf,{x:x+CW-PAD-sw,y:y+4,width:sw,height:sh})}
+          const f=toSvg(it.fing);if(f){await svg2pdf.svg2pdf(f.el,pdf,{x:x+(CW-m.fw)/2,y:cy,width:m.fw,height:m.fh});cy+=m.fh+6}
+          pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.setTextColor(60,68,82);for(const l of m.lines){pdf.text(l,x+PAD,cy+8);cy+=11}
+          pdf.setFont('helvetica','italic');pdf.setTextColor(28,35,51);for(const l of m.note){pdf.text(l,x+PAD,cy+8);cy+=11}
+        }
+        y+=rh+G;
+      }
+      y+=6;
+    }
+    const n=pdf.getNumberOfPages();
+    for(let i=1;i<=n;i++){pdf.setPage(i);pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.setTextColor(150,155,165);pdf.text('Made with Nusical · nusical.netlify.app'+(n>1?'  ·  '+i+'/'+n:''),W/2,H-20,{align:'center'})}
+    return pdf.output('blob');
+  }finally{box.remove()}
+}
 // The Offerwall only appears a moment after the page opens, so the buttons wait until it has had its turn.
 const t0=Date.now();
 function wallUp(){for(const el of document.querySelectorAll('[class*="fc-dialog"],[class*="fc-monetization"],[class*="fc-consent-root"]')){const r=el.getBoundingClientRect();if(r.width>0&&r.height>0&&getComputedStyle(el).visibility!=='hidden')return true}return false}
@@ -128,8 +189,9 @@ function gate(){
 }
 if(job){
   gate();setInterval(gate,300);
-  pdfJob=makePdf();pdfJob.catch(()=>{pdfJob=null});
-  $('pdf').addEventListener('click',async()=>{say('Making your PDF…');try{const b=await(pdfJob||(pdfJob=makePdf()));await saveFile(job.file+'.pdf',b,false)}catch(e){pdfJob=null;say('Couldn’t make the PDF here. Try Download MusicXML instead.')}});
+  const mk=FING?makeFingPdf:makePdf,fname=FING?(job.title||'My fingerings').replace(/[^\w\- ]+/g,'').trim()||'My fingerings':job.file;
+  pdfJob=mk();pdfJob.catch(e=>{console.error(e);pdfJob=null});
+  $('pdf').addEventListener('click',async()=>{say('Making your PDF…');try{const b=await(pdfJob||(pdfJob=mk()));await saveFile(fname+'.pdf',b,false)}catch(e){pdfJob=null;say(FING?'Couldn’t make the PDF here. Please try again.':'Couldn’t make the PDF here. Try Download MusicXML instead.')}});
   $('xml').addEventListener('click',()=>saveFile(job.file+'.musicxml',new Blob([job.xml],{type:'application/xml'}),true));
   $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(job.xml);say('Copied. Paste into a text file and save it as .musicxml.')}catch(e){say('Copy was blocked here.')}});
 }

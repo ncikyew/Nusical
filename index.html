@@ -454,6 +454,41 @@ body.about-open{background:color-mix(in srgb, var(--bg) 65%, var(--brass-soft))}
 .link-chip{display:inline-flex;align-items:center;gap:.3rem;border:1px solid var(--line);border-radius:999px;padding:.4rem .8rem;color:var(--ink);text-decoration:none;font-size:.9rem;background:var(--bg)}
 .link-chip::after{content:"↗";color:var(--brass-ink);font-size:.8rem}
 .link-chip:hover{border-color:var(--brass);background:var(--brass-soft)}
+/* My fingerings: collect fingerings and download them as a PDF */
+.fchart .card{position:relative}
+.fadd{display:inline-flex;align-items:center;gap:.25rem;margin:.45rem 0 0 auto;padding:.2rem .7rem;min-height:2rem;font-size:.82rem;font-weight:600;border-radius:999px;border:1.5px solid var(--brass);background:none;color:var(--brass-ink);cursor:pointer}
+.fadd-row{display:flex}
+.fchart .card .fadd[aria-pressed="true"]{background:var(--brass);border-color:var(--brass);color:#fff;opacity:1}
+.fgbar{display:flex;align-items:center;gap:.6rem;margin:.7rem 0 0;padding:.5rem .6rem .5rem .8rem;border:1px solid var(--card-line,var(--line));border-left:3px solid var(--brass);border-radius:12px;background:var(--surface)}
+.fgbar p{margin:0;flex:1;font-size:.9rem}
+.fgbar b{font-weight:600}
+.fgbar button{font-weight:600;padding:.35rem .9rem;border-radius:999px}
+.fgwrap{position:fixed;inset:0;z-index:60;background:rgba(21,26,36,.55);display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.fgwrap[hidden]{display:none}
+.fgsheet{background:var(--surface);color:var(--ink);width:100%;max-width:720px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px 28px;display:grid;gap:10px}
+.fghead{display:flex;align-items:center;gap:8px}
+.fghead h2{flex:1;margin:0;font:600 1.35rem Spectral,Georgia,serif}
+.fgx{width:2.4rem;height:2.4rem;padding:0;border-radius:50%;font-size:1.3rem;line-height:1}
+.fgsheet input[type=text]{width:100%;font:500 1rem Figtree,sans-serif}
+.fgsave{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.fgsave button{padding:.3rem .8rem;font-size:.88rem}
+.fgsave span{font-size:.8rem;color:var(--muted);margin-left:auto}
+.fggrp h3{font:600 1.05rem Spectral,Georgia,serif;margin:.4rem 0 .3rem}
+.fgit{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:.5rem;align-items:center;border:1px solid var(--line);border-radius:10px;padding:.45rem .5rem;margin:.35rem 0;background:var(--bg)}
+.fgthumb{background:#fff;border-radius:6px;padding:2px;display:flex;align-items:center;justify-content:center;height:40px}
+.fgthumb svg{max-width:100%;max-height:36px}
+.fgit b{display:block;font-size:.95rem}
+.fgit small{color:var(--muted);font-size:.78rem}
+.fgit input{margin-top:.25rem;width:100%;font-size:.85rem;padding:.25rem .45rem}
+.fgbtns{display:flex;flex-direction:column;gap:3px}
+.fgbtns button{width:2rem;height:1.7rem;padding:0;font-size:.85rem;border-radius:7px}
+.fgempty{color:var(--muted);text-align:center;margin:1rem 0}
+.fggo{min-height:3rem;font-weight:600;border-radius:12px;background:var(--brass);border-color:var(--brass);color:#fff}
+.fggo:disabled{opacity:.45}
+.fgopen button.fgo{display:block;width:100%;text-align:left;margin:.3rem 0;padding:.55rem .7rem;border-radius:10px}
+.fgopen .fgo small{display:block;color:var(--muted);font-weight:400}
+.fgtoast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:.45rem 1rem;border-radius:999px;font-size:.88rem;z-index:70;pointer-events:none;opacity:0;transition:opacity .2s}
+.fgtoast.on{opacity:1}
 /* fingering charts */
 .tpc-cats{display:flex;flex-wrap:wrap;gap:.35rem;margin:.8rem 0 .5rem}
 .tpc-cats button{font-size:.82rem;padding:.25rem .75rem;border-radius:999px}
@@ -1103,8 +1138,22 @@ html.g-lock,html.g-lock body{overflow:hidden;overscroll-behavior:none}
       </div>
       <button id="fPause" class="fpause" aria-pressed="false" title="Pause the blinking keys">Pause blinking</button>
     </div>
+    <div class="fgbar" id="fgBar" hidden><p><b>My fingerings</b> · <span id="fgCount">0</span> added</p><button type="button" id="fgOpenBtn">Open</button></div>
     <div id="fChart" class="fchart"></div>
     <div id="fLinks"></div>
+    <div class="fgwrap" id="fgSheet" role="dialog" aria-modal="true" aria-labelledby="fgTitle" hidden>
+      <div class="fgsheet">
+        <div class="fghead"><h2 id="fgTitle">My fingerings</h2><button class="fgx" id="fgClose" type="button" aria-label="Close">×</button></div>
+        <div class="fgsave"><button type="button" id="fgNew">New</button><button type="button" id="fgLoad">Open</button><button type="button" id="fgSave">Save</button><span id="fgState">Not saved</span></div>
+        <label for="fgName" style="margin:0">Title for the PDF</label>
+        <input type="text" id="fgName" maxlength="60" placeholder="My fingerings">
+        <div id="fgList"></div>
+        <div id="fgOpenList" class="fgopen" hidden></div>
+        <button type="button" class="fggo" id="fgGo">Download PDF · watch 1 ad</button>
+        <p class="legend" style="margin:0">The PDF groups fingerings by instrument. Lists are kept only if you tap Save.</p>
+      </div>
+    </div>
+    <div class="fgtoast" id="fgToast" aria-live="polite"></div>
     <p class="legend" style="margin-top:1rem">Outside charts open in a new tab and belong to their publishers: the Woodwind Fingering Guide (wfg.woodwind.org), Mouthpiece Express, Brass Techniques and Pedagogy by Brian N. Weidner (PALNI Open Press) and StepWise Publications.</p>
   </section>
 
@@ -1677,7 +1726,9 @@ const TOOL_GUIDES = {
     ['Pick your instrument', 'Choose it once; the app remembers it for next time.', row(gc('Instrument: Flute','full'))],
     ['Choose a chart', 'Tips for practice advice, Notes for fingerings, then Trills, Tremolos and Harmonics where your instrument has them.', row(gk('Tips'), gk('Notes','gk-dark'), gk('Trills','g-tap'))],
     ['Jump to a note', 'In long charts, use the bar at the top to jump between registers or strings.', row(gc('Low','full'), gc('Middle','g-on1'), gc('High','full'))],
-    ['Read trills', 'Hold the dark keys and move only the blinking ones. Pause blinking stops the animation.', row(gk('●','gk-dark'), gk('○','g-blink'), gk('Pause blinking'))]
+    ['Read trills', 'Hold the dark keys and move only the blinking ones. Pause blinking stops the animation.', row(gk('●','gk-dark'), gk('○','g-blink'), gk('Pause blinking'))],
+    ['Collect your fingerings', 'Tap + Add on any fingering, trill or tremolo. You can mix instruments; they stay grouped in the PDF.', row(gk('+ Add','g-tap'), gk('✓ Added','gk-dark g-d1'))],
+    ['Download your sheet', 'Open My fingerings to reorder, add notes and Save. Then download a PDF after one short ad.', row(gk('Open'), gk('Save'), gk('Download PDF','gk-dark g-tap'))]
   ]],
   quiz: ['Quiz', [
     ['Pick a quiz', 'Choose By grade, By topic or Ear training.', row(gk('By grade','gk-dark'), gk('By topic','g-tap'), gk('Ear training'))],
@@ -4954,7 +5005,7 @@ function updateAd(){
 // Add every change at the TOP: the newest is featured on About and every release is listed in the history.
 // Versions: a new feature bumps the middle number, a fix bumps the last.
 const RELEASES = [
-  {v:'1.18', date:'2026-12-06', title:'Write, upload and download', text:'Transpose now takes a whole melody or a MusicXML file and gives you back a PDF for your instrument.', notes:['Write a melody on the piano keys, with rests, ties, slurs and key, time or clef changes','Save melodies on your device and open them again later','Show note names under the notes, in the editor and the PDF','Upload a MusicXML file and choose which parts to transpose','Download a PDF or MusicXML after one short ad','The octave is set to fit your instrument automatically','Full-screen button on practice tracks','From and To list only keys instruments are made in'], go:'notes'},
+  {v:'1.18', date:'2026-12-06', title:'Write, upload and download', text:'Transpose now takes a whole melody or a MusicXML file and gives you back a PDF for your instrument.', notes:['Write a melody on the piano keys, with rests, ties, slurs and key, time or clef changes','Save melodies on your device and open them again later','Show note names under the notes, in the editor and the PDF','Upload a MusicXML file and choose which parts to transpose','Download a PDF or MusicXML after one short ad','The octave is set to fit your instrument automatically','Collect fingerings from the Instrument tab and download them as a PDF','Full-screen button on practice tracks','From and To list only keys instruments are made in'], go:'notes'},
   {v:'1.17', date:'2026-12-06', title:'Quick guides', notes:['Tap the gold i on any tool for a step-by-step guide','Track filters next to the search bar'], go:'home'},
   {v:'1.16', date:'2026-12-06', title:'Practise along with tracks', notes:['Play, pause and skip 5 seconds','Slow tracks down to 0.5× or 0.75×','Loop a tricky passage with A and B','Switch parts mid-piece at the same moment'], go:'videos'},
   {v:'1.15', date:'2026-12-05', title:'A fresh look', notes:['Opens straight to Home','Music trivia and jokes on Home','Navy headers and buttons, bigger tap targets','Side-by-side layout on bigger screens','Each fingering shows its note on the staff','Terms opens with common terms','Metronome tempo presets','Practice tracks: filters and tidier buttons','Footer with quick links'], go:'home'},
@@ -6782,6 +6833,7 @@ function renderFinger(){
   const view = !inst.chart ? 'tips' : fView;
   for(const b of $('fViews').children) b.setAttribute('aria-pressed', b.dataset.v===view);
   $('fPause').hidden = !inst.chart || view==='tips';
+  $('fgBar').hidden = true;
   if(view==='tips'){
     $('fChart').innerHTML = tipsHTML(inst);
     for(const b of $('fChart').querySelectorAll('.tpc-cats button')) b.addEventListener('click', () => { tipCat = b.dataset.c; try{ localStorage.setItem('tipCat', tipCat); }catch(e){} renderFinger(); });
@@ -6821,6 +6873,7 @@ function renderFinger(){
     }
   }
   addJumpBar();
+  fgDecorate(inst, view);
 }
 $('fInst').addEventListener('change', renderFinger);
 // Jump between registers / strings in long note lists
@@ -6833,6 +6886,152 @@ function addJumpBar(){
 }
 for(const b of $('fViews').children) b.addEventListener('click', () => { fView = b.dataset.v; renderFinger(); });
 $('fPause').addEventListener('click', () => { const on = $('fChart').classList.toggle('paused'); $('fPause').setAttribute('aria-pressed', on); $('fPause').textContent = on ? 'Resume blinking' : 'Pause blinking'; });
+/* ---------- My fingerings: a list of chosen fingerings, downloaded as a PDF after one ad ---------- */
+const FG_VIEW = {notes:'Fingering', trills:'Trill', trems:'Tremolo', harm:'Harmonic'};
+const fgRead = (st, k, d) => { try{ return JSON.parse(st.getItem(k)) || d; }catch(e){ return d; } };
+let fg = fgRead(sessionStorage, 'fgList', {items:[], name:'', id:null, dirty:false});
+function fgStore(){ try{ sessionStorage.setItem('fgList', JSON.stringify(fg)); }catch(e){} }
+function fgToast(t){ const el = $('fgToast'); el.textContent = t; el.classList.add('on'); clearTimeout(fgToast.t); fgToast.t = setTimeout(() => el.classList.remove('on'), 1600); }
+// Copy a chart picture with its colours written in, in light mode and without blinking, so it prints the same anywhere.
+function fgCapture(svg){
+  if(!svg) return '';
+  const root = document.documentElement, prev = root.getAttribute('data-theme');
+  const st = document.createElement('style'); st.textContent = '#fChart *{animation:none!important;transition:none!important}';
+  root.setAttribute('data-theme', 'light'); document.head.appendChild(st);
+  try{
+    const clone = svg.cloneNode(true), src = [svg, ...svg.querySelectorAll('*')], dst = [clone, ...clone.querySelectorAll('*')];
+    const P = ['fill','stroke','stroke-width','stroke-dasharray','stroke-linecap','stroke-linejoin','opacity','fill-opacity','stroke-opacity','font-size','font-weight','text-anchor','dominant-baseline','display','visibility'];
+    src.forEach((el, i) => { const cs = getComputedStyle(el); let s = ''; for(const p of P) s += p + ':' + cs.getPropertyValue(p) + ';'; dst[i].setAttribute('style', s + 'font-family:Helvetica,Arial,sans-serif'); dst[i].removeAttribute('class'); });
+    for(const a of ['aria-hidden','role','aria-label','width','height']) clone.removeAttribute(a);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    return new XMLSerializer().serializeToString(clone);
+  } finally {
+    st.remove(); prev == null ? root.removeAttribute('data-theme') : root.setAttribute('data-theme', prev);
+  }
+}
+const fgText = el => el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
+function fgKey(inst, card, alt){ return [inst.id, fView, fgText(card.querySelector('h3')), alt].join('|'); }
+function fgMake(inst, card, alt){
+  const h3 = card.querySelector('h3'), enh = h3 && h3.querySelector('.enh');
+  const title = h3 ? fgText(h3.firstChild) || fgText(h3) : '', sub = fgText(enh);
+  const altEl = alt >= 0 ? card.querySelectorAll('.alt')[alt] : null;
+  const svg = altEl ? altEl.querySelector('svg') : card.querySelector(':scope > .fing svg');
+  const lines = altEl ? [...altEl.querySelectorAll('.tip')].map(fgText) : [...card.querySelectorAll(':scope > .move, :scope > .tip')].map(fgText);
+  return {key:fgKey(inst, card, alt), inst:inst.id, instName:inst.name.replace(/\s*\(links\)/, ''), view:alt >= 0 ? 'Alternate ' + (FG_VIEW[fView] || 'Fingering').toLowerCase() : (FG_VIEW[fView] || 'Fingering'),
+          title, sub, staff:fgCapture(card.querySelector('.nhead svg')), fing:fgCapture(svg), lines:lines.filter(Boolean), note:''};
+}
+function fgHas(k){ return fg.items.some(x => x.key === k); }
+function fgToggle(btn, inst, card, alt){
+  const k = fgKey(inst, card, alt);
+  if(fgHas(k)){ fg.items = fg.items.filter(x => x.key !== k); fgToast('Removed'); }
+  else {
+    if(fg.items.length >= 60){ fgToast('Up to 60 fingerings per list'); return; }
+    fg.items.push(fgMake(inst, card, alt)); fgToast('Added to My fingerings');
+  }
+  fg.dirty = true; fgStore(); fgSync();
+}
+function fgDecorate(inst, view){
+  $('fgBar').hidden = view === 'tips' || !inst.chart;
+  if($('fgBar').hidden) return;
+  for(const card of $('fChart').querySelectorAll('article.card')){
+    const mk = (alt, host) => {
+      const row = document.createElement('div'); row.className = 'fadd-row';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'fadd'; b.dataset.k = fgKey(inst, card, alt);
+      b.addEventListener('click', () => fgToggle(b, inst, card, alt));
+      row.appendChild(b); host.appendChild(row);
+    };
+    if(card.querySelector(':scope > .fing svg')){
+      const det = card.querySelector(':scope > details');
+      const row = document.createElement('div'); card.insertBefore(row, det); mk(-1, row); row.replaceWith(row.firstChild);
+    }
+    card.querySelectorAll('.alt').forEach((a, i) => { if(a.querySelector('svg')) mk(i, a); });
+  }
+  fgSync();
+}
+function fgSync(){
+  $('fgCount').textContent = fg.items.length;
+  for(const b of $('fChart').querySelectorAll('.fadd')){ const on = fgHas(b.dataset.k); b.setAttribute('aria-pressed', on); b.textContent = on ? '✓ Added' : '+ Add'; b.setAttribute('aria-label', on ? 'Remove from My fingerings' : 'Add to My fingerings'); }
+  $('fgState').textContent = fg.dirty ? (fg.id ? 'Unsaved changes' : 'Not saved') : 'Saved';
+  if(!$('fgSheet').hidden) fgRender();
+}
+// Fingerings stay together by instrument, in the order each instrument was first added.
+function fgGroups(){
+  const order = [], by = {};
+  for(const x of fg.items){ if(!by[x.inst]){ by[x.inst] = []; order.push(x.inst); } by[x.inst].push(x); }
+  return order.map(id => ({inst:id, name:by[id][0].instName, items:by[id]}));
+}
+function fgRender(){
+  const L = $('fgList'); L.innerHTML = '';
+  $('fgName').value = fg.name || '';
+  $('fgGo').disabled = !fg.items.length;
+  if(!fg.items.length){ L.innerHTML = '<p class="fgempty">Nothing added yet. Tap “+ Add” on any fingering in Notes, Trills or Tremolos.</p>'; return; }
+  for(const g of fgGroups()){
+    const box = document.createElement('div'); box.className = 'fggrp';
+    const h = document.createElement('h3'); h.textContent = g.name; box.appendChild(h);
+    g.items.forEach((x, i) => {
+      const it = document.createElement('div'); it.className = 'fgit';
+      it.innerHTML = `<div class="fgthumb">${x.fing}</div><div><b></b><small></small><input type="text" maxlength="80" placeholder="Add a note (optional)"></div><div class="fgbtns"><button type="button" data-a="up" aria-label="Move up">▲</button><button type="button" data-a="dn" aria-label="Move down">▼</button><button type="button" data-a="rm" aria-label="Remove">✕</button></div>`;
+      it.querySelector('b').textContent = x.title + (x.sub ? ' · ' + x.sub : '');
+      it.querySelector('small').textContent = x.view + (x.lines.length ? ' · ' + x.lines.join(' · ') : '');
+      const inp = it.querySelector('input'); inp.value = x.note || '';
+      inp.addEventListener('input', () => { x.note = inp.value; fg.dirty = true; fgStore(); $('fgState').textContent = fg.id ? 'Unsaved changes' : 'Not saved'; });
+      it.querySelector('[data-a=up]').disabled = i === 0; it.querySelector('[data-a=dn]').disabled = i === g.items.length - 1;
+      it.querySelector('.fgbtns').addEventListener('click', e => {
+        const a = e.target.closest('button'); if(!a) return;
+        const at = fg.items.indexOf(x);
+        if(a.dataset.a === 'rm') fg.items.splice(at, 1);
+        else { const nb = g.items[i + (a.dataset.a === 'up' ? -1 : 1)]; if(!nb) return; const bt = fg.items.indexOf(nb); fg.items[at] = nb; fg.items[bt] = x; }
+        fg.dirty = true; fgStore(); fgSync(); fgRender();
+      });
+      box.appendChild(it);
+    });
+    L.appendChild(box);
+  }
+}
+const FG_SAVED = 'nusical-saved-fingerings';
+function fgOpenSheet(){ $('fgOpenList').hidden = true; $('fgList').hidden = false; fgRender(); fgSync(); $('fgSheet').hidden = false; $('fgClose').focus(); }
+$('fgOpenBtn').addEventListener('click', fgOpenSheet);
+$('fgClose').addEventListener('click', () => { $('fgSheet').hidden = true; $('fgOpenBtn').focus(); });
+$('fgSheet').addEventListener('click', e => { if(e.target.id === 'fgSheet') $('fgSheet').hidden = true; });
+$('fgName').addEventListener('input', () => { fg.name = $('fgName').value; fg.dirty = true; fgStore(); $('fgState').textContent = fg.id ? 'Unsaved changes' : 'Not saved'; });
+$('fgNew').addEventListener('click', () => {
+  if(fg.items.length && fg.dirty && !confirm('Start a new list? Your current list isn’t saved.')) return;
+  fg = {items:[], name:'', id:null, dirty:false}; fgStore(); fgSync(); fgRender();
+});
+$('fgSave').addEventListener('click', () => {
+  if(!fg.items.length){ fgToast('Add a fingering first'); return; }
+  const all = fgRead(localStorage, FG_SAVED, []);
+  if(!fg.id) fg.id = 'f' + Date.now();
+  const rec = {id:fg.id, name:fg.name || 'My fingerings', items:fg.items, at:Date.now()};
+  const i = all.findIndex(x => x.id === fg.id); i >= 0 ? all[i] = rec : all.unshift(rec);
+  try{ localStorage.setItem(FG_SAVED, JSON.stringify(all)); fg.dirty = false; fgStore(); fgSync(); fgToast('Saved on this device'); }
+  catch(e){ fgToast('Couldn’t save: storage is full'); }
+});
+$('fgLoad').addEventListener('click', () => {
+  const all = fgRead(localStorage, FG_SAVED, []), box = $('fgOpenList');
+  if(!box.hidden){ box.hidden = true; $('fgList').hidden = false; return; }
+  box.innerHTML = all.length ? '' : '<p class="fgempty">No saved lists yet.</p>';
+  for(const r of all){
+    const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:6px;align-items:center';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'fgo'; b.innerHTML = '<b></b><small></small>';
+    b.querySelector('b').textContent = r.name; b.querySelector('small').textContent = `${r.items.length} fingering${r.items.length === 1 ? '' : 's'} · ${new Date(r.at).toLocaleDateString()}`;
+    b.addEventListener('click', () => {
+      if(fg.items.length && fg.dirty && !confirm('Open this list? Your current list isn’t saved.')) return;
+      fg = {items:r.items, name:r.name, id:r.id, dirty:false}; fgStore(); box.hidden = true; $('fgList').hidden = false; fgSync(); fgRender(); fgToast('Opened');
+    });
+    const d = document.createElement('button'); d.type = 'button'; d.textContent = '✕'; d.setAttribute('aria-label', 'Delete ' + r.name); d.className = 'fgx';
+    d.addEventListener('click', () => { if(!confirm(`Delete “${r.name}”?`)) return; localStorage.setItem(FG_SAVED, JSON.stringify(all.filter(x => x.id !== r.id))); if(fg.id === r.id){ fg.id = null; fg.dirty = true; fgStore(); fgSync(); } $('fgLoad').click(); $('fgLoad').click(); });
+    row.append(b, d); box.appendChild(row);
+  }
+  $('fgList').hidden = true; box.hidden = false;
+});
+$('fgGo').addEventListener('click', () => {
+  if(!fg.items.length) return;
+  const job = {title:(fg.name || 'My fingerings').trim(), groups:fgGroups().map(g => ({name:g.name, items:g.items.map(({staff, fing, title, sub, view, lines, note}) => ({staff, fing, title, sub, view, lines, note}))})), back:location.pathname.split('/').pop() + '#fingering', at:Date.now()};
+  try{ localStorage.setItem('fgPending', JSON.stringify(job)); }catch(e){ fgToast('Your browser blocked this. Try with private browsing off.'); return; }
+  try{ window.gtag && gtag('event', 'fingering_unlock_start', {count:fg.items.length}); }catch(e){}
+  location.href = 'download.html#fing';
+});
 window.fingerReady = true;
 $('copyPay').addEventListener('click', async () => {
   const email = $('payEmail').textContent;
