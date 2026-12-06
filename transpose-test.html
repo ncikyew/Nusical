@@ -88,6 +88,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .wk:active,.wk.hit{background:#F3E7CC}.bk:active,.bk.hit{background:#7E5A14}
 .kbhint{margin:6px 0 0}
 .meta{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:4px;margin-bottom:4px}.meta #mTitle{font-weight:600}.meta input{min-height:36px;padding:4px 8px;border-radius:8px}
+.samekey.info{background:none;border-left-color:var(--line);font-weight:500;color:var(--muted)}
 .samekey{margin:6px 0 0;padding:8px 10px;border-radius:8px;background:var(--brass-soft);border-left:3px solid var(--brass);font-size:14px;font-weight:600}
 .fromto{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px;align-items:center}.fromto select{min-height:36px;font-size:14px;padding:4px 6px;border-radius:8px}.fromto span{color:var(--brass-ink);font-weight:600}
 .row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:5px}
@@ -134,7 +135,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
     <span aria-hidden="true">→</span>
     <select id="mTo" aria-label="Transpose to"></select>
   </div>
-  <p class="samekey" id="mSame" role="status" hidden>These instruments read in the same key, so no transposition is needed.</p>
+  <p class="samekey" id="mSame" role="status" aria-live="polite"></p>
   <div class="mpaper" id="mscroll"><div class="phold" id="mhold">Tap the keyboard below to add notes.</div><div id="mstaff"></div></div>
   <p id="mSel" aria-live="polite" class="msel"></p>
   <div class="row6">
@@ -509,7 +510,7 @@ async function update(){
   const keys=[...new Set(Object.values(res.keys))].filter(Boolean);
   outInfo=keys.length?`Written in ${keys.join(', ')} for ${o.to.name}.`:'';
   $('interval').textContent=same?'These instruments read in the same key, so no transposition is needed.':!o.partIds.size?'Pick at least one part to transpose.':`${intervalName(d,c)}${keys.length?' · new key '+keys.join(', '):''}`;
-  $('watch').disabled=!o.partIds.size||same;
+  $('watch').disabled=!o.partIds.size;
   const base=state.name.replace(/\.(musicxml|xml|mxl)$/i,'');pdfTitle=state.title||base;pdfComp=state.composer||'';pdfArr=state.arranger||'';
   outFile=`${base} - ${o.to.fn}`.replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim();
   const seq=++renderSeq;
@@ -721,7 +722,10 @@ function refreshM(){
   const cd=it&&!it.kind?it.dur:M.dur,cdot=it&&!it.kind?it.dot:M.dot;
   $('mDurs').querySelectorAll('button[data-u]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.u===cd)));
   $('mDot').setAttribute('aria-pressed',String(cdot));
-  {const f=INSTR.find(i=>i.id===M.from),t=INSTR.find(i=>i.id===M.to),same=mod(t.c-f.c,12)===0;$('mSame').hidden=!same;$('mGo').disabled=!M.notes.some(isNote)||same}
+  {const f=INSTR.find(i=>i.id===M.from),t=INSTR.find(i=>i.id===M.to),same=mod(t.c-f.c,12)===0;
+   $('mSame').classList.toggle('info',!same);
+   $('mSame').textContent=same?'These instruments read in the same key, so no transposition is needed.':`Notes move ${(()=>{const dc=t.c-f.c,dd=t.d-f.d,sg=dc<0||(dc===0&&dd<0)?-1:1;return intervalName(sg*mod(sg*dd,7),sg*mod(sg*dc,12)).toLowerCase()})()}. The octave is set to fit the instrument.`;
+   $('mGo').disabled=!M.notes.some(isNote)}
   $('kbLbl').textContent='C'+M.kbOct;
   {let j=barStart(M.sel===null?M.notes.length:M.sel).idx;while(M.notes[j]&&M.notes[j].kind)j++;const c=ctxAt(j);$('tGlyph').textContent=c.time;$('cGlyph').textContent=clefOf(c.clef).b;$('kGlyph').textContent=MAJ[c.fifths+7]}
   if($('mTo').value!==M.to)$('mTo').value=M.to;if($('mFrom').value!==M.from)$('mFrom').value=M.from;
