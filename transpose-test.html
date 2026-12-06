@@ -220,7 +220,8 @@ select{width:100%;min-height:44px;font:600 16px Figtree,system-ui,sans-serif;bor
     <p class="small" id="doneSub" style="margin:0"></p>
     <div class="fileout" id="outName"></div>
     <div class="row">
-      <button class="btn primary wide" id="dl" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>Download</button>
+      <button class="btn primary wide" id="dlPdf" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>Download PDF</button>
+      <button class="btn" id="dl" type="button">Download MusicXML <span class="small" style="font-weight:400">(for MuseScore, Sibelius…)</span></button>
       <button class="btn" id="copy" type="button">Copy MusicXML</button>
       <button class="btn" id="again" type="button">Transpose another file</button>
     </div>
@@ -431,7 +432,7 @@ function serialize(doc){let s=new XMLSerializer().serializeToString(doc);if(!s.s
 <script>
 {
 const $=id=>document.getElementById(id);
-let outInfo='',state=null,outXml=null,outFile='',osmd=null,adTimer=null;
+let pdfTitle='',outInfo='',state=null,outXml=null,outFile='',osmd=null,adTimer=null;
 const dlCap=(window.claude&&window.claude.use)?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
 
 for(const sel of [$('from'),$('to')])sel.innerHTML=INSTR.map(i=>`<option value="${i.id}">${i.name}</option>`).join('');
@@ -489,7 +490,7 @@ async function update(){
   outInfo=keys.length?`Written in ${keys.join(', ')} for ${o.to.name}.`:'';
   $('interval').textContent=!o.partIds.size?'Pick at least one part to transpose.':`${intervalName(d,c)}${keys.length?' · new key '+keys.join(', '):''}`;
   $('watch').disabled=!o.partIds.size;
-  const base=state.name.replace(/\.(musicxml|xml|mxl)$/i,'');
+  const base=state.name.replace(/\.(musicxml|xml|mxl)$/i,'');pdfTitle=state.title||base;
   outFile=`${base} - ${o.to.fn}`.replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim();
   const seq=++renderSeq;
   if(!window.opensheetmusicdisplay){$('phold').textContent='Preview tool is still loading…';$('phold').hidden=false;setTimeout(()=>seq===renderSeq&&update(),800);return}
@@ -847,6 +848,7 @@ $('pickGrid').addEventListener('click',e=>{
 $('mGo').addEventListener('click',()=>{
   const doc=melXml(null),from=INSTR.find(i=>i.id===M.from),to=INSTR.find(i=>i.id===M.to);
   const tr=transposeScore(doc,{from,to,oct:M.oct,partIds:new Set(['P1'])});
+  pdfTitle='Melody';
   outXml=serialize(doc);outInfo=`Written ${tr.keys.P1?'in '+tr.keys.P1+' ':''}for ${to.name}.`;
   outFile=`Melody - ${to.fn}`.replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim();
   requestAd($('mGo'));
@@ -880,24 +882,57 @@ let dl=null;
 async function unlock(sub){
   $('step2').hidden=true;$('melody').hidden=true;$('step3').hidden=false;$('doneSub').textContent=sub+(outInfo?' '+outInfo:'');$('again').textContent=mode==='mel'?'Back to my melody':'Transpose another file';$('msg').textContent='';
   dl=await Promise.race([dlCap,new Promise(r=>setTimeout(()=>r(null),1500))]);
-  $('outName').textContent=outFile+(dl?'.zip':'.musicxml');
-  $('dlnote').textContent=dl?'In this prototype the file comes zipped, because the preview frame can’t save .musicxml. The live app will save .musicxml directly.':'';
-  $('step3').scrollIntoView({behavior:'smooth',block:'start'});$('dl').focus();
+  $('outName').textContent=outFile;
+  $('dlnote').textContent=dl?'In this preview the MusicXML comes zipped. The live site saves it directly.':'';
+  pdfJob=null;if(window.opensheetmusicdisplay){pdfJob=makePdf();pdfJob.catch(()=>{pdfJob=null})}
+  $('step3').scrollIntoView({behavior:'smooth',block:'start'});$('dlPdf').focus();
 }
-$('dl').addEventListener('click',async()=>{
+async function saveFile(name,blob,zipForClaude){
   $('msg').textContent='';
   try{
     if(dl){
-      if(!window.JSZip)throw{message:'Still loading. Try again in a moment.'};
-      const z=new JSZip();z.file(outFile+'.musicxml',outXml);
-      const blob=await z.generateAsync({type:'blob'});
-      await dl.save({filename:outFile+'.zip',data:blob});$('msg').textContent='Saved.';
-    }else{
-      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([outXml],{type:'application/vnd.recordare.musicxml+xml'}));
-      a.download=outFile+'.musicxml';document.body.appendChild(a);a.click();a.remove();
-      $('msg').textContent='If nothing downloaded, use Copy MusicXML instead.';
+      let fname=name,data=blob;
+      if(zipForClaude){if(!window.JSZip)throw{code:'loading'};const z=new JSZip();z.file(name,blob);data=await z.generateAsync({type:'blob'});fname=name.replace(/\.[^.]+$/,'.zip')}
+      await dl.save({filename:fname,data});$('msg').textContent='Saved.';return;
     }
-  }catch(e){$('msg').textContent=e&&e.code==='declined'?'Download cancelled.':'Couldn’t save here. Use Copy MusicXML instead.'}
+    const file=new File([blob],name,{type:blob.type||'application/octet-stream'});
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:name});$('msg').textContent='Choose \u201cSave to Files\u201d (or Drive) to keep it.';return}
+      catch(e){if(e&&e.name==='AbortError'){$('msg').textContent='Cancelled. Tap again to retry.';return}}
+    }
+    const url=URL.createObjectURL(new Blob([blob],{type:'application/octet-stream'}));
+    const a=document.createElement('a');a.href=url;a.download=name;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    $('msg').textContent='Downloading '+name+'. If nothing happens, open this page in Safari or Chrome (not inside another app).';
+  }catch(e){
+    const c=e&&e.code;
+    $('msg').textContent=c==='declined'?'Download cancelled.':c==='host_unavailable'?'This app can\u2019t save files. Open the page in a browser.':c==='loading'?'Still loading. Try again in a moment.':'Couldn\u2019t save here ('+(c||e&&e.name||'error')+').';
+  }
+}
+$('dl').addEventListener('click',()=>saveFile(outFile+'.musicxml',new Blob([outXml],{type:'application/xml'}),true));
+// PDF: draw the full transposed score on A4 pages, then turn each page into a PDF page
+const loadJs=src=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>no(new Error('load'));document.head.appendChild(sc)});
+let pdfJob=null;
+async function makePdf(){
+  if(!window.jspdf)await loadJs('https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js');
+  if(!window.svg2pdf)await loadJs('https://cdn.jsdelivr.net/npm/svg2pdf.js@2.9.0/dist/svg2pdf.umd.min.js');
+  const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:794px;background:#fff';document.body.appendChild(box);
+  try{
+    const o=new opensheetmusicdisplay.OpenSheetMusicDisplay(box,{backend:'svg',autoResize:false,pageFormat:'A4_P',pageBackgroundColor:'#FFFFFF',drawTitle:false,drawSubtitle:false,drawComposer:false,drawLyricist:false,drawCredits:false,drawPartNames:false});
+    await o.load(outXml);try{o.EngravingRules.PageTopMargin=14}catch(e){}o.render();
+    const pages=[...box.querySelectorAll('svg')],pdf=new jspdf.jsPDF({unit:'pt',format:'a4'}),W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight();
+    const ascii=t=>t.replace(/♭/g,'b').replace(/♯/g,'#').replace(/[^\x20-\x7E]/g,'');
+    for(let i=0;i<pages.length;i++){if(i)pdf.addPage();await svg2pdf.svg2pdf(pages[i],pdf,{x:0,y:0,width:W,height:H})}
+    pdf.setPage(1);pdf.setTextColor(28,35,51);pdf.setFont('helvetica','bold');pdf.setFontSize(18);pdf.text(ascii(pdfTitle||'Score'),W/2,48,{align:'center'});
+    pdf.setFont('helvetica','normal');pdf.setFontSize(10);pdf.setTextColor(90,100,117);pdf.text(ascii(outInfo.replace(/\.$/,'')),W/2,64,{align:'center'});
+    for(let i=1;i<=pages.length;i++){pdf.setPage(i);pdf.setFontSize(8);pdf.setTextColor(150,155,165);pdf.text('Made with Nusical · nusical.netlify.app',W/2,H-20,{align:'center'})}
+    return pdf.output('blob');
+  }finally{box.remove()}
+}
+$('dlPdf').addEventListener('click',async()=>{
+  $('msg').textContent='Making your PDF…';
+  try{const blob=await(pdfJob||(pdfJob=makePdf()));await saveFile(outFile+'.pdf',blob,false)}
+  catch(e){pdfJob=null;$('msg').textContent='Couldn\u2019t make the PDF here. Try Download MusicXML instead.'}
 });
 $('copy').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(outXml);$('msg').textContent='Copied. Paste into a text file and save it as .musicxml.'}
