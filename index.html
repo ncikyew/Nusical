@@ -841,7 +841,7 @@ html.g-lock,html.g-lock body{overflow:hidden;overscroll-behavior:none}
 .tx .fromto{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px;align-items:center}
 .tx .fromto select{min-height:36px;font-size:14px;padding:4px 6px;border-radius:8px}
 .tx .fromto span{color:var(--brass-ink);font-weight:600}
-.tx .row4{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:5px}
+.tx .row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:5px}
 .tx .chg{border:1px solid var(--brass);background:var(--brass-soft);border-radius:10px;padding:10px;margin:4px 0 8px}
 .tx .chg select{font-size:14px}
 @media (hover:none),(pointer:coarse){.tx .kbhint{display:none}
@@ -987,16 +987,15 @@ html.g-lock,html.g-lock body{overflow:hidden;overscroll-behavior:none}
   <div class="row6">
     <button class="tb" id="tx-mDot" type="button" aria-pressed="false" aria-label="Dotted"><span class="g">•</span><small>Dot</small></button>
     <button class="tb" id="tx-mRest" type="button" aria-label="Add a rest"><span class="g">𝄽</span><small>Rest</small></button>
-    <button class="tb" id="tx-mTie" type="button" aria-label="Tie to next note"><span class="g">‿</span><small>Tie</small></button>
-    <button class="tb" id="tx-mSlur" type="button" aria-pressed="false" aria-label="Slur"><span class="g">⌒</span><small>Slur</small></button>
+    <button class="tb" id="tx-mTie" type="button" aria-pressed="false" aria-label="Tie or slur: then tap two notes"><span class="g">⁀</span><small>Tie/Slur</small></button>
     <button class="tb" id="tx-mEnh" type="button" aria-label="Respell sharp or flat"><span class="g">♯♭</span><small>Respell</small></button>
+    <button class="tb" id="tx-mIns" type="button" aria-pressed="false" aria-label="Insert a note after the selected one"><span class="g">+</span><small>Insert</small></button>
     <button class="tb" id="tx-mDel" type="button" aria-label="Delete note"><span class="g">⌫</span><small>Delete</small></button>
   </div>
   <div class="row4">
     <button class="tb" type="button" data-chg="key" aria-label="Change key from the next bar"><span class="g" id="tx-kGlyph" style="font:600 15px/1.1 Spectral,serif">C</span><small>Key</small></button>
     <button class="tb" type="button" data-chg="time" aria-label="Change time signature from the next bar"><span class="g" id="tx-tGlyph" style="font:600 15px/1.1 Spectral,serif">4/4</span><small>Time</small></button>
     <button class="tb" type="button" data-chg="clef" aria-label="Change clef from the next bar"><span class="g" id="tx-cGlyph">𝄞</span><small>Clef</small></button>
-    <button class="tb" id="tx-mIns" type="button" aria-pressed="false" aria-label="Insert a note after the selected one"><span class="g">+</span><small>Insert</small></button>
     <button class="tb" id="tx-mClear" type="button" aria-label="Clear all notes"><span class="g">✕</span><small>Clear</small></button>
   </div>
   <div class="kb">
@@ -7226,6 +7225,7 @@ $('mstaff').addEventListener('click',e=>{
   for(const n of noteEls){const r=n.e.getBoundingClientRect(),m=(n.e.closest('.vf-measure')||n.e).getBoundingClientRect();
     if(y<m.top-28||y>m.bottom+28)continue;const d=Math.abs(x-(r.left+r.width/2));if(!best||d<best.d)best={d,n,r}}
   if(!best)return;
+  if(link){linkPick(best.n.i);return}
   const last=noteEls[noteEls.length-1];
   if(best.n===last&&x>best.r.right+14){M.sel=null;refreshM();return}
   M.sel=best.n.i;refreshM();say('Selected. Tap a piano key or ▲▼ to change it.');
@@ -7247,7 +7247,7 @@ function decorate(){
      for(const [cls,kind] of [['vf-clef','clef'],['vf-keysignature','key'],['vf-timesignature','time']])
        m.querySelectorAll('.'+cls).forEach(el=>{el.style.cursor='pointer';el.setAttribute('role','button');el.setAttribute('aria-label',`Change ${kind} from bar ${b+1}`);
          const hit=document.createElementNS('http://www.w3.org/2000/svg','rect'),bb=el.getBBox();
-         hit.setAttribute('x',bb.x-4);hit.setAttribute('y',bb.y-6);hit.setAttribute('width',bb.width+8);hit.setAttribute('height',bb.height+12);hit.setAttribute('fill','transparent');el.appendChild(hit);
+         hit.setAttribute('x',bb.x);hit.setAttribute('y',bb.y-6);hit.setAttribute('width',bb.width);hit.setAttribute('height',bb.height+12);hit.setAttribute('fill','transparent');el.appendChild(hit);
          el.addEventListener('click',ev=>{ev.stopPropagation();lastBtn=el;const idx=starts[Math.min(b,starts.length-1)];openPick(kind,{idx,bar:b+1})})});
    });}
   const els=[...$('mstaff').querySelectorAll('.vf-stavenote')],own=melXml.owner||[];
@@ -7275,7 +7275,7 @@ function refreshM(){
   const cd=it&&!it.kind?it.dur:M.dur,cdot=it&&!it.kind?it.dot:M.dot;
   $('mDurs').querySelectorAll('button[data-u]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.u===cd)));
   $('mDot').setAttribute('aria-pressed',String(cdot));
-  {const t=target();$('mSlur').setAttribute('aria-pressed',String(!!(t&&t.slur)))}
+  $('mTie').setAttribute('aria-pressed',String(!!link));
   $('mGo').disabled=!M.notes.some(isNote);
   $('kbLbl').textContent='C'+M.kbOct;
   {let j=barStart(M.sel===null?M.notes.length:M.sel).idx;while(M.notes[j]&&M.notes[j].kind)j++;const c=ctxAt(j);$('tGlyph').textContent=c.time;$('cGlyph').textContent=clefOf(c.clef).b;$('kGlyph').textContent=MAJ[c.fifths+7]}
@@ -7300,9 +7300,10 @@ function tone(m,t,len){
 function ensureAudio(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){actx=null}}
 const concert=n=>midiOf(n)-curFrom().c;
 function addNote(fields){
+  if(link){link=null;M.sel=null}
   snap();autoScroll=true;
   const it=M.sel===null?null:M.notes[M.sel];
-  if(it===null){const last=[...M.notes].reverse().find(n=>!n.kind);M.notes.push({...fields,dur:M.dur,dot:M.dot,tie:false,slur:!fields.rest&&isNote(last)&&!!last.slur})}
+  if(it===null){const last=[...M.notes].reverse().find(n=>!n.kind);M.notes.push({...fields,dur:M.dur,dot:M.dot,tie:false})}
   else if(it.kind){M.notes.splice(M.sel+1,0,{...fields,dur:M.dur,dot:M.dot,tie:false});M.sel=M.sel+2<M.notes.length?M.sel+2:null}
   else{Object.assign(it,fields);if(fields.rest)it.tie=false;M.sel=M.sel+1<M.notes.length?M.sel+1:null}
   refreshM();
@@ -7322,21 +7323,31 @@ const say=t=>{setTimeout(()=>$('mSel').textContent=t,0)};
 function target(){const t=M.sel!==null?M.notes[M.sel]:[...M.notes].reverse().find(n=>!n.kind);return t&&!t.kind?t:null}
 $('mDot').addEventListener('click',()=>{const it=M.sel===null?null:M.notes[M.sel];if(it&&!it.kind){snap();it.dot=!it.dot;M.dot=it.dot}else M.dot=!M.dot;refreshM()});
 $('mRest').addEventListener('click',()=>addNote({rest:true}));
+// Tie/Slur: tap the button, then the first note and the last note.
+// Same pitch, next to each other = tie; anything else = slur over every note between.
+let link=null;
+function linkSay(){say(link?(link.a===null?'Tie/Slur: tap the first note on the stave.':'Now tap the last note. Same pitch next door = tie, otherwise a slur.'):'')}
 $('mTie').addEventListener('click',()=>{
-  const t=target();if(!isNote(t)){say('Add a note first, then tap Tie to hold it into the next one.');return}
-  const i=M.notes.indexOf(t);let j=i+1;while(M.notes[j]&&M.notes[j].kind)j++;const nx=M.notes[j];
+  if(link){link=null;refreshM();say('Tie/Slur cancelled.');return}
+  if(!M.notes.some(isNote)){say('Add some notes first.');return}
+  link={a:M.sel!==null&&isNote(M.notes[M.sel])?M.sel:null};refreshM();linkSay();
+});
+function linkPick(i){
+  if(!isNote(M.notes[i])){say('Pick a note, not a rest.');return}
+  if(link.a===null){link.a=i;M.sel=i;refreshM();linkSay();return}
+  if(i===link.a){say('Pick a different note for the end.');return}
+  const lo=Math.min(link.a,i),hi=Math.max(link.a,i),A=M.notes[lo],Z=M.notes[hi];
+  let nx=lo+1;while(M.notes[nx]&&M.notes[nx].kind)nx++;
   snap();
-  if(isNote(nx)&&midiOf(nx)===midiOf(t)){t.tie=!t.tie;refreshM();say(t.tie?'Tied to the next note.':'Tie removed.');return}
-  // no matching note after it: add one of the same pitch, tied
-  const nn={rest:false,step:t.step,alter:t.alter,oct:t.oct,dur:M.dur,dot:M.dot,tie:false,slur:false};
-  M.notes.splice(i+1,0,nn);t.tie=true;if(M.sel!==null)M.sel=i+1;autoScroll=true;refreshM();
-  say(`Tied to a new ${t.step}${ACCS[t.alter]||''}${t.oct}. Change its length with the note buttons.`);
-});
-$('mSlur').addEventListener('click',()=>{
-  const t=target();if(!isNote(t)){say('Add a note first, then tap Slur.');return}
-  snap();t.slur=!t.slur;refreshM();
-  say(t.slur?(M.sel===null?'Slur on: the notes you add next are slurred. Tap Slur again to end it.':'Slurred to the next note. Tap Slur on that note to carry it further.'):'Slur ended here.');
-});
+  if(nx===hi&&midiOf(A)===midiOf(Z)){A.tie=!A.tie;say(A.tie?'Tied.':'Tie removed.')}
+  else{
+    const span=[];for(let q=lo;q<hi;q++)if(!M.notes[q].kind)span.push(M.notes[q]);
+    const on=span.every(n=>n.slur);
+    span.forEach(n=>{if(isNote(n))n.slur=!on});if(!on)Z.slur=false;
+    say(on?'Slur removed.':'Slurred.');
+  }
+  link=null;M.sel=null;refreshM();
+}
 $('mEnh').addEventListener('click',()=>{
   const t=target();if(!isNote(t)||!t.alter){say('Respell only works on a sharp or flat note.');return}snap();
   const m=midiOf(t),i=STEPS.indexOf(t.step),up=t.alter>0,ni=up?(i+1)%7:(i+6)%7,no=t.oct+(up&&i===6?1:!up&&i===0?-1:0);
@@ -7515,6 +7526,7 @@ document.addEventListener('keydown',e=>{
   if(mode!=='mel'||document.body.dataset.view!=='notes'||$('melody').hidden||!$('ad').hidden||!$('noAdSheet').hidden||!$('pick').hidden)return;
   if(e.target.closest('input,select,textarea')||e.altKey||e.metaKey)return;
   const k=e.key;
+  if(k==='Escape'&&link){link=null;refreshM();say('Tie/Slur cancelled.');return}
   if(e.ctrlKey){if(k==='z'){e.preventDefault();$('mUndo').click()}return}
   if(/^[a-g]$/i.test(k)){e.preventDefault();const s=k.toUpperCase();addNote({rest:false,step:s,alter:keyAlters(ctxAt(insPos()).fifths)[s]||0,oct:M.kbOct})}
   else if(/^[1-5]$/.test(k)){e.preventDefault();setDur(DURS[+k-1].u)}
