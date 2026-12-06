@@ -11,7 +11,7 @@
 :root{
   --bg:#EEF1F4;--surface:#FFFFFF;--ink:#1C2333;--muted:#5A6475;--rule:#C9D0DA;
   --brass:#7E5A14;--brass-fill:#9A6E1C;--on-brass:#FFFFFF;--hi:#F3E7CC;
-  --tray-bg:#2E2522;--tray-ink:#F4EEE4;--tray-muted:#C9BFB3;
+  --tray-bg:#1C2333;--tray-ink:#F4F6F9;--tray-muted:#B8C0CC;
   --serif:Spectral,Georgia,serif;
   --sans:Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   color-scheme:light;
@@ -20,13 +20,13 @@
   :root:not([data-theme="light"]){
     --bg:#151A24;--surface:#1E2533;--ink:#E6E9EF;--muted:#9AA3B5;--rule:#333C4D;
     --brass:#E0B460;--brass-fill:#D9A84A;--on-brass:#1C2333;--hi:#3A3222;
-    --tray-bg:#E7E1D3;--tray-ink:#1B1612;--tray-muted:#5A5048;color-scheme:dark;
+    --tray-bg:#E6E9EF;--tray-ink:#1C2333;--tray-muted:#5A6475;color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#151A24;--surface:#1E2533;--ink:#E6E9EF;--muted:#9AA3B5;--rule:#333C4D;
   --brass:#E0B460;--brass-fill:#D9A84A;--on-brass:#1C2333;--hi:#3A3222;
-  --tray-bg:#E7E1D3;--tray-ink:#1B1612;--tray-muted:#5A5048;color-scheme:dark;
+  --tray-bg:#E6E9EF;--tray-ink:#1C2333;--tray-muted:#5A6475;color-scheme:dark;
 }
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *,*::before,*::after{box-sizing:inherit}
@@ -51,6 +51,23 @@ h1{font:600 26px/1.05 var(--serif);margin:0;letter-spacing:-.01em}
 .rail button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--brass-fill)}
 .rail .fam{font-size:13px;color:var(--muted);white-space:nowrap;padding-left:6px;border-left:1px solid var(--rule)}
 .rail .fam:first-of-type{border-left:0;padding-left:0}
+.rail .rbr{display:none}
+/* phone: the instrument row scrolls sideways, faded at the edges so it reads as more */
+.rail{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 36px),transparent)}
+/* wide screens: every instrument shows, woodwind on one line and brass on the next */
+@media (min-width:900px){
+  .rail{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none;row-gap:4px;padding-bottom:8px}
+  .rail .rbr{display:block;flex-basis:100%;height:0}
+  .rail .fam{min-width:5.2rem;border-left:0;padding-left:0}
+  .rail{column-gap:14px}
+  .rail button{font-size:16px}
+}
+@media (max-width:600px){
+  h1{font-size:22px;white-space:nowrap}
+  .tabs button{padding:6px 11px;font-size:13px;white-space:nowrap}
+  .nback{padding-top:8px}
+  .headrow{padding:8px 0 2px}
+}
 main{padding:18px 0 140px}
 .searchrow{display:flex;gap:10px;align-items:center;margin-bottom:14px}
 .search{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:0 12px}
@@ -183,7 +200,7 @@ tr.diff th[scope="row"]{color:var(--ink)}
       <h1>Keys &amp; Valves</h1>
       <nav class="tabs" aria-label="Views">
         <button data-view="browse">Browse</button>
-        <button data-view="find">Find my instrument</button>
+        <button data-view="find">Find my fit</button>
       </nav>
     </div>
     <div class="rail" id="rail" role="toolbar" aria-label="Instrument"></div>
@@ -739,6 +756,7 @@ function renderRail(){
   const cur=view==="find"?wiz.inst:st.inst;
   let h=view==="find"?"":`<button data-i="" aria-pressed="${!cur}">All</button>`;
   [["W","Woodwind"],["B","Brass"]].forEach(([fam,name])=>{
+    if(fam==="B")h+=`<span class="rbr" aria-hidden="true"></span>`;
     h+=`<span class="fam">${name}</span>`;
     ORDER.filter(i=>SCH[i].fam===fam).forEach(i=>{h+=`<button data-i="${i}" aria-pressed="${cur===i}" title="${cnt(i)} models">${esc(SCH[i].label)}</button>`});
   });
