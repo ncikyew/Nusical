@@ -902,6 +902,18 @@ html.g-lock,html.g-lock body{overflow:hidden;overscroll-behavior:none}
 .tx .pgrid.c .pop{min-height:58px}
 .tx .pgrid.c .pop b{font:400 26px/1 "Noto Music",serif}
 
+.tx .savebar{display:flex;align-items:center;gap:4px;margin:0 0 6px}
+.tx .sbtn{min-height:34px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-weight:600;font-size:14px;cursor:pointer;color:var(--ink)}
+.tx .sbtn.xprimary{background:var(--brass);border-color:var(--brass);color:light-dark(#fff,#1C2333)}
+.tx .sstate{margin-left:auto;font-size:13px;color:var(--muted);white-space:nowrap}
+.tx .sstate.warn{color:var(--brass-ink);font-weight:600}
+.tx .svlist{display:grid;gap:6px;max-height:50vh;overflow-y:auto}
+.tx .sv{display:flex;gap:6px;align-items:stretch}
+.tx .sv.on .sv-open{border-color:var(--brass);background:var(--brass-soft)}
+.tx .sv-open{flex:1;text-align:left;display:grid;gap:2px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer;color:var(--ink)}
+.tx .sv-open b{font-size:15px}.tx .sv-open small{font-size:12px;color:var(--muted)}
+.tx .sv-del{flex:none;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--bad);font-weight:600;font-size:13px;cursor:pointer;min-height:44px}
+
 </style>
 </head>
 <body>
@@ -950,6 +962,12 @@ html.g-lock,html.g-lock body{overflow:hidden;overscroll-behavior:none}
     </div>
     <div class="tx txwrap">
 <section class="xcard" id="tx-melody" hidden style="padding:12px">
+  <div class="savebar">
+    <button class="sbtn" id="tx-mNew" type="button">New</button>
+    <button class="sbtn" id="tx-mOpen" type="button">Open</button>
+    <button class="sbtn xprimary" id="tx-mSave" type="button">Save</button>
+    <span class="sstate" id="tx-saveState" aria-live="polite">Not saved</span>
+  </div>
   <div class="meta">
     <input type="text" id="tx-mTitle" placeholder="Title" aria-label="Title" maxlength="80" autocomplete="off">
     <input type="text" id="tx-mComp" placeholder="Composer" aria-label="Composer" maxlength="60" autocomplete="off">
@@ -4911,7 +4929,7 @@ function updateAd(){
 // Add every change at the TOP: the newest is featured on About and every release is listed in the history.
 // Versions: a new feature bumps the middle number, a fix bumps the last.
 const RELEASES = [
-  {v:'1.18', date:'2026-12-06', title:'Write, upload and download', text:'Transpose now takes a whole melody or a MusicXML file and gives you back a PDF for your instrument.', notes:['Write a melody on the piano keys, with rests, ties and key, time or clef changes','Upload a MusicXML file and choose which parts to transpose','Download a PDF or MusicXML after one short ad','The octave is set to fit your instrument automatically','Full-screen button on practice tracks','From and To list only keys instruments are made in'], go:'notes'},
+  {v:'1.18', date:'2026-12-06', title:'Write, upload and download', text:'Transpose now takes a whole melody or a MusicXML file and gives you back a PDF for your instrument.', notes:['Write a melody on the piano keys, with rests, ties and key, time or clef changes','Save melodies on your device and open them again later','Upload a MusicXML file and choose which parts to transpose','Download a PDF or MusicXML after one short ad','The octave is set to fit your instrument automatically','Full-screen button on practice tracks','From and To list only keys instruments are made in'], go:'notes'},
   {v:'1.17', date:'2026-12-06', title:'Quick guides', notes:['Tap the gold i on any tool for a step-by-step guide','Track filters next to the search bar'], go:'home'},
   {v:'1.16', date:'2026-12-06', title:'Practise along with tracks', notes:['Play, pause and skip 5 seconds','Slow tracks down to 0.5× or 0.75×','Loop a tricky passage with A and B','Switch parts mid-piece at the same moment'], go:'videos'},
   {v:'1.15', date:'2026-12-05', title:'A fresh look', notes:['Opens straight to Home','Music trivia and jokes on Home','Navy headers and buttons, bigger tap targets','Side-by-side layout on bigger screens','Each fingering shows its note on the staff','Terms opens with common terms','Metronome tempo presets','Practice tracks: filters and tidier buttons','Footer with quick links'], go:'home'},
@@ -6835,6 +6853,14 @@ load(); render(); route(); renderChords();
     <span class="parrow" id="tx-parrow" aria-hidden="true"></span>
   </div>
 </div>
+<div class="ov sheetwrap" id="tx-openSheet" role="dialog" aria-modal="true" aria-labelledby="tx-openTitle" hidden>
+  <div class="sheet">
+    <div style="display:flex;align-items:center;gap:8px"><h2 id="tx-openTitle" style="font-size:22px;flex:1">Saved melodies</h2><button class="x2" id="tx-openClose" type="button" aria-label="Close">×</button></div>
+    <p class="xsmall" id="tx-openWarn" style="margin:0;color:var(--bad)" hidden>Your current melody isn’t saved. Opening another one replaces it.</p>
+    <div id="tx-openList" class="svlist"></div>
+    <p class="xsmall" style="margin:0">Saved on this device only.</p>
+  </div>
+</div>
 </div>
 <script>
 (()=>{
@@ -7069,6 +7095,8 @@ const AD_SECS=15;
 function requestAd(btn){
   lastBtn=btn;
   const job={xml:outXml,file:outFile,info:outInfo,title:pdfTitle,comp:pdfComp,arr:pdfArr,back:location.pathname.split('/').pop()+'#notes',at:Date.now()};
+  try{sessionStorage.setItem('txReturn',JSON.stringify({M:{...M,sel:null},curId,dirty}))}catch(e){}
+  leaving=true;
   try{localStorage.setItem('txPending',JSON.stringify(job))}catch(e){alertBox('Your browser blocked saving the file. Try again with private browsing off.');return}
   try{window.gtag&&gtag('event','transpose_unlock_start',{mode})}catch(e){}
   location.href='download.html';
@@ -7093,10 +7121,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const ACCS={'-2':'𝄫','-1':'♭','0':'','1':'♯','2':'𝄪'};
 let mode=(()=>{try{return localStorage.getItem('txMode')||'mel'}catch(e){return 'mel'}})(),lastBtn=$('watch');
 let M={title:'',composer:'',arranger:'',clef:'G2',fifths:0,time:'4/4',from:'c',to:'bb',oct:0,notes:[],sel:null,dur:8,dot:false,kbOct:4};
-try{const s=JSON.parse(localStorage.getItem('nusical-melody')||'null');if(s&&Array.isArray(s.notes))M={...M,...s,sel:null,clef:'G2',fifths:0,time:'4/4'};M.notes=M.notes.map(n=>n.kind==='clef'&&n.clef.length===1?{...n,clef:n.clef==='G'?'G2':'F4'}:n)}catch(e){}
+let curId=null,dirty=false,leaving=false;
+try{localStorage.removeItem('nusical-melody')}catch(e){}
+// coming back from the download page in the same tab: pick up where they were (tab only, never kept)
+try{const r=JSON.parse(sessionStorage.getItem('txReturn')||'null');if(r&&r.M){M={...M,...r.M,sel:null};curId=r.curId||null;dirty=!!r.dirty}sessionStorage.removeItem('txReturn')}catch(e){}
 const hist=[];
-const snap=()=>{hist.push(JSON.stringify({n:M.notes,s:M.sel}));if(hist.length>100)hist.shift()};
-function saveM(){try{localStorage.setItem('nusical-melody',JSON.stringify({...M,sel:null}))}catch(e){}}
+const snap=()=>{dirty=true;hist.push(JSON.stringify({n:M.notes,s:M.sel}));if(hist.length>100)hist.shift()};
+function saveM(){showSaveState()}
 
 const KEYOPTS=MAJ.map((k,i)=>`<option value="${i-7}">${k} major / ${MIN[i]} minor</option>`).join('');
 $('mDurs').innerHTML=DURS.map(d=>`<button class="tb" type="button" data-u="${d.u}" aria-pressed="false" aria-label="${d.l} note"><span class="g">${d.g}</span><small>${d.l}</small></button>`).join('')+'<button class="tb" id="tx-mUndo" type="button" aria-label="Undo"><span class="g">↶</span><small>Undo</small></button>';
@@ -7245,7 +7276,7 @@ function refreshM(){
   $('kbLbl').textContent='C'+M.kbOct;
   {let j=barStart(M.sel===null?M.notes.length:M.sel).idx;while(M.notes[j]&&M.notes[j].kind)j++;const c=ctxAt(j);$('tGlyph').textContent=c.time;$('cGlyph').textContent=clefOf(c.clef).b;$('kGlyph').textContent=MAJ[c.fifths+7]}
   for(const [id,f] of [['mTitle','title'],['mComp','composer'],['mArr','arranger']])if(document.activeElement!==$(id))$(id).value=M[f]||'';
-  renderPiano();saveM();renderMel();
+  renderPiano();showSaveState();renderMel();
 }
 const insPos=()=>M.sel===null?M.notes.length:M.sel;
 function renderPiano(){
@@ -7337,7 +7368,7 @@ $('mPlay').addEventListener('click',()=>{
   $('mPlay').setAttribute('aria-label','Stop');$('mPlayL').textContent='Stop';$('mPlayI').innerHTML='<rect x="6" y="6" width="12" height="12" rx="1"/>';
   const mine=playing;setTimeout(()=>{if(playing===mine)stopPlay()},(t-actx.currentTime)*1000+100);
 });
-for(const [id,f] of [['mTitle','title'],['mComp','composer'],['mArr','arranger']])$(id).addEventListener('input',e=>{M[f]=e.target.value;saveM()});
+for(const [id,f] of [['mTitle','title'],['mComp','composer'],['mArr','arranger']])$(id).addEventListener('input',e=>{M[f]=e.target.value;dirty=true;showSaveState()});
 // change key / time / clef for the current bar (or the next one if the current bar is full)
 function barStart(target){
   let L=barLen(M.time),pend=null,pos=0,start=0,bar=1;
@@ -7405,6 +7436,44 @@ $('mGo').addEventListener('click',()=>{
   outFile=`${pdfTitle} - ${to.fn}`.replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim();
   requestAd($('mGo'));
 });
+// ---- Save and Open: melodies are kept on this device only when the player taps Save
+const SKEY='nusical-saved-melodies';
+const loadSaved=()=>{try{return JSON.parse(localStorage.getItem(SKEY)||'[]')}catch(e){return []}};
+const storeSaved=l=>{try{localStorage.setItem(SKEY,JSON.stringify(l));return true}catch(e){return false}};
+const fmtWhen=t=>new Date(t).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+function showSaveState(){
+  const has=M.notes.some(n=>!n.kind),el=$('saveState');if(!el)return;
+  const cur=curId&&loadSaved().find(x=>x.id===curId);
+  el.textContent=!has&&!cur?'Not saved':dirty?(cur?'Unsaved changes':'Not saved'):cur?'Saved '+fmtWhen(cur.at):'Not saved';
+  el.classList.toggle('warn',dirty&&has);
+}
+$('mSave').addEventListener('click',()=>{
+  if(!M.notes.some(n=>!n.kind)){say('Add some notes before saving.');return}
+  const l=loadSaved(),rec={id:curId||('m'+Date.now().toString(36)),title:M.title.trim()||'Untitled melody',composer:M.composer.trim(),arranger:M.arranger.trim(),notes:M.notes,kbOct:M.kbOct,dur:M.dur,at:Date.now()};
+  const k=l.findIndex(x=>x.id===rec.id);if(k>=0)l[k]=rec;else l.unshift(rec);
+  if(!storeSaved(l)){say('Couldn\u2019t save on this device (storage is full or blocked).');return}
+  curId=rec.id;dirty=false;showSaveState();say(`Saved \u201c${rec.title}\u201d on this device.`);
+});
+function renderOpen(){
+  const l=loadSaved().sort((a,b)=>b.at-a.at),box=$('openList');
+  if(!l.length){box.innerHTML='<p class="xsmall" style="margin:0">Nothing saved yet. Tap Save while writing a melody to keep it here.</p>';return}
+  box.innerHTML=l.map(x=>`<div class="sv${x.id===curId?' on':''}"><button class="sv-open" type="button" data-id="${x.id}"><b></b><small></small></button><button class="sv-del" type="button" data-del="${x.id}" aria-label="Delete">Delete</button></div>`).join('');
+  [...box.querySelectorAll('.sv')].forEach((row,i)=>{const x=l[i];row.querySelector('b').textContent=x.title;row.querySelector('small').textContent=[x.composer,fmtWhen(x.at),x.notes.filter(n=>!n.kind).length+' notes'].filter(Boolean).join(' · ')});
+}
+$('mOpen').addEventListener('click',()=>{renderOpen();$('openWarn').hidden=!(dirty&&M.notes.some(n=>!n.kind));$('openSheet').hidden=false;$('openClose').focus()});
+$('openClose').addEventListener('click',()=>{$('openSheet').hidden=true;$('mOpen').focus()});
+$('openSheet').addEventListener('click',e=>{
+  if(e.target.id==='tx-openSheet'){$('openSheet').hidden=true;return}
+  const d=e.target.closest('[data-del]');
+  if(d){if(d.dataset.sure){storeSaved(loadSaved().filter(x=>x.id!==d.dataset.del));if(curId===d.dataset.del){curId=null;dirty=true}renderOpen();showSaveState()}else{d.dataset.sure='1';d.textContent='Sure?'}return}
+  const o=e.target.closest('[data-id]');if(!o)return;
+  const x=loadSaved().find(r=>r.id===o.dataset.id);if(!x)return;
+  M.title=x.title==='Untitled melody'?'':x.title;M.composer=x.composer||'';M.arranger=x.arranger||'';M.notes=x.notes;M.kbOct=x.kbOct||4;M.dur=x.dur||8;M.sel=null;hist.length=0;
+  curId=x.id;dirty=false;autoScroll=true;$('openSheet').hidden=true;refreshM();say(`Opened \u201c${x.title}\u201d.`);
+});
+$('mNew').addEventListener('click',()=>{if(M.notes.length){snap()}M.notes=[];M.title='';M.composer='';M.arranger='';M.sel=null;M.kbOct=4;curId=null;dirty=false;refreshM();say('New melody. Undo brings the last one back.')});
+// leaving without saving: the browser asks first
+addEventListener('beforeunload',e=>{if(!leaving&&dirty&&M.notes.some(n=>!n.kind)&&mode==='mel'){e.preventDefault();e.returnValue=''}});
 function setMode(md){
   mode=md==='up'?'file':md;try{localStorage.setItem('txMode',mode)}catch(e){}
   for(const [k,id] of [['mel','modeMel'],['file','modeFile'],['notes','modeNotes']])$(id).setAttribute('aria-selected',String(mode===k));
