@@ -45,7 +45,7 @@ h1{font:600 28px/1.1 Spectral,Georgia,serif;margin:0}
     <p class="sub" id="info"></p>
     <div class="name" id="name"></div>
     <div class="btns">
-      <button class="btn primary" id="pdf" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>Download PDF</button>
+      <button class="btn primary" id="pdf" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>Open PDF</button>
       <button class="btn" id="xml" type="button">Download MusicXML <small>(for MuseScore, Sibelius…)</small></button>
       <button class="btn" id="copy" type="button">Copy MusicXML</button>
       <a class="btn" id="back" href="index.html#notes">Back to Transpose</a>
@@ -88,6 +88,7 @@ else{
 const dlCap=(window.claude&&window.claude.use)?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
 const say=t=>{$('msg').textContent=t};
 const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s)});
+let dlNow=null;Promise.resolve(dlCap).then(d=>{dlNow=d||null}).catch(()=>{});
 async function saveFile(name,blob,zipInClaude){
   say('');
   try{
@@ -137,7 +138,12 @@ async function makeFingPdf(){
   const ascii=t=>String(t||'').replace(/♭/g,'b').replace(/♯/g,'#').replace(/♮/g,'nat').replace(/⇄/g,'-').replace(/[–—]/g,'-').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/…/g,'...').replace(/×/g,'x').replace(/[^\x20-\x7E\xA0-\xFF]/g,'');
   const pdf=new jspdf.jsPDF({unit:'pt',format:'a4'}),W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight(),M=40,G=14,CW=(W-2*M-G)/2,PAD=8,BOT=H-40;
   const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:600px';document.body.appendChild(box);
-  const toSvg=str=>{if(!str)return null;box.innerHTML=str;const el=box.querySelector('svg');if(!el)return null;const vb=(el.getAttribute('viewBox')||'0 0 100 50').split(/[\s,]+/).map(Number);return{el,w:vb[2]||100,h:vb[3]||50}};
+  const toSvg=(str,pad=0)=>{if(!str)return null;box.innerHTML=str;const el=box.querySelector('svg');if(!el)return null;
+    // PDF fonts have no sharp/flat signs: write Bb, C# in labels
+    el.querySelectorAll('text,tspan').forEach(t=>{for(const n of t.childNodes)if(n.nodeType===3)n.nodeValue=n.nodeValue.replace(/\u266d/g,'b').replace(/\u266f/g,'#').replace(/\u266e/g,'')});
+    let vb=(el.getAttribute('viewBox')||'0 0 100 50').split(/[\s,]+/).map(Number);
+    if(pad){vb=[vb[0]-pad,vb[1]-pad,vb[2]+2*pad,vb[3]+2*pad];el.setAttribute('viewBox',vb.join(' '))}
+    return{el,w:vb[2]||100,h:vb[3]||50}};
   let y=M;
   pdf.setTextColor(28,35,51);pdf.setFont('helvetica','bold');pdf.setFontSize(18);pdf.text(ascii(job.title||'My fingerings'),W/2,y+8,{align:'center'});y+=34;
   const measure=it=>{
@@ -150,9 +156,27 @@ async function makeFingPdf(){
   try{
     for(const g of job.groups){
       const ms=g.items.map(measure),rowH=i=>Math.max(ms[i].h,ms[i+1]?ms[i+1].h:0);
-      if(y+22+rowH(0)>BOT){pdf.addPage();y=M}
+      let kPre=0;if(g.keys){const k=toSvg(g.keys.svg,8);if(k){const kw=W-2*M-20;kPre=Math.min(95,kw*k.h/k.w)+18+(g.keys.lines||[]).length*13+16+G}}
+      if(y+22+kPre+rowH(0)>BOT){pdf.addPage();y=M}
       pdf.setFont('helvetica','bold');pdf.setFontSize(13);pdf.setTextColor(28,35,51);pdf.text(ascii(g.name),M,y+10);
       pdf.setDrawColor(154,110,28);pdf.setLineWidth(1.2);pdf.line(M,y+15,W-M,y+15);y+=24;
+      // the instrument's key map, once per group (woodwinds only)
+      const K=g.keys&&toSvg(g.keys.svg,8);
+      if(K){
+        let kw=W-2*M-20,kh=kw*K.h/K.w;if(kh>95){kh=95;kw=kh*K.w/K.h}
+        pdf.setFont('helvetica','normal');pdf.setFontSize(9);
+        const kl=[].concat(...(g.keys.lines||[]).map(l=>pdf.splitTextToSize(ascii(l),W-2*M-20)));
+        const kH=10+kh+8+kl.length*11+16;
+        pdf.setFillColor(247,244,236);pdf.setDrawColor(201,208,218);pdf.setLineWidth(.8);pdf.roundedRect(M,y,W-2*M,kH,6,6,'FD');
+        await svg2pdf.svg2pdf(K.el,pdf,{x:M+(W-2*M-kw)/2,y:y+10,width:kw,height:kh});
+        let ky=y+10+kh+8;pdf.setTextColor(60,68,82);
+        for(const l of kl){pdf.text(l,M+10,ky+8);ky+=11}
+        // legend: pressed, open, move
+        let lx=M+10;const ly=ky+8;pdf.setFontSize(8.5);
+        const dot=(fill,stroke,label)=>{pdf.setLineWidth(.9);pdf.setDrawColor(...stroke);fill?pdf.setFillColor(...fill):0;pdf.circle(lx+4,ly-3,3.6,fill?'FD':'S');pdf.setTextColor(60,68,82);pdf.text(label,lx+11,ly);lx+=pdf.getTextWidth(label)+26};
+        dot([28,35,51],[28,35,51],'Press');dot(null,[28,35,51],'Leave open');dot([154,110,28],[154,110,28],'Move this key (trills and tremolos)');
+        y+=kH+G;
+      }
       for(let i=0;i<g.items.length;i+=2){
         const rh=rowH(i);
         if(y+rh>BOT){pdf.addPage();y=M;pdf.setFont('helvetica','bold');pdf.setFontSize(10);pdf.setTextColor(90,100,117);pdf.text(ascii(g.name+' (continued)'),M,y+8);y+=18}
@@ -191,7 +215,21 @@ if(job){
   gate();setInterval(gate,300);
   const mk=FING?makeFingPdf:makePdf,fname=FING?(job.title||'My fingerings').replace(/[^\w\- ]+/g,'').trim()||'My fingerings':job.file;
   pdfJob=mk();pdfJob.catch(e=>{console.error(e);pdfJob=null});
-  $('pdf').addEventListener('click',async()=>{say('Making your PDF…');try{const b=await(pdfJob||(pdfJob=mk()));await saveFile(fname+'.pdf',b,false)}catch(e){pdfJob=null;say(FING?'Couldn’t make the PDF here. Please try again.':'Couldn’t make the PDF here. Try Download MusicXML instead.')}});
+  // Open the PDF in the browser's viewer (a new tab); people save or share it from there, with no save-location prompt.
+  $('pdf').addEventListener('click',async()=>{
+    say('Making your PDF…');
+    const inClaude=dlNow;           // known before the tap, so the new tab opens straight from the tap (phones block it otherwise)
+    let w=null;
+    if(!inClaude){try{w=window.open('','_blank');if(w)w.document.write('<title>'+fname.replace(/</g,'')+'.pdf</title><p style="font:16px system-ui;padding:24px">Making your PDF…</p>')}catch(e){}}
+    try{
+      const b=await(pdfJob||(pdfJob=mk()));
+      if(inClaude){await saveFile(fname+'.pdf',b,false);return}
+      const url=URL.createObjectURL(new File([b],fname+'.pdf',{type:'application/pdf'}));
+      if(w&&!w.closed){w.location.href=url;say('Opened in a new tab. Use Share or Download there to keep it.')}
+      else{location.href=url}
+      setTimeout(()=>URL.revokeObjectURL(url),300000);
+    }catch(e){if(w)try{w.close()}catch(x){}pdfJob=null;say(FING?'Couldn’t make the PDF here. Please try again.':'Couldn’t make the PDF here. Try Download MusicXML instead.')}
+  });
   $('xml').addEventListener('click',()=>saveFile(job.file+'.musicxml',new Blob([job.xml],{type:'application/xml'}),true));
   $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(job.xml);say('Copied. Paste into a text file and save it as .musicxml.')}catch(e){say('Copy was blocked here.')}});
 }

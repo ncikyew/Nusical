@@ -7011,13 +7011,21 @@ function fgMake(inst, card, alt){
           title, sub, staff:fgCapture(card.querySelector('.nhead svg')), fing:fgCapture(svg), lines:lines.filter(Boolean), note:''};
 }
 function fgHas(k){ return !!fg && fg.items.some(x => x.key === k); }
+// Woodwinds: keep the instrument's key map once per list, to print at the top of that instrument's group.
+function fgKeys(inst){
+  if(!fg || !inst.chart || inst.chart==='brass' || inst.chart==='strings') return;
+  fg.keys = fg.keys || {};
+  if(fg.keys[inst.id]) return;
+  const m = $('fChart').querySelector('.map'); if(!m || !m.querySelector('ul.groups')) return;
+  fg.keys[inst.id] = {svg:fgCapture(m.querySelector(':scope > svg')), lines:[...m.querySelectorAll('ul.groups li')].map(fgText)};
+}
 function fgToggle(btn, inst, card, alt){
   const k = fgKey(inst, card, alt);
   if(fgHas(k)){ fg.items = fg.items.filter(x => x.key !== k); fgPersist(); fgToast('Removed from ' + fg.name); }
   else {
     if(!fg) fgCreate();
     if(fg.items.length >= 60){ fgToast('Up to 60 fingerings per list'); return; }
-    fg.items.push(fgMake(inst, card, alt)); fgPersist(); fgToast('Added to ' + fg.name);
+    fg.items.push(fgMake(inst, card, alt)); fgKeys(inst); fgPersist(); fgToast('Added to ' + fg.name);
   }
   fgSync();
 }
@@ -7037,6 +7045,7 @@ function fgDecorate(inst, view){
     }
     card.querySelectorAll('.alt').forEach((a, i) => { if(a.querySelector('svg')) mk(i, a); });
   }
+  if(fg && fg.items.some(x => x.inst === inst.id) && !(fg.keys && fg.keys[inst.id])){ fgKeys(inst); fgPersist(); }
   fgSync();
 }
 // The bar above the chart always says which list is open.
@@ -7149,7 +7158,7 @@ addEventListener('storage', e => { if(e.key === FG_SAVED || e.key === FG_OPEN){ 
 fgLoadOpen();
 $('fgGo').addEventListener('click', () => {
   if(!fg || !fg.items.length) return;
-  const job = {title:fg.name, groups:fgGroups().map(g => ({name:g.name, items:g.items.map(({staff, fing, title, sub, view, lines, note}) => ({staff, fing, title, sub, view, lines, note}))})), back:location.pathname.split('/').pop() + '#fingering', at:Date.now()};
+  const job = {title:fg.name, groups:fgGroups().map(g => ({name:g.name, keys:(fg.keys || {})[g.inst] || null, items:g.items.map(({staff, fing, title, sub, view, lines, note}) => ({staff, fing, title, sub, view, lines, note}))})), back:location.pathname.split('/').pop() + '#fingering', at:Date.now()};
   try{ localStorage.setItem('fgPending', JSON.stringify(job)); }catch(e){ fgToast('Your browser blocked this. Try with private browsing off.'); return; }
   try{ window.gtag && gtag('event', 'fingering_unlock_start', {count:fg.items.length}); }catch(e){}
   location.href = 'download.html#fing';
