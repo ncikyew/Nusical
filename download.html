@@ -30,6 +30,7 @@ h1{font:600 28px/1.1 Spectral,Georgia,serif;margin:0}
 .btn:hover{border-color:var(--brass)}
 .btn.primary{background:var(--brass);border-color:var(--brass);color:light-dark(#fff,#1C2333);min-height:52px;font-size:17px}
 .btn small{font-weight:400;color:var(--muted)}
+.btn:disabled{opacity:.45;cursor:default}
 .msg{min-height:22px;color:var(--muted);font-size:14px;margin:0}
 :focus-visible{outline:3px solid var(--brass);outline-offset:2px}
 </style>
@@ -115,7 +116,18 @@ async function makePdf(){
     return pdf.output('blob');
   }finally{box.remove()}
 }
+// The Offerwall only appears a moment after the page opens, so the buttons wait until it has had its turn.
+const t0=Date.now();
+function wallUp(){for(const el of document.querySelectorAll('[class*="fc-dialog"],[class*="fc-monetization"],[class*="fc-consent-root"]')){const r=el.getBoundingClientRect();if(r.width>0&&r.height>0&&getComputedStyle(el).visibility!=='hidden')return true}return false}
+function gate(){
+  const btns=['pdf','xml','copy'].map($);
+  const open=Date.now()-t0>3500&&!wallUp();
+  btns.forEach(b=>b.disabled=!open);
+  if(!open&&!$('msg').dataset.busy)$('msg').textContent='Getting your file ready…';
+  if(open&&$('msg').textContent==='Getting your file ready…')$('msg').textContent='';
+}
 if(job){
+  gate();setInterval(gate,300);
   pdfJob=makePdf();pdfJob.catch(()=>{pdfJob=null});
   $('pdf').addEventListener('click',async()=>{say('Making your PDF…');try{const b=await(pdfJob||(pdfJob=makePdf()));await saveFile(job.file+'.pdf',b,false)}catch(e){pdfJob=null;say('Couldn’t make the PDF here. Try Download MusicXML instead.')}});
   $('xml').addEventListener('click',()=>saveFile(job.file+'.musicxml',new Blob([job.xml],{type:'application/xml'}),true));
