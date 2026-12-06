@@ -623,6 +623,7 @@ input[type=search]::-webkit-search-cancel-button{filter:grayscale(1) opacity(.6)
 .dnotes button:last-child{grid-column:span 2}
 .t-freq{color:var(--muted)}
 /* Instrument */
+.fchart .nhead svg.nstaff.nstaff2{width:118px}
 .fchart .nhead svg.nstaff{width:96px;flex:none;margin:-.2rem -.2rem -.3rem 0}
 .nstaff .qg,.nstaff .nst{fill:var(--ink)}
 .nstaff .nsl,.nstaff .qline{stroke:var(--ink)}
@@ -3469,6 +3470,39 @@ function NSTAFF(n, clef='treble'){
   body += NS.at('whole', x, posY(p) + 134*SC);
   if(mark) body += NS.text(x + 6, markY, mark, 'nst nsmark');
   return NS.svg(90, body, {top, h: bot - top}).replace('class="nsvg"', 'class="nsvg nstaff"');
+}
+// Two notes on one staff, for trill and tremolo cards (e.g. "C4 ⇄ D4").
+function NSTAFF2(a, b, clef='treble'){
+  const parse = n => { const m = n.replace('♯','#').replace('♭','b').match(/^([A-G])(#|b)?(\d)$/); return m && {li:'CDEFGAB'.indexOf(m[1]), o:+m[3], acc:m[2]}; };
+  const A = parse(a), B = parse(b); if(!A || !B) return '';
+  const pos = (n, c) => c==='bass' ? (n.o-2)*7 + n.li - 4 : (n.o-4)*7 + n.li - 2;
+  if(clef==='bass' && Math.max(pos(A, clef), pos(B, clef)) >= 14) clef = 'treble';
+  let ps = [pos(A, clef), pos(B, clef)], mark = '';
+  if(Math.min(...ps) >= 15){ ps = ps.map(p => p - 7); mark = '8va'; if(Math.min(...ps) >= 15){ ps = ps.map(p => p - 7); mark = '15ma'; } }
+  else if(Math.max(...ps) <= -7){ ps = ps.map(p => p + 7); mark = '8vb'; }
+  const xs = [50, 84], up = mark && mark !== '8vb', hi = Math.max(...ps), lo = Math.min(...ps);
+  const markY = up ? Math.min(posY(hi) - 9, TOPY - 6) : Math.max(posY(lo) + 16, BOTY + 14);
+  const top = Math.min(14, posY(hi) - 12, up ? markY - 9 : 99), bot = Math.max(80, posY(lo) + 12, mark && !up ? markY + 4 : 0);
+  let body = NS.at(QCLEF[clef].g, 6, posY(QCLEF[clef].pos));
+  [A, B].forEach((n, i) => {
+    const x = xs[i], p = ps[i]; body += NS.ledger(x, p, 19);
+    if(n.acc){ const g = n.acc==='#' ? 'sharp' : 'flat'; body += NS.at(g, x - 14, posY(p) + QSTEP[g]*SC); }
+    body += NS.at('whole', x, posY(p) + 134*SC);
+  });
+  if(mark) body += NS.text(xs[0] + 6, markY, mark, 'nst nsmark');
+  return NS.svg(112, body, {top, h: bot - top}).replace('class="nsvg"', 'class="nsvg nstaff nstaff2"');
+}
+// Trill and tremolo cards get the same staff picture as note cards.
+function addPairStaffs(inst){
+  const clef = inst.chart==='bsn' ? 'bass' : 'treble';
+  for(const card of $('fChart').querySelectorAll('article.card')){
+    if(card.querySelector('.nhead')) continue;
+    const h3 = card.querySelector(':scope > h3'); if(!h3) continue;
+    const m = h3.textContent.trim().match(/^([A-G][♯♭]?\d)\s*⇄\s*([A-G][♯♭]?\d)$/); if(!m) continue;
+    const svg = NSTAFF2(m[1], m[2], clef); if(!svg) continue;
+    const head = document.createElement('div'); head.className = 'nhead';
+    h3.replaceWith(head); head.appendChild(h3); head.insertAdjacentHTML('beforeend', svg);
+  }
 }
 function glyph(name, x, y, s=SC, cls='qg'){ return `<path class="${cls}" d="${QG[name]}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s} ${-s})"/>`; }
 const QSTEP = {sharp:130, flat:170, nat:130, dsharp:131, dflat:170};
@@ -6872,6 +6906,7 @@ function renderFinger(){
       card.appendChild(row); box.appendChild(card);
     }
   }
+  if(inst.chart && view!=='tips') addPairStaffs(inst);
   addJumpBar();
   fgDecorate(inst, view);
 }
