@@ -754,7 +754,11 @@ html.g-lock,html.g-lock body{overflow:hidden;overscroll-behavior:none}
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4954033461429781"
      crossorigin="anonymous"></script>
 <style>
-.mlink{display:flex;align-items:center;gap:.7rem;margin:.7rem 0 0;padding:.7rem .85rem;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);text-decoration:none}
+.mrow{display:flex;gap:.5rem;margin:.7rem 0 0;align-items:stretch}
+.mall{flex:none;width:6.6rem;display:grid;place-items:center;text-align:center;padding:.5rem;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--brass-ink,#7E5A14);font-weight:600;font-size:.85rem;line-height:1.25;text-decoration:none}
+.mall:hover{border-color:var(--brass)}
+.mrow .mall:only-child,.mrow .mlink[hidden]+.mall{width:auto;flex:1}
+.mlink{flex:1;display:flex;align-items:center;gap:.7rem;padding:.7rem .85rem;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);text-decoration:none}
 .mlink:hover{border-color:var(--brass)}
 .mlink .ml-ic{flex:none;width:38px;height:38px;border-radius:10px;background:var(--brass-soft);display:grid;place-items:center}
 .mlink .ml-ic svg{width:22px;height:22px;fill:none;stroke:var(--brass);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -1065,7 +1069,10 @@ html.g-lock,html.g-lock body{overflow:hidden;overscroll-behavior:none}
   <section id="viewFinger" hidden>
     <label for="fInst">Instrument</label>
     <select id="fInst" style="font:500 1rem Figtree,sans-serif"></select>
-    <a class="mlink" id="fModels" href="instruments.html" hidden><span class="ml-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/><path d="M20.2 18.2L22 20"/></svg></span><span class="ml-tx"><b id="fModelsT">Compare models</b><small>Keys &amp; Valves: browse makes, filter by level and budget, compare side by side, or find your fit.</small></span><span class="ml-go" aria-hidden="true">›</span></a>
+    <div class="mrow">
+      <a class="mlink" id="fModels" href="instruments.html" hidden><span class="ml-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/><path d="M20.2 18.2L22 20"/></svg></span><span class="ml-tx"><b id="fModelsT">Explore models</b><small>Keys &amp; Valves: makes, levels, budgets and side-by-side comparisons.</small></span><span class="ml-go" aria-hidden="true">›</span></a>
+      <a class="mall" id="fModelsAll" href="instruments.html">View all instruments</a>
+    </div>
     <div class="row" style="margin-top:.7rem;justify-content:space-between">
       <div class="seg" id="fViews" style="margin:0">
         <button data-v="tips" aria-pressed="false">Tips</button><button data-v="notes" aria-pressed="true">Notes</button><button data-v="trills" aria-pressed="false">Trills</button><button data-v="trems" aria-pressed="false">Tremolos</button><button data-v="harm" aria-pressed="false" hidden>Harmonics</button>
@@ -6715,8 +6722,8 @@ const VIEW_INTRO = {
 const MODEL_INST = {flute:['flute','flute'], picc:['piccolo','piccolo'], oboe:['oboe','oboe'], cl:['clarinet','clarinet'], bcl:['bassclarinet','bass clarinet'], sax:['altosax','saxophone'], bsn:['bassoon','bassoon'], cbsn:['bassoon','bassoon'], tpt:['trumpet','trumpet'], tbn:['trombone','trombone'], euph4:['euphonium','euphonium'], euph3:['euphonium','euphonium']};
 function renderModelsLink(){
   const m = MODEL_INST[$('fInst').value], a = $('fModels');
-  a.hidden = !m; if(!m) return;
-  a.href = 'instruments.html?i=' + m[0]; $('fModelsT').textContent = 'Compare ' + m[1] + ' models';
+  a.hidden = !m; $('fModelsAll').textContent = m ? 'View all instruments' : 'Explore woodwind and brass models'; if(!m) return;
+  a.href = 'instruments.html?i=' + m[0]; $('fModelsT').textContent = 'Explore ' + m[1] + ' models';
 }
 function renderFinger(){
   renderModelsLink();
