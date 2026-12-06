@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Nusical · Your file</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4954033461429781" crossorigin="anonymous"></script>
+<style>
+/* Download page: the AdSense Offerwall (set to this page only) asks for one rewarded ad before the buttons can be used. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#EEF1F4,#151A24);--surface:light-dark(#FFFFFF,#1E2533);--ink:light-dark(#1C2333,#E6E9EF);
+  --muted:light-dark(#5A6475,#9AA3B5);--line:light-dark(#C9D0DA,#333C4D);--brass:light-dark(#9A6E1C,#D9A84A);
+  --brass-soft:light-dark(#F3E7CC,#3A3222);--ok:light-dark(#2E7D4F,#6FCF97)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px 16px 48px}
+.bar{display:flex;align-items:center;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:22px;text-decoration:none;color:var(--ink);font:600 21px/1 Spectral,Georgia,serif}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px 18px;display:grid;justify-items:center;gap:10px;text-align:center}
+h1{font:600 28px/1.1 Spectral,Georgia,serif;margin:0}
+.sub{color:var(--muted);margin:0}
+.name{width:100%;background:var(--brass-soft);border-radius:10px;padding:10px 12px;text-align:left;font-weight:600;overflow-wrap:anywhere}
+.btns{display:grid;gap:8px;width:100%;margin-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 16px Figtree,sans-serif;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--brass)}
+.btn.primary{background:var(--brass);border-color:var(--brass);color:light-dark(#fff,#1C2333);min-height:52px;font-size:17px}
+.btn small{font-weight:400;color:var(--muted)}
+.msg{min-height:22px;color:var(--muted);font-size:14px;margin:0}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <a class="bar" href="index.html#notes"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#9A6E1C"/><path d="M11 19V9l8-2v10" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="9.5" cy="19" r="2.2" fill="#fff"/><circle cx="17.5" cy="17" r="2.2" fill="#fff"/></svg>Nusical</a>
+
+  <section class="card" id="ready" hidden>
+    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--ok)"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg>
+    <h1>Your file is ready</h1>
+    <p class="sub" id="info"></p>
+    <div class="name" id="name"></div>
+    <div class="btns">
+      <button class="btn primary" id="pdf" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>Download PDF</button>
+      <button class="btn" id="xml" type="button">Download MusicXML <small>(for MuseScore, Sibelius…)</small></button>
+      <button class="btn" id="copy" type="button">Copy MusicXML</button>
+      <a class="btn" id="back" href="index.html#notes">Back to Transpose</a>
+    </div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+  </section>
+
+  <section class="card" id="none" hidden>
+    <h1>Nothing to download yet</h1>
+    <p class="sub">Write or upload some music in Transpose, then tap “Watch 1 ad to download”.</p>
+    <div class="btns"><a class="btn primary" href="index.html#notes">Go to Transpose</a></div>
+  </section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+let job=null;
+try{job=JSON.parse(localStorage.getItem('txPending')||'null')}catch(e){}
+if(job&&(!job.xml||Date.now()-job.at>864e5))job=null;
+if(!job){$('none').hidden=false}
+else{
+  $('ready').hidden=false;$('name').textContent=job.file;$('info').textContent=job.info||'';
+  if(job.back)$('back').href=job.back;
+}
+// Inside Claude the page saves through the host; on the web it uses the share sheet (phones) or a normal download.
+const dlCap=(window.claude&&window.claude.use)?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
+const say=t=>{$('msg').textContent=t};
+const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s)});
+async function saveFile(name,blob,zipInClaude){
+  say('');
+  try{
+    const dl=await Promise.race([dlCap,new Promise(r=>setTimeout(()=>r(null),1500))]);
+    if(dl){
+      let fname=name,data=blob;
+      if(zipInClaude){if(!window.JSZip)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');const z=new JSZip();z.file(name,blob);data=await z.generateAsync({type:'blob'});fname=name.replace(/\.[^.]+$/,'.zip')}
+      await dl.save({filename:fname,data});say('Saved.');return;
+    }
+    const file=new File([blob],name,{type:blob.type||'application/octet-stream'});
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:name});say('Choose “Save to Files” (or Drive) to keep it.');return}
+      catch(e){if(e&&e.name==='AbortError'){say('Cancelled. Tap again to retry.');return}}
+    }
+    const url=URL.createObjectURL(new Blob([blob],{type:'application/octet-stream'}));
+    const a=document.createElement('a');a.href=url;a.download=name;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    say('Downloading '+name+'. If nothing happens, open this page in Safari or Chrome (not inside another app).');
+  }catch(e){const c=e&&e.code;say(c==='declined'?'Download cancelled.':'Couldn’t save here ('+(c||e&&e.name||'error')+').')}
+  try{window.gtag&&gtag('event','transpose_download',{file_type:name.split('.').pop()})}catch(e){}
+}
+// PDF: draw the transposed score on A4 pages, then turn each page into a PDF page
+let pdfJob=null;
+async function makePdf(){
+  if(!window.opensheetmusicdisplay)await loadJs('https://cdn.jsdelivr.net/npm/opensheetmusicdisplay@2.3.1/build/opensheetmusicdisplay.min.js');
+  if(!window.jspdf)await loadJs('https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js');
+  if(!window.svg2pdf)await loadJs('https://cdn.jsdelivr.net/npm/svg2pdf.js@2.9.0/dist/svg2pdf.umd.min.js');
+  const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:794px;background:#fff';document.body.appendChild(box);
+  try{
+    const o=new opensheetmusicdisplay.OpenSheetMusicDisplay(box,{backend:'svg',autoResize:false,pageFormat:'A4_P',pageBackgroundColor:'#FFFFFF',drawTitle:false,drawSubtitle:false,drawComposer:false,drawLyricist:false,drawCredits:false,drawPartNames:false});
+    await o.load(job.xml);try{o.EngravingRules.PageTopMargin=job.comp||job.arr?(job.comp&&job.arr?19:17):14}catch(e){}o.render();
+    const pages=[...box.querySelectorAll('svg')],pdf=new jspdf.jsPDF({unit:'pt',format:'a4'}),W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight();
+    const ascii=t=>String(t||'').replace(/♭/g,'b').replace(/♯/g,'#').replace(/[^\x20-\x7E\xA0-\xFF]/g,'');
+    for(let i=0;i<pages.length;i++){if(i)pdf.addPage();await svg2pdf.svg2pdf(pages[i],pdf,{x:0,y:0,width:W,height:H})}
+    pdf.setPage(1);pdf.setTextColor(28,35,51);pdf.setFont('helvetica','bold');pdf.setFontSize(18);pdf.text(ascii(job.title||'Score'),W/2,48,{align:'center'});
+    pdf.setFont('helvetica','normal');pdf.setFontSize(10);pdf.setTextColor(90,100,117);pdf.text(ascii((job.info||'').replace(/\.$/,'')),W/2,64,{align:'center'});
+    pdf.setFontSize(11);pdf.setTextColor(28,35,51);if(job.comp)pdf.text(ascii(job.comp),W-40,84,{align:'right'});if(job.arr)pdf.text('arr. '+ascii(job.arr),W-40,job.comp?98:84,{align:'right'});
+    for(let i=1;i<=pages.length;i++){pdf.setPage(i);pdf.setFontSize(8);pdf.setTextColor(150,155,165);pdf.text('Made with Nusical · nusical.netlify.app',W/2,H-20,{align:'center'})}
+    return pdf.output('blob');
+  }finally{box.remove()}
+}
+if(job){
+  pdfJob=makePdf();pdfJob.catch(()=>{pdfJob=null});
+  $('pdf').addEventListener('click',async()=>{say('Making your PDF…');try{const b=await(pdfJob||(pdfJob=makePdf()));await saveFile(job.file+'.pdf',b,false)}catch(e){pdfJob=null;say('Couldn’t make the PDF here. Try Download MusicXML instead.')}});
+  $('xml').addEventListener('click',()=>saveFile(job.file+'.musicxml',new Blob([job.xml],{type:'application/xml'}),true));
+  $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(job.xml);say('Copied. Paste into a text file and save it as .musicxml.')}catch(e){say('Copy was blocked here.')}});
+}
+}
+</script>
+</body>
+</html>
