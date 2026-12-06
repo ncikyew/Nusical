@@ -480,6 +480,9 @@ body.about-open{background:color-mix(in srgb, var(--bg) 65%, var(--brass-soft))}
 .fgmeta{display:flex;align-items:center;justify-content:center;gap:.4rem;font-size:.82rem;color:var(--muted)}
 .fglink{background:none;border:0;padding:.2rem .1rem;min-height:0;color:var(--brass-ink);font-weight:600;font-size:.82rem;text-decoration:underline;text-underline-offset:2px}
 .fgsep{opacity:.6}
+.fgx.fgwarn{width:auto;border-radius:999px;padding:0 .8rem;font-size:.85rem}
+.fgwarn{background:#b3261e!important;border-color:#b3261e!important;color:#fff!important}
+.fgo.fgwarn small{color:#fff!important}
 .fggrp h3{font:600 1.05rem Spectral,Georgia,serif;margin:.4rem 0 .3rem}
 .fgit{display:grid;grid-template-columns:92px minmax(0,1fr) auto;grid-template-areas:"t i b" "n n n";gap:.4rem .6rem;align-items:center;border:1px solid var(--line);border-radius:10px;padding:.45rem .5rem;margin:.35rem 0;background:var(--bg)}
 .fgthumb{grid-area:t;background:#fff;border-radius:6px;padding:2px;display:flex;align-items:center;justify-content:center;height:40px}
@@ -7035,6 +7038,12 @@ function fgRender(){
     L.appendChild(box);
   }
 }
+// Ask by changing the button itself (tap again within 4 s); pop-up confirms are blocked in some in-app browsers.
+function fgSure(btn, ask, fn){
+  if(btn.dataset.sure){ clearTimeout(btn._t); btn.textContent = btn.dataset.sure; delete btn.dataset.sure; btn.classList.remove('fgwarn'); fn(); return; }
+  btn.dataset.sure = btn.textContent; btn.textContent = ask; btn.classList.add('fgwarn');
+  btn._t = setTimeout(() => { if(btn.dataset.sure){ btn.textContent = btn.dataset.sure; delete btn.dataset.sure; btn.classList.remove('fgwarn'); } }, 4000);
+}
 const FG_SAVED = 'nusical-saved-fingerings';
 function fgShowSaved(on){
   $('fgOpenList').hidden = !on; $('fgMain').hidden = on; $('fgSave').hidden = $('fgGo').hidden = on;
@@ -7046,9 +7055,9 @@ $('fgClose').addEventListener('click', () => { $('fgSheet').hidden = true; $('fg
 function fgCountTitle(){ if($('fgOpenList').hidden) $('fgTitle').textContent = fg.items.length ? `My fingerings (${fg.items.length})` : 'My fingerings'; }
 $('fgSheet').addEventListener('click', e => { if(e.target.id === 'fgSheet') $('fgSheet').hidden = true; });
 $('fgName').addEventListener('input', () => { fg.name = $('fgName').value; fg.dirty = true; fgStore(); $('fgState').textContent = fg.id ? 'Unsaved changes' : 'Not saved'; });
-$('fgNew').addEventListener('click', () => {
-  if(fg.items.length && fg.dirty && !confirm('Start a new list? Your current list isn’t saved.')) return;
-  fg = {items:[], name:'', id:null, dirty:false}; fgStore(); fgShowSaved(false); fgSync(); fgRender();
+$('fgNew').addEventListener('click', e => {
+  const go = () => { fg = {items:[], name:'', id:null, dirty:false}; fgStore(); fgShowSaved(false); fgSync(); fgRender(); fgToast('New list'); };
+  fg.items.length && fg.dirty ? fgSure(e.currentTarget, 'Not saved. Tap to clear', go) : go();
 });
 $('fgSave').addEventListener('click', () => {
   if(!fg.items.length){ fgToast('Add a fingering first'); return; }
@@ -7068,11 +7077,11 @@ $('fgLoad').addEventListener('click', () => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'fgo'; b.innerHTML = '<b></b><small></small>';
     b.querySelector('b').textContent = r.name; b.querySelector('small').textContent = `${r.items.length} fingering${r.items.length === 1 ? '' : 's'} · ${new Date(r.at).toLocaleDateString()}`;
     b.addEventListener('click', () => {
-      if(fg.items.length && fg.dirty && !confirm('Open this list? Your current list isn’t saved.')) return;
+      if(fg.items.length && fg.dirty && fg.id !== r.id && !b.dataset.ok){ b.dataset.ok = 1; b.querySelector('small').textContent = 'Your current list isn’t saved. Tap again to open'; b.classList.add('fgwarn'); return; }
       fg = {items:r.items, name:r.name, id:r.id, dirty:false}; fgStore(); fgShowSaved(false); fgSync(); fgRender(); fgToast('Opened');
     });
     const d = document.createElement('button'); d.type = 'button'; d.textContent = '✕'; d.setAttribute('aria-label', 'Delete ' + r.name); d.className = 'fgx';
-    d.addEventListener('click', () => { if(!confirm(`Delete “${r.name}”?`)) return; localStorage.setItem(FG_SAVED, JSON.stringify(all.filter(x => x.id !== r.id))); if(fg.id === r.id){ fg.id = null; fg.dirty = true; fgStore(); fgSync(); } $('fgLoad').click(); $('fgLoad').click(); });
+    d.addEventListener('click', () => fgSure(d, 'Delete', () => { localStorage.setItem(FG_SAVED, JSON.stringify(all.filter(x => x.id !== r.id))); if(fg.id === r.id){ fg.id = null; fg.dirty = true; fgStore(); fgSync(); } $('fgLoad').click(); $('fgLoad').click(); fgToast('Deleted'); }));
     row.append(b, d); box.appendChild(row);
   }
   fgShowSaved(true);
