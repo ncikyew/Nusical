@@ -914,6 +914,9 @@ html.g-lock,html.g-lock body{overflow:hidden;overscroll-behavior:none}
 .tx .sv-open b{font-size:15px}.tx .sv-open small{font-size:12px;color:var(--muted)}
 .tx .sv-del{flex:none;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--bad);font-weight:600;font-size:13px;cursor:pointer;min-height:44px}
 
+.tx .chk{display:flex;align-items:center;gap:8px;min-height:36px;font-size:14px;cursor:pointer;margin:0 0 4px}
+.tx .chk input{width:20px;height:20px;accent-color:#9A6E1C;margin:0}
+
 </style>
 </head>
 <body>
@@ -968,6 +971,7 @@ html.g-lock,html.g-lock body{overflow:hidden;overscroll-behavior:none}
     <button class="sbtn xprimary" id="tx-mSave" type="button">Save</button>
     <span class="sstate" id="tx-saveState" aria-live="polite">Not saved</span>
   </div>
+  <label class="chk" id="tx-namesRow"><input type="checkbox" id="tx-mNames"> Show note names under the notes</label>
   <div class="meta">
     <input type="text" id="tx-mTitle" placeholder="Title" aria-label="Title" maxlength="80" autocomplete="off">
     <input type="text" id="tx-mComp" placeholder="Composer" aria-label="Composer" maxlength="60" autocomplete="off">
@@ -1035,6 +1039,7 @@ html.g-lock,html.g-lock body{overflow:hidden;overscroll-behavior:none}
     </div>
     <div class="xinterval" id="tx-interval" aria-live="polite"></div>
     <div class="parts" id="tx-parts"></div>
+    <label class="chk" style="margin-top:8px"><input type="checkbox" id="tx-fNames"> Show note names under the notes</label>
     <div class="paper" aria-label="Preview of the transposed score">
       <div class="phold" id="tx-phold">Drawing preview…</div>
       <div id="tx-osmd"></div>
@@ -4929,7 +4934,7 @@ function updateAd(){
 // Add every change at the TOP: the newest is featured on About and every release is listed in the history.
 // Versions: a new feature bumps the middle number, a fix bumps the last.
 const RELEASES = [
-  {v:'1.18', date:'2026-12-06', title:'Write, upload and download', text:'Transpose now takes a whole melody or a MusicXML file and gives you back a PDF for your instrument.', notes:['Write a melody on the piano keys, with rests, ties, slurs and key, time or clef changes','Save melodies on your device and open them again later','Upload a MusicXML file and choose which parts to transpose','Download a PDF or MusicXML after one short ad','The octave is set to fit your instrument automatically','Full-screen button on practice tracks','From and To list only keys instruments are made in'], go:'notes'},
+  {v:'1.18', date:'2026-12-06', title:'Write, upload and download', text:'Transpose now takes a whole melody or a MusicXML file and gives you back a PDF for your instrument.', notes:['Write a melody on the piano keys, with rests, ties, slurs and key, time or clef changes','Save melodies on your device and open them again later','Show note names under the notes, in the editor and the PDF','Upload a MusicXML file and choose which parts to transpose','Download a PDF or MusicXML after one short ad','The octave is set to fit your instrument automatically','Full-screen button on practice tracks','From and To list only keys instruments are made in'], go:'notes'},
   {v:'1.17', date:'2026-12-06', title:'Quick guides', notes:['Tap the gold i on any tool for a step-by-step guide','Track filters next to the search bar'], go:'home'},
   {v:'1.16', date:'2026-12-06', title:'Practise along with tracks', notes:['Play, pause and skip 5 seconds','Slow tracks down to 0.5× or 0.75×','Loop a tricky passage with A and B','Switch parts mid-piece at the same moment'], go:'videos'},
   {v:'1.15', date:'2026-12-05', title:'A fresh look', notes:['Opens straight to Home','Music trivia and jokes on Home','Navy headers and buttons, bigger tap targets','Side-by-side layout on bigger screens','Each fingering shows its note on the staff','Terms opens with common terms','Metronome tempo presets','Practice tracks: filters and tidier buttons','Footer with quick links'], go:'home'},
@@ -7000,6 +7005,24 @@ function respell(p){
 function serialize(doc){let s=new XMLSerializer().serializeToString(doc);if(!s.startsWith('<?xml'))s='<?xml version="1.0" encoding="UTF-8"?>\n'+s;return s}
 // CORE END
 
+// write the note name under every sounding note, e.g. C, F#, Bb (tie continuations skipped)
+function addNoteNames(doc,partIds){
+  const AC={'-2':'bb','-1':'b','0':'','1':'#','2':'x'};
+  for(const p of kids(doc.documentElement,'part')){
+    if(partIds&&!partIds.has(p.getAttribute('id')))continue;
+    for(const n of p.getElementsByTagName('note')){
+      const pe=kid(n,'pitch');if(!pe||kid(n,'chord'))continue;
+      if(kids(n,'tie').some(t=>t.getAttribute('type')==='stop'))continue;
+      for(const l of kids(n,'lyric'))if(l.getAttribute('name')==='note-name')l.remove();
+      const ns=n.namespaceURI,ly=doc.createElementNS(ns,'lyric'),sy=doc.createElementNS(ns,'syllabic'),tx=doc.createElementNS(ns,'text');
+      ly.setAttribute('number','9');ly.setAttribute('name','note-name');sy.textContent='single';
+      tx.textContent=txt(pe,'step')+(AC[String(parseFloat(txt(pe,'alter')||'0'))]||'');
+      ly.append(sy,tx);
+      const ref=[...n.children].find(e=>['play','listen'].includes(e.localName));ref?n.insertBefore(ly,ref):n.appendChild(ly);
+    }
+  }
+}
+
 
 {
 const $=id=>document.getElementById('tx-'+id);
@@ -7051,6 +7074,7 @@ async function update(){
   const o=opts(),same=mod(o.to.c-o.from.c,12)===0;
   const doc=new DOMParser().parseFromString(state.text,'application/xml');
   const res=transposeScore(doc,o),d=res.d,c=res.c;
+  if($('fNames').checked)addNoteNames(doc,o.partIds);
   outXml=serialize(doc);
   const keys=[...new Set(Object.values(res.keys))].filter(Boolean);
   outInfo=keys.length?`Written in ${keys.join(', ')} for ${o.to.name}.`:'';
@@ -7069,6 +7093,7 @@ async function update(){
 }
 
 $('parts').addEventListener('change',update);
+$('fNames').addEventListener('change',update);
 $('file').addEventListener('change',e=>{const f=e.target.files[0];if(f)readFile(f);e.target.value=''});
 const drop=$('drop');
 ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('xover')}));
@@ -7182,6 +7207,7 @@ function melXml(hi,exp){
   const doc=new DOMParser().parseFromString(xml,'application/xml');
   beamPart(doc.getElementsByTagName('part')[0]);
   respell(doc.getElementsByTagName('part')[0]);
+  if(M.names&&!exp)addNoteNames(doc);
   return doc;
 }
 
@@ -7279,6 +7305,7 @@ function refreshM(){
   $('mGo').disabled=!M.notes.some(isNote);
   $('kbLbl').textContent='C'+M.kbOct;
   {let j=barStart(M.sel===null?M.notes.length:M.sel).idx;while(M.notes[j]&&M.notes[j].kind)j++;const c=ctxAt(j);$('tGlyph').textContent=c.time;$('cGlyph').textContent=clefOf(c.clef).b;$('kGlyph').textContent=MAJ[c.fifths+7]}
+  $('mNames').checked=!!M.names;
   for(const [id,f] of [['mTitle','title'],['mComp','composer'],['mArr','arranger']])if(document.activeElement!==$(id))$(id).value=M[f]||'';
   renderPiano();showSaveState();renderMel();
 }
@@ -7397,6 +7424,7 @@ $('mPlay').addEventListener('click',()=>{
   $('mPlay').setAttribute('aria-label','Stop');$('mPlayL').textContent='Stop';$('mPlayI').innerHTML='<rect x="6" y="6" width="12" height="12" rx="1"/>';
   const mine=playing;setTimeout(()=>{if(playing===mine)stopPlay()},(t-actx.currentTime)*1000+100);
 });
+$('mNames').addEventListener('change',e=>{M.names=e.target.checked;dirty=true;refreshM()});
 for(const [id,f] of [['mTitle','title'],['mComp','composer'],['mArr','arranger']])$(id).addEventListener('input',e=>{M[f]=e.target.value;dirty=true;showSaveState()});
 // change key / time / clef for the current bar (or the next one if the current bar is full)
 function barStart(target){
@@ -7460,6 +7488,7 @@ $('pickGrid').addEventListener('click',e=>{
 $('mGo').addEventListener('click',()=>{
   const doc=melXml(null,true),from=curFrom(),to=curTo();
   const tr=transposeScore(doc,{from,to,oct:0,partIds:new Set(['P1'])});
+  if(M.names)addNoteNames(doc);
   pdfTitle=M.title.trim()||'Melody';pdfComp=M.composer.trim();pdfArr=M.arranger.trim();
   outXml=serialize(doc);outInfo=`Written ${tr.keys.P1?'in '+tr.keys.P1+' ':''}for ${to.name}.`;
   outFile=`${pdfTitle} - ${to.fn}`.replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim();
@@ -7478,7 +7507,7 @@ function showSaveState(){
 }
 $('mSave').addEventListener('click',()=>{
   if(!M.notes.some(n=>!n.kind)){say('Add some notes before saving.');return}
-  const l=loadSaved(),rec={id:curId||('m'+Date.now().toString(36)),title:M.title.trim()||'Untitled melody',composer:M.composer.trim(),arranger:M.arranger.trim(),notes:M.notes,kbOct:M.kbOct,dur:M.dur,at:Date.now()};
+  const l=loadSaved(),rec={id:curId||('m'+Date.now().toString(36)),title:M.title.trim()||'Untitled melody',composer:M.composer.trim(),arranger:M.arranger.trim(),notes:M.notes,names:!!M.names,kbOct:M.kbOct,dur:M.dur,at:Date.now()};
   const k=l.findIndex(x=>x.id===rec.id);if(k>=0)l[k]=rec;else l.unshift(rec);
   if(!storeSaved(l)){say('Couldn\u2019t save on this device (storage is full or blocked).');return}
   curId=rec.id;dirty=false;showSaveState();say(`Saved \u201c${rec.title}\u201d on this device.`);
@@ -7497,7 +7526,7 @@ $('openSheet').addEventListener('click',e=>{
   if(d){if(d.dataset.sure){storeSaved(loadSaved().filter(x=>x.id!==d.dataset.del));if(curId===d.dataset.del){curId=null;dirty=true}renderOpen();showSaveState()}else{d.dataset.sure='1';d.textContent='Sure?'}return}
   const o=e.target.closest('[data-id]');if(!o)return;
   const x=loadSaved().find(r=>r.id===o.dataset.id);if(!x)return;
-  M.title=x.title==='Untitled melody'?'':x.title;M.composer=x.composer||'';M.arranger=x.arranger||'';M.notes=x.notes;M.kbOct=x.kbOct||4;M.dur=x.dur||8;M.sel=null;hist.length=0;
+  M.title=x.title==='Untitled melody'?'':x.title;M.composer=x.composer||'';M.arranger=x.arranger||'';M.notes=x.notes;M.names=!!x.names;M.kbOct=x.kbOct||4;M.dur=x.dur||8;M.sel=null;hist.length=0;
   curId=x.id;dirty=false;autoScroll=true;$('openSheet').hidden=true;refreshM();say(`Opened \u201c${x.title}\u201d.`);
 });
 $('mNew').addEventListener('click',()=>{if(M.notes.length){snap()}M.notes=[];M.title='';M.composer='';M.arranger='';M.sel=null;M.kbOct=4;curId=null;dirty=false;refreshM();say('New melody. Undo brings the last one back.')});
