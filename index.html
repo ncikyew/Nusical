@@ -578,6 +578,7 @@ body.about-open{background:color-mix(in srgb, var(--bg) 65%, var(--brass-soft))}
 .fchart .k{stroke:var(--ink);stroke-width:1.6}
 .fchart .k.p{fill:var(--ink)} .fchart .k.o{fill:var(--surface)}
 .fchart .k.opt{stroke-dasharray:2 1.6}
+.fchart .k.opt.p,.fchart .k.opt.t{stroke-dasharray:none}
 .fchart .k.t{fill:var(--brass);stroke:var(--brass);animation:fblink .5s steps(1,end) infinite}
 .fchart.paused .k.t{animation:none}
 @keyframes fblink{0%{fill:var(--brass)}50%{fill:var(--surface)}}
@@ -1707,8 +1708,8 @@ const TOOL_GUIDES = {
   notesMel: ['Write a melody', [
     ['Three ways in', 'Write a melody on the piano keys, upload a MusicXML file, or enter notes one by one.', row(gc('Write a melody','g-on1'), gc('Upload a file'), gc('By notes'))],
     ['Pick From and To', 'From is the instrument the melody is written for. To is the one you want the part for.', row(gc('From: Concert pitch','full'), gc('To: B♭ clarinet','full'))],
-    ['Tap in notes', 'Choose a note length, then tap the piano keys. − and + change octave; Rest adds a rest.', row(gk('♩','g-tap'), gk('Rest'), gk('C'), gk('E','g-tap g-d1'))],
-    ['Fix a note', 'Tap any note on the stave, or use ‹ ›. ▲ ▼ move it, Insert adds before it, Delete removes it, Undo steps back.', row(gk('‹'), gk('▲','g-tap'), gk('▼'), gk('Undo'))],
+    ['Tap in notes', 'Choose a note length (Dot for dotted), then tap the piano keys. − and + change octave; Rest adds a rest; Undo steps back.', row(gk('♩','g-tap'), gk('Rest'), gk('C'), gk('E','g-tap g-d1'))],
+    ['Fix a note', 'Tap any note on the stave, or use ‹ ›. ▲ ▼ move it a semitone, Respell swaps ♯ and ♭, Insert adds a note after it, Delete removes it. ⇥ goes back to adding at the end.', row(gk('‹'), gk('▲','g-tap'), gk('▼'), gk('Undo'))],
     ['Ties and slurs', 'Tap Tie/Slur, then the first and last note. Two same notes make a tie; different notes make a slur.', row(gk('Tie/Slur','g-tap'), gk('♪','g-tap g-d1'), gk('♪','g-tap g-d2'))],
     ['Key, time and clef', 'Use the buttons, or tap the sign on the stave. The change applies from that bar.', row(gk('Key','g-tap'), gk('Time'), gk('Clef'))],
     ['Title and note names', 'Add a title, composer and arranger. Tick Note names to show letters under the notes.', row(gc('Title','full'), gk('✓ Note names','g-tap'))],
@@ -1768,7 +1769,7 @@ const TOOL_GUIDES = {
     ['Read trills', 'Hold the dark keys and move only the blinking ones. Pause blinking stops the animation.', row(gk('●','gk-dark'), gk('○','g-blink'), gk('Pause blinking'))],
     ['Collect your fingerings', 'Tap + Add on any fingering, trill or tremolo. The first one starts a list; you can mix instruments.', row(gk('+ Add','g-tap'), gk('✓ Added','gk-dark g-d1'))],
     ['Keep several lists', 'Lists save themselves. The bar shows the open list: View it, Close it, or open another from My lists.', row(gk('View'), gk('Close'), gk('My lists','g-tap'))],
-    ['Download your sheet', 'In the list, rename it, reorder and add notes. Then download a PDF after one short ad.', row(gk('✎'), gk('⋯'), gk('Download PDF','gk-dark g-tap'))]
+    ['Download your sheet', 'In the list, rename it, reorder and add notes. Download a PDF after one short ad: woodwinds get the key map once at the top.', row(gk('✎'), gk('⋯'), gk('Download PDF','gk-dark g-tap'))]
   ]],
   quiz: ['Quiz', [
     ['Pick a quiz', 'Choose By grade, By topic or Ear training.', row(gk('By grade','gk-dark'), gk('By topic','g-tap'), gk('Ear training'))],
@@ -5255,7 +5256,7 @@ const K = {
   CS:{x:224,y:47,w:10,h:15,lbl:'C♯',ly:65},
   C: {x:238,y:47,w:10,h:15,lbl:'C',ly:65},
   B: {x:252,y:47,w:10,h:15,lbl:'B',ly:65,opt:1},
-  GZ:{x:252,y:27,w:7,h:7,lbl:'Gz',ly:19,opt:1}
+  GZ:{x:252,y:26,w:9,h:9,lbl:'Gz',ly:18,opt:1}
 };
 const NAMES = {TBb:'thumb B♭ lever',TB:'thumb B key',L1:'LH 1',L2:'LH 2',L3:'LH 3',GS:'G♯ key',SB:'side B♭ lever',
   R1:'RH 1',TR1:'trill key 1',R2:'RH 2',TR2:'trill key 2',R3:'RH 3',EB:'E♭ key',CS:'C♯ roller',C:'C roller',B:'B roller',GZ:'gizmo'};
