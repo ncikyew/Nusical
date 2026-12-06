@@ -656,6 +656,14 @@ async function renderMel(){
   }catch(e){$('mhold').hidden=false;$('mhold').textContent='Couldn’t draw this. Try Undo.'}
 }
 function decorate(){
+  {const starts=barStarts();
+   [...$('mstaff').querySelectorAll('.vf-measure')].forEach((m,b)=>{
+     for(const [cls,kind] of [['vf-clef','clef'],['vf-keysignature','key'],['vf-timesignature','time']])
+       m.querySelectorAll('.'+cls).forEach(el=>{el.style.cursor='pointer';el.setAttribute('role','button');el.setAttribute('aria-label',`Change ${kind} from bar ${b+1}`);
+         const hit=document.createElementNS('http://www.w3.org/2000/svg','rect'),bb=el.getBBox();
+         hit.setAttribute('x',bb.x-4);hit.setAttribute('y',bb.y-6);hit.setAttribute('width',bb.width+8);hit.setAttribute('height',bb.height+12);hit.setAttribute('fill','transparent');el.appendChild(hit);
+         el.addEventListener('click',ev=>{ev.stopPropagation();lastBtn=el;const idx=starts[Math.min(b,starts.length-1)];openPick(kind,{idx,bar:b+1})})});
+   });}
   const els=[...$('mstaff').querySelectorAll('.vf-stavenote')],own=melXml.owner||[];
   const svg=$('mstaff').querySelector('svg');if(!svg||els.length!==own.length)return;
   const NS='http://www.w3.org/2000/svg',box=(e)=>e.getBBox();
@@ -675,7 +683,7 @@ const itemName=n=>n.kind==='key'?`Key change to ${MAJ[n.fifths+7]} major`:n.kind
   n.rest?`${n.dot?'dotted ':''}${durName(n.dur)} rest`:`${n.step}${ACCS[n.alter]||''}${n.oct} · ${n.dot?'dotted ':''}${durName(n.dur)}${n.tie?' · tied':''}`;
 function refreshM(){
   const len=M.notes.length,cnt=M.notes.filter(n=>!n.kind).length,it=M.sel===null?null:M.notes[M.sel];
-  $('mSel').textContent=it===null?(len?`Next note goes at the end ▏ (${cnt} note${cnt===1?'':'s'})`:'Tap a piano key to add your first note'):`Selected: ${itemName(it)} · tap a note on the stave to pick another`;
+  $('mSel').textContent=it===null?(len?`Next note goes at the end ▏ (${cnt} note${cnt===1?'':'s'})`:'Tap a piano key to add your first note. Tap the clef, key or time on the stave to change it.'):`Selected: ${itemName(it)} · tap a note on the stave to pick another`;
   const cd=it&&!it.kind?it.dur:M.dur,cdot=it&&!it.kind?it.dot:M.dot;
   $('mDurs').querySelectorAll('button[data-u]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.u===cd)));
   $('mDot').setAttribute('aria-pressed',String(cdot));
@@ -789,12 +797,21 @@ function barStart(target){
 }
 let chgKind=null,chgAt=null;
 const TIMES=['4/4','3/4','2/4','2/2','6/8','3/8','9/8','12/8','5/4'];
-function openPick(kind){
-  chgKind=kind;const pos=M.sel===null?M.notes.length:M.sel;chgAt=barStart(pos);
+function barStarts(){
+  const st=[0];let L=barLen(M.time),pend=null,pos=0;
+  M.notes.forEach((n,i)=>{
+    if(n.kind){if(n.kind==='time'){if(pos===0)L=barLen(n.time);else pend=n.time}return}
+    pos+=n.dur*(n.dot?1.5:1);
+    while(pos>=L){pos-=L;st.push(i+1);if(pend){L=barLen(pend);pend=null}}
+  });
+  return st;
+}
+function openPick(kind,at){
+  chgKind=kind;const pos=M.sel===null?M.notes.length:M.sel;chgAt=at||barStart(pos);
   // skip past markers already sitting at the bar start
   let j=chgAt.idx;while(M.notes[j]&&M.notes[j].kind)j++;const cur=ctxAt(j);
   $('pickTitle').textContent={key:'Key',time:'Time signature',clef:'Clef'}[kind];
-  $('pickWhere').textContent=M.notes.some(n=>!n.kind)?`From bar ${chgAt.bar}`:'From the start';
+  $('pickWhere').textContent=M.notes.some(n=>!n.kind)&&chgAt.bar>1?`From bar ${chgAt.bar}`:'From the start';
   const g=$('pickGrid'),now=String(kind==='key'?cur.fifths:kind==='time'?cur.time:cur.clef);
   const btn=o=>`<button class="pop" type="button" data-v="${o.v}" aria-pressed="${String(o.v)===now}"${o.l?` aria-label="${o.l}"`:''}><b>${o.b}</b>${o.s?`<small>${o.s}</small>`:''}</button>`;
   let groups;
