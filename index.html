@@ -841,7 +841,7 @@ html.g-lock,html.g-lock body{overflow:hidden;overscroll-behavior:none}
 .tx .fromto{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px;align-items:center}
 .tx .fromto select{min-height:36px;font-size:14px;padding:4px 6px;border-radius:8px}
 .tx .fromto span{color:var(--brass-ink);font-weight:600}
-.tx .row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:5px}
+.tx .row4{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:5px}
 .tx .chg{border:1px solid var(--brass);background:var(--brass-soft);border-radius:10px;padding:10px;margin:4px 0 8px}
 .tx .chg select{font-size:14px}
 @media (hover:none),(pointer:coarse){.tx .kbhint{display:none}
@@ -988,14 +988,15 @@ html.g-lock,html.g-lock body{overflow:hidden;overscroll-behavior:none}
     <button class="tb" id="tx-mDot" type="button" aria-pressed="false" aria-label="Dotted"><span class="g">•</span><small>Dot</small></button>
     <button class="tb" id="tx-mRest" type="button" aria-label="Add a rest"><span class="g">𝄽</span><small>Rest</small></button>
     <button class="tb" id="tx-mTie" type="button" aria-label="Tie to next note"><span class="g">‿</span><small>Tie</small></button>
+    <button class="tb" id="tx-mSlur" type="button" aria-pressed="false" aria-label="Slur"><span class="g">⌒</span><small>Slur</small></button>
     <button class="tb" id="tx-mEnh" type="button" aria-label="Respell sharp or flat"><span class="g">♯♭</span><small>Respell</small></button>
-    <button class="tb" id="tx-mIns" type="button" aria-pressed="false" aria-label="Insert a note after the selected one"><span class="g">+</span><small>Insert</small></button>
     <button class="tb" id="tx-mDel" type="button" aria-label="Delete note"><span class="g">⌫</span><small>Delete</small></button>
   </div>
   <div class="row4">
     <button class="tb" type="button" data-chg="key" aria-label="Change key from the next bar"><span class="g" id="tx-kGlyph" style="font:600 15px/1.1 Spectral,serif">C</span><small>Key</small></button>
     <button class="tb" type="button" data-chg="time" aria-label="Change time signature from the next bar"><span class="g" id="tx-tGlyph" style="font:600 15px/1.1 Spectral,serif">4/4</span><small>Time</small></button>
     <button class="tb" type="button" data-chg="clef" aria-label="Change clef from the next bar"><span class="g" id="tx-cGlyph">𝄞</span><small>Clef</small></button>
+    <button class="tb" id="tx-mIns" type="button" aria-pressed="false" aria-label="Insert a note after the selected one"><span class="g">+</span><small>Insert</small></button>
     <button class="tb" id="tx-mClear" type="button" aria-label="Clear all notes"><span class="g">✕</span><small>Clear</small></button>
   </div>
   <div class="kb">
@@ -4929,7 +4930,7 @@ function updateAd(){
 // Add every change at the TOP: the newest is featured on About and every release is listed in the history.
 // Versions: a new feature bumps the middle number, a fix bumps the last.
 const RELEASES = [
-  {v:'1.18', date:'2026-12-06', title:'Write, upload and download', text:'Transpose now takes a whole melody or a MusicXML file and gives you back a PDF for your instrument.', notes:['Write a melody on the piano keys, with rests, ties and key, time or clef changes','Save melodies on your device and open them again later','Upload a MusicXML file and choose which parts to transpose','Download a PDF or MusicXML after one short ad','The octave is set to fit your instrument automatically','Full-screen button on practice tracks','From and To list only keys instruments are made in'], go:'notes'},
+  {v:'1.18', date:'2026-12-06', title:'Write, upload and download', text:'Transpose now takes a whole melody or a MusicXML file and gives you back a PDF for your instrument.', notes:['Write a melody on the piano keys, with rests, ties, slurs and key, time or clef changes','Save melodies on your device and open them again later','Upload a MusicXML file and choose which parts to transpose','Download a PDF or MusicXML after one short ad','The octave is set to fit your instrument automatically','Full-screen button on practice tracks','From and To list only keys instruments are made in'], go:'notes'},
   {v:'1.17', date:'2026-12-06', title:'Quick guides', notes:['Tap the gold i on any tool for a step-by-step guide','Track filters next to the search bar'], go:'home'},
   {v:'1.16', date:'2026-12-06', title:'Practise along with tracks', notes:['Play, pause and skip 5 seconds','Slow tracks down to 0.5× or 0.75×','Loop a tricky passage with A and B','Switch parts mid-piece at the same moment'], go:'videos'},
   {v:'1.15', date:'2026-12-05', title:'A fresh look', notes:['Opens straight to Home','Music trivia and jokes on Home','Navy headers and buttons, bigger tap targets','Side-by-side layout on bigger screens','Each fingering shows its note on the staff','Terms opens with common terms','Metronome tempo presets','Practice tracks: filters and tidier buttons','Footer with quick links'], go:'home'},
@@ -7151,10 +7152,10 @@ function melXml(hi,exp){
   melXml.owner=[];const ms=[];let cur='',r=L,attrs=`<attributes><divisions>8</divisions><key><fifths>${C0.fifths}</fifths></key>${timeEl(C0.time)}${clefEl(C0.clef)}</attributes>`,pend={};
   const close=()=>{ms.push(attrs+cur);cur='';attrs='';if(pend.time){L=barLen(pend.time)}r=L};
   const open=()=>{if(cur===''&&(pend.key!==undefined||pend.time||pend.clef)){attrs+=`<attributes>${pend.key!==undefined?`<key><fifths>${pend.key}</fifths></key>`:''}${pend.time?timeEl(pend.time):''}${pend.clef?clefEl(pend.clef):''}</attributes>`;pend={}}};
-  const put=(i,n,p,stop,start)=>{
+  const put=(i,n,p,stop,start,sl)=>{
     open();
     const ties=(stop?'<tie type="stop"/>':'')+(start?'<tie type="start"/>':'');
-    const tied=(stop?'<tied type="stop"/>':'')+(start?'<tied type="start"/>':'');
+    const tied=(stop?'<tied type="stop"/>':'')+(start?'<tied type="start"/>':'')+(sl&&sl.a?'<slur type="start" number="1"/>':'')+(sl&&sl.z?'<slur type="stop" number="1"/>':'');
     melXml.owner.push(i);
     cur+=`<note${exp?'':hi===i?' color="#B07A10"':i===-1?' color="#AEB5C1"':''}>${n.rest?'<rest/>':`<pitch><step>${n.step}</step>${n.alter?`<alter>${n.alter}</alter>`:''}<octave>${n.oct}</octave></pitch>`}<duration>${p[0]}</duration>${ties}<voice>1</voice><type>${p[1]}</type>${p[2]?'<dot/>':''}${tied?`<notations>${tied}</notations>`:''}</note>`;
   };
@@ -7171,7 +7172,9 @@ function melXml(hi,exp){
     const tieOut=isNote(n)&&n.tie&&isNote(next)&&midiOf(next)===midiOf(n);
     let len=n.dur*(n.dot?1.5:1);const pieces=[];
     while(len>0){const c=Math.min(len,r);decomp(c).forEach(p=>pieces.push({p,end:false}));pieces[pieces.length-1].end=(r-c===0);r-=c;len-=c;if(r===0)r=L}
-    pieces.forEach((x,k)=>{put(i,n,x.p,k>0||tiedIn,k<pieces.length-1||tieOut);if(x.end)close()});
+    let pv=null,nx=null;for(let q=i-1;q>=0;q--)if(!M.notes[q].kind){pv=M.notes[q];break}for(let q=i+1;q<M.notes.length;q++)if(!M.notes[q].kind){nx=M.notes[q];break}
+    const inPrev=isNote(n)&&isNote(pv)&&pv.slur,slOn=isNote(n)&&n.slur&&isNote(nx),slA=slOn&&!inPrev,slZ=inPrev&&!slOn;
+    pieces.forEach((x,k)=>{put(i,n,x.p,k>0||tiedIn,k<pieces.length-1||tieOut,{a:slA&&k===0,z:slZ&&k===pieces.length-1});if(x.end)close()});
   });
   if(cur!==''){restFill(L-r,r).forEach(p=>put(-1,{rest:true},p,false,false));close()}
   if(!ms.length){open();ms.push(attrs)}
@@ -7265,13 +7268,14 @@ function decorate(){
 }
 const durName=u=>(DURS.find(d=>d.u===u)||{l:''}).l.toLowerCase();
 const itemName=n=>n.kind==='key'?`Key change to ${MAJ[n.fifths+7]} major`:n.kind==='time'?`Time change to ${n.time}`:n.kind==='clef'?`Clef change to ${clefOf(n.clef).s.toLowerCase()}`:
-  n.rest?`${n.dot?'dotted ':''}${durName(n.dur)} rest`:`${n.step}${ACCS[n.alter]||''}${n.oct} · ${n.dot?'dotted ':''}${durName(n.dur)}${n.tie?' · tied':''}`;
+  n.rest?`${n.dot?'dotted ':''}${durName(n.dur)} rest`:`${n.step}${ACCS[n.alter]||''}${n.oct} · ${n.dot?'dotted ':''}${durName(n.dur)}${n.tie?' · tied':''}${n.slur?' · slurred':''}`;
 function refreshM(){
   const len=M.notes.length,cnt=M.notes.filter(n=>!n.kind).length,it=M.sel===null?null:M.notes[M.sel];
   $('mSel').textContent=it===null?(len?`Next note goes at the end ▏ (${cnt} note${cnt===1?'':'s'})`:'Tap a piano key to add your first note. Tap the clef, key or time on the stave to change it.'):`Selected: ${itemName(it)} · tap a note on the stave to pick another`;
   const cd=it&&!it.kind?it.dur:M.dur,cdot=it&&!it.kind?it.dot:M.dot;
   $('mDurs').querySelectorAll('button[data-u]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.u===cd)));
   $('mDot').setAttribute('aria-pressed',String(cdot));
+  {const t=target();$('mSlur').setAttribute('aria-pressed',String(!!(t&&t.slur)))}
   $('mGo').disabled=!M.notes.some(isNote);
   $('kbLbl').textContent='C'+M.kbOct;
   {let j=barStart(M.sel===null?M.notes.length:M.sel).idx;while(M.notes[j]&&M.notes[j].kind)j++;const c=ctxAt(j);$('tGlyph').textContent=c.time;$('cGlyph').textContent=clefOf(c.clef).b;$('kGlyph').textContent=MAJ[c.fifths+7]}
@@ -7298,7 +7302,7 @@ const concert=n=>midiOf(n)-curFrom().c;
 function addNote(fields){
   snap();autoScroll=true;
   const it=M.sel===null?null:M.notes[M.sel];
-  if(it===null)M.notes.push({...fields,dur:M.dur,dot:M.dot,tie:false});
+  if(it===null){const last=[...M.notes].reverse().find(n=>!n.kind);M.notes.push({...fields,dur:M.dur,dot:M.dot,tie:false,slur:!fields.rest&&isNote(last)&&!!last.slur})}
   else if(it.kind){M.notes.splice(M.sel+1,0,{...fields,dur:M.dur,dot:M.dot,tie:false});M.sel=M.sel+2<M.notes.length?M.sel+2:null}
   else{Object.assign(it,fields);if(fields.rest)it.tie=false;M.sel=M.sel+1<M.notes.length?M.sel+1:null}
   refreshM();
@@ -7318,7 +7322,21 @@ const say=t=>{setTimeout(()=>$('mSel').textContent=t,0)};
 function target(){const t=M.sel!==null?M.notes[M.sel]:[...M.notes].reverse().find(n=>!n.kind);return t&&!t.kind?t:null}
 $('mDot').addEventListener('click',()=>{const it=M.sel===null?null:M.notes[M.sel];if(it&&!it.kind){snap();it.dot=!it.dot;M.dot=it.dot}else M.dot=!M.dot;refreshM()});
 $('mRest').addEventListener('click',()=>addNote({rest:true}));
-$('mTie').addEventListener('click',()=>{const t=target();if(!isNote(t)){say('Add a note first, then tie it to the next one.');return}snap();t.tie=!t.tie;refreshM();say(t.tie?'Tied to the next note (if it\u2019s the same pitch).':'Tie removed.')});
+$('mTie').addEventListener('click',()=>{
+  const t=target();if(!isNote(t)){say('Add a note first, then tap Tie to hold it into the next one.');return}
+  const i=M.notes.indexOf(t);let j=i+1;while(M.notes[j]&&M.notes[j].kind)j++;const nx=M.notes[j];
+  snap();
+  if(isNote(nx)&&midiOf(nx)===midiOf(t)){t.tie=!t.tie;refreshM();say(t.tie?'Tied to the next note.':'Tie removed.');return}
+  // no matching note after it: add one of the same pitch, tied
+  const nn={rest:false,step:t.step,alter:t.alter,oct:t.oct,dur:M.dur,dot:M.dot,tie:false,slur:false};
+  M.notes.splice(i+1,0,nn);t.tie=true;if(M.sel!==null)M.sel=i+1;autoScroll=true;refreshM();
+  say(`Tied to a new ${t.step}${ACCS[t.alter]||''}${t.oct}. Change its length with the note buttons.`);
+});
+$('mSlur').addEventListener('click',()=>{
+  const t=target();if(!isNote(t)){say('Add a note first, then tap Slur.');return}
+  snap();t.slur=!t.slur;refreshM();
+  say(t.slur?(M.sel===null?'Slur on: the notes you add next are slurred. Tap Slur again to end it.':'Slurred to the next note. Tap Slur on that note to carry it further.'):'Slur ended here.');
+});
 $('mEnh').addEventListener('click',()=>{
   const t=target();if(!isNote(t)||!t.alter){say('Respell only works on a sharp or flat note.');return}snap();
   const m=midiOf(t),i=STEPS.indexOf(t.step),up=t.alter>0,ni=up?(i+1)%7:(i+6)%7,no=t.oct+(up&&i===6?1:!up&&i===0?-1:0);
