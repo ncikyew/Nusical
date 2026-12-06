@@ -268,9 +268,9 @@ select{width:100%;min-height:44px;font:600 16px Figtree,system-ui,sans-serif;bor
 </div>
 <div class="ov sheetwrap" id="noAdSheet" role="dialog" aria-modal="true" aria-labelledby="naTitle" hidden>
   <div class="sheet">
-    <h2 id="naTitle" style="font-size:25px">No ad available right now</h2>
-    <p class="small" style="margin:0;font-size:15px">That's on us, not you. Download your file free this time.</p>
-    <button class="btn primary wide" id="naFree" type="button">Download free</button>
+    <h2 id="naTitle" style="font-size:25px">Couldn't load an ad</h2>
+    <p class="small" style="margin:0;font-size:15px">Check that you're online, then try again. Your file unlocks after one short ad.</p>
+    <button class="btn primary wide" id="naFree" type="button">Try again</button>
     <button class="btn" id="naBack" type="button">Back</button>
   </div>
 </div>
@@ -538,7 +538,7 @@ function finishAd(earned){clearInterval(adTimer);$('ad').hidden=true;if(earned)u
 $('adSkip').addEventListener('click',()=>finishAd(true));
 $('adClose').addEventListener('click',()=>finishAd(false));
 $('naBack').addEventListener('click',()=>{$('noAdSheet').hidden=true;lastBtn.focus()});
-$('naFree').addEventListener('click',()=>{$('noAdSheet').hidden=true;unlock('No ad this time — it’s on us.')});
+$('naFree').addEventListener('click',()=>{$('noAdSheet').hidden=true;requestAd(lastBtn)});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('pick').hidden){$('pick').hidden=true;lastBtn.focus()}if(!$('ad').hidden)finishAd(false);if(!$('noAdSheet').hidden){$('noAdSheet').hidden=true;lastBtn.focus()}});
 
 // ===== Melody editor =====
