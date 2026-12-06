@@ -45,7 +45,7 @@ h1{font:600 28px/1.1 Spectral,Georgia,serif;margin:0}
     <p class="sub" id="info"></p>
     <div class="name" id="name"></div>
     <div class="btns">
-      <button class="btn primary" id="pdf" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>Open PDF</button>
+      <button class="btn primary" id="pdf" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>Download PDF</button>
       <button class="btn" id="xml" type="button">Download MusicXML <small>(for MuseScore, Sibelius…)</small></button>
       <button class="btn" id="copy" type="button">Copy MusicXML</button>
       <a class="btn" id="back" href="index.html#notes">Back to Transpose</a>
@@ -215,21 +215,7 @@ if(job){
   gate();setInterval(gate,300);
   const mk=FING?makeFingPdf:makePdf,fname=FING?(job.title||'My fingerings').replace(/[^\w\- ]+/g,'').trim()||'My fingerings':job.file;
   pdfJob=mk();pdfJob.catch(e=>{console.error(e);pdfJob=null});
-  // Open the PDF in the browser's viewer (a new tab); people save or share it from there, with no save-location prompt.
-  $('pdf').addEventListener('click',async()=>{
-    say('Making your PDF…');
-    const inClaude=dlNow;           // known before the tap, so the new tab opens straight from the tap (phones block it otherwise)
-    let w=null;
-    if(!inClaude){try{w=window.open('','_blank');if(w)w.document.write('<title>'+fname.replace(/</g,'')+'.pdf</title><p style="font:16px system-ui;padding:24px">Making your PDF…</p>')}catch(e){}}
-    try{
-      const b=await(pdfJob||(pdfJob=mk()));
-      if(inClaude){await saveFile(fname+'.pdf',b,false);return}
-      const url=URL.createObjectURL(new File([b],fname+'.pdf',{type:'application/pdf'}));
-      if(w&&!w.closed){w.location.href=url;say('Opened in a new tab. Use Share or Download there to keep it.')}
-      else{location.href=url}
-      setTimeout(()=>URL.revokeObjectURL(url),300000);
-    }catch(e){if(w)try{w.close()}catch(x){}pdfJob=null;say(FING?'Couldn’t make the PDF here. Please try again.':'Couldn’t make the PDF here. Try Download MusicXML instead.')}
-  });
+  $('pdf').addEventListener('click',async()=>{say('Making your PDF…');try{const b=await(pdfJob||(pdfJob=mk()));await saveFile(fname+'.pdf',b,false)}catch(e){pdfJob=null;say(FING?'Couldn’t make the PDF here. Please try again.':'Couldn’t make the PDF here. Try Download MusicXML instead.')}});
   $('xml').addEventListener('click',()=>saveFile(job.file+'.musicxml',new Blob([job.xml],{type:'application/xml'}),true));
   $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(job.xml);say('Copied. Paste into a text file and save it as .musicxml.')}catch(e){say('Copy was blocked here.')}});
 }
