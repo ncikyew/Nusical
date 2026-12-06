@@ -60,6 +60,11 @@ h1{font:600 1.8rem/1.15 Spectral,Georgia,serif;margin:1rem 0 .15rem}
 .pm{font-size:.8rem;color:var(--muted);margin-top:.1rem}
 .player{margin:.65rem 0 0;position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--navy)}
 .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.fsb{position:absolute;right:8px;bottom:8px;z-index:3;width:40px;height:40px;border-radius:10px;border:0;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.fsb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.player:fullscreen{aspect-ratio:auto;border-radius:0;background:#000}.player:-webkit-full-screen{aspect-ratio:auto;border-radius:0;background:#000}
+.player.pfs{position:fixed;inset:0;z-index:1000;margin:0;aspect-ratio:auto;border-radius:0;background:#000}
+body.pfs-lock{overflow:hidden}
 .you{font-size:.85rem;color:var(--muted);margin:.5rem 0 0}
 .you b{color:var(--ink)}
 .vers{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.55rem}
@@ -558,6 +563,23 @@ function render(){
   if(playing && fresh && playing.dataset.vid === fresh.dataset.vid) fresh.replaceWith(playing);
   hookPlayer();
 }
+/* ---------- full screen: the real thing where the browser allows it, else a full-window view (iPhone) ---------- */
+const IC_FS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+const IC_FSX = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+function fsIcon(box, on){ const b = box && box.querySelector('.fsb'); if(!b) return; b.innerHTML = on ? IC_FSX : IC_FS; b.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen'); b.title = b.getAttribute('aria-label'); }
+function pfs(box, on){ box.classList.toggle('pfs', on); document.body.classList.toggle('pfs-lock', on); fsIcon(box, on); }
+function toggleFs(box){
+  if(!box) return;
+  if(fsEl()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  if(box.classList.contains('pfs')){ pfs(box, false); return; }
+  const req = box.requestFullscreen || box.webkitRequestFullscreen;
+  if(req){ try{ Promise.resolve(req.call(box)).then(() => { try{ screen.orientation.lock('landscape').catch(() => {}); }catch(e){} }).catch(() => pfs(box, true)); }catch(e){ pfs(box, true); } }
+  else pfs(box, true);
+}
+for(const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { const f = fsEl(); document.querySelectorAll('.player').forEach(b => fsIcon(b, b === f)); if(!f) try{ screen.orientation.unlock(); }catch(e){} });
+document.addEventListener('keydown', e => { if(e.key === 'Escape'){ const b = document.querySelector('.player.pfs'); if(b) pfs(b, false); } });
+
 /* ---------- speed and loop (YouTube IFrame API) ---------- */
 let yt = null, ytFor = null, ytTimer = null, ps = {key:null, rate:1, A:null, B:null, loop:false, msg:'', resumeAt:null};
 const RATES = [0.5, 0.75, 1];
@@ -677,7 +699,7 @@ function card(g){
     const pills = v.you
       ? (v.you.length ? `You play <b>${esc(partsText(v.you))}</b> · with ${esc(v.on.join(', ').toLowerCase())}` : `On the track: ${esc(v.on.join(', '))}`)
       : '<b>Full piece</b> · every part';
-    player = `<div class="player" data-vid="${v.id}" data-title="${esc(g.composer + ' ' + g.piece + ': ' + v.label)}"><div class="ytp"></div></div><div class="now1"><span>${pills}</span><a class="yt" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">YouTube ↗</a></div><div class="pctl" id="pctl"></div>`;
+    player = `<div class="player" data-vid="${v.id}" data-title="${esc(g.composer + ' ' + g.piece + ': ' + v.label)}"><div class="ytp"></div><button type="button" class="fsb" data-fs aria-label="Full screen" title="Full screen">${IC_FS}</button></div><div class="now1"><span>${pills}</span><a class="yt" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">YouTube ↗</a></div><div class="pctl" id="pctl"></div>`;
   }
   if(v){
     const chip = (x, text, cls) => `<button type="button" class="chip${cls}" data-k="${esc(g.key)}" data-id="${x.id}" aria-pressed="${on(x)}">${esc(text)}</button>`;
@@ -689,6 +711,7 @@ function card(g){
 }
 const onPick = e => {
   if(e.target.closest('[data-guide]')){ openGuide(); return; }
+  const fb = e.target.closest('[data-fs]'); if(fb){ toggleFs(fb.closest('.player')); return; }
   const c = e.target.closest('[data-ctl]'); if(c){ ctlClick(c, e); return; }
   const t = e.target.closest('button[data-tog]');
   if(t){ const k = t.dataset.tog, isOpen = t.getAttribute('aria-expanded') === 'true';
