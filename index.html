@@ -755,6 +755,7 @@ html.g-lock,html.g-lock body{overflow:hidden;overscroll-behavior:none}
      crossorigin="anonymous"></script>
 <style>
 .mrow{display:flex;gap:.5rem;margin:.7rem 0 0;align-items:stretch}
+.mrow[hidden]{display:none}
 .mall{flex:none;width:6.6rem;display:grid;place-items:center;text-align:center;padding:.5rem;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--brass-ink,#7E5A14);font-weight:600;font-size:.85rem;line-height:1.25;text-decoration:none}
 .mall:hover{border-color:var(--brass)}
 .mrow .mall:only-child,.mrow .mlink[hidden]+.mall{width:auto;flex:1}
@@ -1069,7 +1070,7 @@ html.g-lock,html.g-lock body{overflow:hidden;overscroll-behavior:none}
   <section id="viewFinger" hidden>
     <label for="fInst">Instrument</label>
     <select id="fInst" style="font:500 1rem Figtree,sans-serif"></select>
-    <div class="mrow">
+    <div class="mrow" hidden>
       <a class="mlink" id="fModels" href="instruments.html" hidden><span class="ml-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/><path d="M20.2 18.2L22 20"/></svg></span><span class="ml-tx"><b id="fModelsT">Explore models</b><small>Keys &amp; Valves: makes, levels, budgets and side-by-side comparisons.</small></span><span class="ml-go" aria-hidden="true">›</span></a>
       <a class="mall" id="fModelsAll" href="instruments.html">View all instruments</a>
     </div>
@@ -1131,7 +1132,7 @@ html.g-lock,html.g-lock body{overflow:hidden;overscroll-behavior:none}
       <li><svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 8h6"/></svg><p><b>Terms</b>Over 500 Italian, German, French and Latin markings with Chinese meanings, plus a guide to notation signs.</p></li>
       <li><svg viewBox="0 0 24 24"><path d="M10 3h4l4 18H6zM12 16l6-9M8.5 16h7"/></svg><p><b>Metronome</b>Steady clicks with accents, subdivisions and tap tempo.</p></li>
       <li><svg viewBox="0 0 24 24"><path d="M3.5 17a8.5 8.5 0 0 1 17 0M12 17l4-6.5M6 14l1 .6M18 14l-1 .6M12 8.5V9.7"/></svg><p><b>Tuner</b>Tune with your microphone, or play along with a drone, in your instrument’s key.</p></li>
-      <li><svg viewBox="0 0 24 24"><rect x="2" y="9" width="20" height="6" rx="3"/><circle cx="8" cy="12" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="16" cy="12" r="1.1"/></svg><p><b>Instrument</b>Practice tips plus fingering, trill and tremolo charts for woodwind, brass and strings, and Keys &amp; Valves to compare models.</p></li>
+      <li><svg viewBox="0 0 24 24"><rect x="2" y="9" width="20" height="6" rx="3"/><circle cx="8" cy="12" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="16" cy="12" r="1.1"/></svg><p><b>Instrument</b>Practice tips plus fingering, trill and tremolo charts for woodwind, brass and strings.</p></li>
       <li><svg viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-4 4v-4H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M10 8.2a2 2 0 1 1 2.7 1.9c-.5.2-.7.6-.7 1.1v.3M12 13.6v.2"/></svg><p><b>Quiz</b>Theory quizzes by grade or topic, plus ear training.</p></li>
       <li><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg><p><b>Practice tracks</b>Full pieces and play-along tracks from the Nusical channel, by composer and piece.</p></li>
     </ul>
@@ -4910,7 +4911,7 @@ function updateAd(){
 // Add every change at the TOP: the newest is featured on About and every release is listed in the history.
 // Versions: a new feature bumps the middle number, a fix bumps the last.
 const RELEASES = [
-  {v:'1.18', date:'2026-12-06', title:'Write, upload and download', text:'Transpose now takes a whole melody or a MusicXML file and gives you back a PDF for your instrument.', notes:['Write a melody on the piano keys, with rests, ties and key, time or clef changes','Upload a MusicXML file and choose which parts to transpose','Download a PDF or MusicXML after one short ad','The octave is set to fit your instrument automatically','Compare woodwind and brass models in Keys & Valves, from the Instrument tab','Full-screen button on practice tracks','From and To list only keys instruments are made in'], go:'notes'},
+  {v:'1.18', date:'2026-12-06', title:'Write, upload and download', text:'Transpose now takes a whole melody or a MusicXML file and gives you back a PDF for your instrument.', notes:['Write a melody on the piano keys, with rests, ties and key, time or clef changes','Upload a MusicXML file and choose which parts to transpose','Download a PDF or MusicXML after one short ad','The octave is set to fit your instrument automatically','Full-screen button on practice tracks','From and To list only keys instruments are made in'], go:'notes'},
   {v:'1.17', date:'2026-12-06', title:'Quick guides', notes:['Tap the gold i on any tool for a step-by-step guide','Track filters next to the search bar'], go:'home'},
   {v:'1.16', date:'2026-12-06', title:'Practise along with tracks', notes:['Play, pause and skip 5 seconds','Slow tracks down to 0.5× or 0.75×','Loop a tricky passage with A and B','Switch parts mid-piece at the same moment'], go:'videos'},
   {v:'1.15', date:'2026-12-05', title:'A fresh look', notes:['Opens straight to Home','Music trivia and jokes on Home','Navy headers and buttons, bigger tap targets','Side-by-side layout on bigger screens','Each fingering shows its note on the staff','Terms opens with common terms','Metronome tempo presets','Practice tracks: filters and tidier buttons','Footer with quick links'], go:'home'},
